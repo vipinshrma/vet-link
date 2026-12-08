@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vetlink — MVP Product Flow & Scope</title>
+<style>
+  :root {
+    --bg: #fbfbf9;
+    --panel: #ffffff;
+    --ink: #1a1a18;
+    --muted: #6b6b66;
+    --line: #e6e4de;
+    --accent: #1f6f5c;
+    --accent-soft: #e8f2ee;
+    --warn: #b4541f;
+    --code: #f2f1ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131412;
+      --panel: #1a1c19;
+      --ink: #ecebe5;
+      --muted: #9b9b93;
+      --line: #2c2e2a;
+      --accent: #6fd3b4;
+      --accent-soft: #1d2a26;
+      --warn: #e08b5a;
+      --code: #212420;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.65 ui-sans-serif, -apple-system, "Segoe UI", Inter, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 28px 120px;
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 56px;
+  }
+  @media (max-width: 940px) {
+    .wrap { grid-template-columns: 1fr; gap: 0; padding: 0 20px 80px; }
+    nav.toc { display: none; }
+  }
+
+  header.hero {
+    grid-column: 1 / -1;
+    padding: 64px 0 36px;
+    border-bottom: 1px solid var(--line);
+  }
+  header.hero .eyebrow {
+    font-size: 12px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 650;
+    margin-bottom: 14px;
+  }
+  header.hero h1 {
+    font-size: clamp(30px, 4vw, 46px);
+    line-height: 1.12;
+    letter-spacing: -.022em;
+    margin: 0 0 16px;
+    font-weight: 700;
+  }
+  header.hero .meta { color: var(--muted); font-size: 14px; }
+  header.hero .meta span + span::before { content: "·"; margin: 0 8px; }
+
+  nav.toc {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+    font-size: 13.5px;
+    padding-top: 4px;
+  }
+  nav.toc .label {
+    font-size: 11px; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 650; margin-bottom: 12px;
+  }
+  nav.toc ul { list-style: none; margin: 0; padding: 0; }
+  nav.toc li { margin: 0 0 2px; }
+  nav.toc ul ul { padding-left: 12px; margin-top: 2px; }
+  nav.toc ul ul a { font-size: 12.5px; color: var(--muted); }
+  nav.toc a {
+    display: block; padding: 5px 10px; border-radius: 6px;
+    color: var(--ink); text-decoration: none; border-left: 2px solid transparent;
+  }
+  nav.toc a:hover { background: var(--accent-soft); border-left-color: var(--accent); }
+
+  article { min-width: 0; max-width: 74ch; }
+  article h2 {
+    font-size: 25px; letter-spacing: -.015em; margin: 64px 0 18px;
+    padding-top: 22px; border-top: 1px solid var(--line);
+  }
+  article h2:first-of-type { margin-top: 0; border-top: 0; padding-top: 0; }
+  article h3 { font-size: 17.5px; margin: 34px 0 10px; letter-spacing: -.01em; }
+  article p { margin: 0 0 16px; }
+  article strong { font-weight: 650; }
+  article ul, article ol { margin: 0 0 18px; padding-left: 22px; }
+  article li { margin: 0 0 7px; }
+  article ol > li::marker { color: var(--accent); font-weight: 600; }
+  article a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+
+  blockquote {
+    margin: 0 0 28px; padding: 14px 18px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 14px; color: var(--muted);
+  }
+  blockquote p { margin: 0; }
+
+  .tablewrap { overflow-x: auto; margin: 0 0 26px; border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 14px; }
+  thead th {
+    background: var(--panel);
+    text-align: left; font-weight: 650; font-size: 12.5px;
+    letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+    padding: 11px 14px; border-bottom: 1px solid var(--line); white-space: nowrap;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:nth-child(even) { background: color-mix(in srgb, var(--panel) 55%, transparent); }
+  tbody td:first-child { font-weight: 550; white-space: nowrap; }
+
+  code {
+    background: var(--code); padding: 1.5px 5px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px;
+  }
+
+  .tick {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 15px; height: 15px; border-radius: 4px; margin-right: 7px;
+    font-size: 10px; line-height: 1; vertical-align: 1px;
+  }
+  .tick.on { background: var(--accent); color: var(--bg); font-weight: 700; }
+  .tick.off { border: 1.5px solid var(--line); }
+
+  @media print {
+    nav.toc { display: none; }
+    .wrap { grid-template-columns: 1fr; }
+    article { max-width: none; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">Product spec</div>
+    <h1>Vetlink — MVP Product Flow &amp; Scope</h1>
+    <div class="meta"><span>2 Dec 2026</span><span>@Vipan Sharma</span><span>Bharatpur / Chitwan, Nepal</span></div>
+  </header>
+  <nav class="toc">
+    <div class="label">Contents</div>
+    <ul><li><a href="#overview">Overview</a></li><li><a href="#original-flow">Original flow</a></li><li><a href="#gap-review">Gap review</a></li><li><a href="#improved-flow">Improved flow</a></li><li><a href="#service-catalog">Service catalog</a><ul><li><a href="#a-livestock-health-cows-buffaloes-goats-pigs-poultry">A. Livestock health (cows, buffaloes, goats, pigs, poultry)</a></li><li><a href="#b-pets-dogs-cats-rabbits">B. Pets (dogs, cats, rabbits)</a></li><li><a href="#c-lab-and-diagnostics-optional-add-ons-to-a-visit">C. Lab and diagnostics (optional add-ons to a visit)</a></li><li><a href="#d-farm-and-field-cooperatives-large-holdings">D. Farm and field (cooperatives, large holdings)</a></li><li><a href="#e-documentation">E. Documentation</a></li><li><a href="#f-emergency-dedicated-button-247">F. Emergency (dedicated button, 24/7)</a></li><li><a href="#how-the-catalog-fits-the-flow">How the catalog fits the flow</a></li></ul></li><li><a href="#mvp-scope">MVP scope</a></li><li><a href="#data-model-and-tech-stack">Data model and tech stack</a><ul><li><a href="#suggested-stack">Suggested stack</a></li></ul></li><li><a href="#launch-plan-metrics-and-open-questions">Launch plan, metrics and open questions</a><ul><li><a href="#launch-steps">Launch steps</a></li><li><a href="#metrics-to-track">Metrics to track</a></li><li><a href="#open-questions">Open questions</a></li></ul></li><li><a href="#nepal-launch-readiness">Nepal launch readiness</a><ul><li><a href="#open-questions-for-nepal">Open questions for Nepal</a></li></ul></li></ul>
+  </nav>
+  <article>
+<h2 id="overview">Overview</h2>
+<p>Vetlink is a live service marketplace that connects livestock farmers with the nearest verified livestock technician, from request to paid visit. The MVP proves one loop in one area: a farmer asks for help, a nearby technician accepts, visits the farm, and gets paid.</p>
+<ul>
+<li><strong>Problem:</strong> when an animal is sick or due for vaccination or AI, farmers lose time finding an available technician, and there is no record of past treatments.</li>
+<li><strong>Users:</strong> farmers (cattle, buffalo, goats, pigs, poultry), pet owners (dogs, cats, rabbits), livestock technicians and vets, and a Vetlink admin who verifies technicians.</li>
+<li><strong>Launch area:</strong> Bharatpur / Chitwan, Nepal, the area used in the mockups.</li>
+<li><strong>Origin:</strong> this replaces the earlier VetConnect idea (pet owners booking clinic vets in React Native). Vetlink keeps the booking-and-matching core but targets farmers and field technicians instead.</li>
+</ul>
+<h2 id="original-flow">Original flow</h2>
+<p>The first version, from the &quot;Sustainable Technical Service Ecosystem&quot; infographic, is a straight six-step loop with no failure paths.</p>
+<ol>
+<li><strong>Farmer needs:</strong> an animal has a health or production issue that needs treatment, vaccination, AI or nutrition advice.</li>
+<li><strong>Farmer requests service:</strong> opens the app, picks a service (Treatment, Vaccination, AI Service, Consultation, Nutrition, Deworming), adds details, location and photos, and submits.</li>
+<li><strong>Live matching:</strong> the system finds the nearest available technicians (2, 5 and 7 km away in the example) and notifies them.</li>
+<li><strong>Technician responds:</strong> gets an instant notification, views the request (service, location, animal), accepts it, and contacts the farmer by call or chat.</li>
+<li><strong>Service delivery:</strong> the technician reaches the farm, provides the service, logs details, photos and advice, and the farmer confirms completion.</li>
+<li><strong>Payment and feedback:</strong> the farmer pays digitally (Rs. 300 in the example), rates the technician, and earns loyalty points.</li>
+</ol>
+<p><strong>Onboarding:</strong> download the app (Android / iOS), register with mobile number and OTP, complete a profile (location, farming type, animals).</p>
+<p><strong>Platform features:</strong> real-time location tracking, instant notifications, verified technician network, in-app chat and call, digital payments, data and service analytics.</p>
+<p><strong>Wider ecosystem (not in the app loop):</strong> government and local bodies, training and capacity building, medicine and vaccine supply, data and monitoring, financial partners for insurance and credit.</p>
+<p><strong>Intended outcomes:</strong> higher productivity and income, better animal health, time and cost savings, and stronger farmer–technician links.</p>
+<h2 id="gap-review">Gap review</h2>
+<p>The core loop is right; what it lacks is failure paths, upfront pricing, and a fit for rural users. Each gap below is fixed in the improved flow.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Gap</th>
+<th>Why it matters</th>
+<th>Fix in improved flow</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>No one accepts the request</td>
+<td>Farmer waits with no answer and leaves</td>
+<td>Timeout, widen radius, re-notify, tell the farmer, fall back to admin call</td>
+</tr>
+<tr>
+<td>Two technicians accept at once</td>
+<td>Double visits and disputes</td>
+<td>First accept wins; request locks; others see &quot;already taken&quot;</td>
+</tr>
+<tr>
+<td>Price shown only at the end</td>
+<td>Bargaining and surprise bills at the farm</td>
+<td>Fixed service fee shown before submit; medicine billed as a separate line</td>
+</tr>
+<tr>
+<td>No emergency vs scheduled split</td>
+<td>A sick cow waits behind a routine vaccination</td>
+<td>Urgency flag; emergency gets wider, faster matching</td>
+</tr>
+<tr>
+<td>No cancellation or no-show rules</td>
+<td>Wasted trips, lost trust</td>
+<td>Cancel reasons, cancel window, no-show strikes</td>
+</tr>
+<tr>
+<td>Digital-only payment</td>
+<td>Many rural farmers pay cash</td>
+<td>Cash plus eSewa / Khalti in v1</td>
+</tr>
+<tr>
+<td>App-only access</td>
+<td>Many farmers won&#39;t install or can&#39;t type</td>
+<td>Nepali UI, big icons, voice notes, call-in / agrovet assisted booking</td>
+</tr>
+<tr>
+<td>&quot;Verified&quot; undefined</td>
+<td>Unqualified people treating animals</td>
+<td>Admin checks registration and qualification; services limited by role</td>
+</tr>
+<tr>
+<td>Only star ratings</td>
+<td>No way to raise a real problem</td>
+<td>Report-an-issue flow handled by admin</td>
+</tr>
+<tr>
+<td>No animal history</td>
+<td>Each visit starts from zero</td>
+<td>Animal profile with visit records</td>
+</tr>
+</tbody></table></div>
+<h2 id="improved-flow">Improved flow</h2>
+<p>The improved flow keeps the six steps but adds a retry-then-admin path, upfront pricing, and a cash option, so no request is left unanswered.</p>
+<p>Orange boxes are the new failure path; the highlighted step is where the request locks to one technician.</p>
+<ol>
+<li><strong>Onboard:</strong> farmer registers with phone OTP in Nepali or English and adds animals. A technician registers with qualification documents and waits for admin verification.</li>
+<li><strong>Request:</strong> farmer picks the animal and service, sets urgency (emergency or scheduled), adds photos or a voice note, and sees the service fee before submitting. Medicine is billed separately at the visit.</li>
+<li><strong>Match:</strong> the system notifies online, verified technicians allowed to perform that service, nearest first. Emergency requests search a wider radius from the start.</li>
+<li><strong>No answer:</strong> after 5 minutes the radius widens and technicians are re-notified once. If still no one accepts, the request becomes unmatched and the admin assigns someone by phone. The farmer sees each change.</li>
+<li><strong>Accept:</strong> the first technician to accept gets the job; the request locks and others see &quot;already taken&quot;. Farmer and technician can call or chat.</li>
+<li><strong>Visit:</strong> the technician travels with live tracking, provides the service, and logs notes, photos, medicine used and advice against the animal&#39;s record.</li>
+<li><strong>Confirm and pay:</strong> the farmer confirms completion and pays by cash, eSewa or Khalti. Cash is recorded by the technician and confirmed by the farmer.</li>
+<li><strong>Rate or report:</strong> the farmer rates the technician or reports an issue, which the admin resolves.</li>
+</ol>
+<p><strong>Cancellation and no-shows:</strong> either side can cancel before the visit with a reason. Repeated late cancellations or no-shows count as strikes; three strikes pause a technician for admin review.</p>
+<h2 id="service-catalog">Service catalog</h2>
+<p>Users pick from 48 services in six groups, covering both livestock and pets; Emergency sits on its own button rather than in the list.</p>
+<h3 id="a-livestock-health-cows-buffaloes-goats-pigs-poultry">A. Livestock health (cows, buffaloes, goats, pigs, poultry)</h3>
+<ol>
+<li>General health check-up</li>
+<li>Vaccination: FMD, PPR, HS, BQ, swine fever, poultry vaccines (ND, IBD)</li>
+<li>Deworming</li>
+<li>Treatment of sick animals</li>
+<li>Mastitis diagnosis and treatment</li>
+<li>Wound dressing / first aid</li>
+<li>Fever, bloat, diarrhea or respiratory treatment</li>
+<li>Artificial insemination (AI)</li>
+<li>Pregnancy diagnosis (PD)</li>
+<li>Parturition assistance (birthing help)</li>
+<li>Infertility management</li>
+<li>Foot and mouth care / hoof trimming</li>
+<li>Poultry disease consultation</li>
+<li>Postmortem (necropsy)</li>
+<li>Nutrition and feeding advice</li>
+<li>Insurance claim support (veterinary verification)</li>
+</ol>
+<h3 id="b-pets-dogs-cats-rabbits">B. Pets (dogs, cats, rabbits)</h3>
+<ol>
+<li>General pet check-up</li>
+<li>Vaccinations: anti-rabies, canine DHPP, feline vaccines</li>
+<li>Deworming</li>
+<li>Skin disease, mange, tick and flea treatment</li>
+<li>Emergency care / injury</li>
+<li>Minor surgery</li>
+<li>Birth assistance</li>
+<li>Spaying / neutering (referral or booking)</li>
+<li>Dental care</li>
+<li>Nutrition consultation</li>
+<li>Microchipping / identification</li>
+<li>Grooming (basic, vet-supervised)</li>
+</ol>
+<h3 id="c-lab-and-diagnostics-optional-add-ons-to-a-visit">C. Lab and diagnostics (optional add-ons to a visit)</h3>
+<ol>
+<li>Blood test / hematology</li>
+<li>Fecal test</li>
+<li>Urine test</li>
+<li>Ultrasound / pregnancy test</li>
+<li>Milk test (mastitis, antibiotic residue)</li>
+<li>Skin scraping / allergy test</li>
+</ol>
+<h3 id="d-farm-and-field-cooperatives-large-holdings">D. Farm and field (cooperatives, large holdings)</h3>
+<ol>
+<li>Group vaccination / mass deworming</li>
+<li>Livestock farm consultation</li>
+<li>Farm biosecurity assessment</li>
+<li>Record-keeping setup support</li>
+<li>Housing / shed design advice</li>
+<li>Emergency outbreak response team</li>
+</ol>
+<h3 id="e-documentation">E. Documentation</h3>
+<ol>
+<li>Animal health certificate</li>
+<li>Transportation permit</li>
+<li>Insurance health report</li>
+<li>Postmortem report for insurance claims</li>
+<li>Recommendation for subsidy programs</li>
+</ol>
+<h3 id="f-emergency-dedicated-button-247">F. Emergency (dedicated button, 24/7)</h3>
+<ul>
+<li>Emergency vet visit</li>
+<li>Animal stuck, injured, or in difficult delivery</li>
+<li>Suspected poisoning</li>
+</ul>
+<h3 id="how-the-catalog-fits-the-flow">How the catalog fits the flow</h3>
+<ul>
+<li>Each service gets a base fee, the animal types it applies to, and the roles allowed to perform it (surgery, postmortem and certificates need a registered vet).</li>
+<li>Lab tests attach to a visit as add-ons rather than standalone bookings.</li>
+<li>Group D jobs cover many animals, so the request takes a head count and may need scheduling instead of instant matching.</li>
+<li>The Emergency button skips the service list and starts wide-radius matching straight away.</li>
+<li>Suggested v1 subset: livestock A1–A10, pet B1–B5, and the Emergency button. Lab, farm, documentation and the remaining services move to v2.</li>
+</ul>
+<h2 id="mvp-scope">MVP scope</h2>
+<p>v1 ships two mobile apps and one admin panel covering the full request-to-payment loop; everything about scale and partners waits for v2.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>v1 (MVP)</th>
+<th>v2 (later)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Farmer app</td>
+<td>OTP login, profile, animals, request with photos and urgency, fee shown upfront, live status, call/chat, confirm, pay, rate, report issue</td>
+<td>Loyalty points, service history insights, multiple farms</td>
+</tr>
+<tr>
+<td>Technician app</td>
+<td>Registration with documents, online/offline toggle, request alerts, accept/decline, navigation link, visit notes and photos, earnings list</td>
+<td>Schedule planning, medicine inventory, ratings dashboard</td>
+</tr>
+<tr>
+<td>Admin panel</td>
+<td>Verify technicians, set service fees, see live requests, reassign unmatched requests, handle issues</td>
+<td>Analytics dashboards, payouts automation, multi-district ops</td>
+</tr>
+<tr>
+<td>Matching</td>
+<td>Nearest available, role-allowed technicians; timeout and radius widening</td>
+<td>Ranking by rating, workload, specialisation</td>
+</tr>
+<tr>
+<td>Payments</td>
+<td>Cash and eSewa / Khalti, recorded per job</td>
+<td>Wallet, platform commission, automated payouts</td>
+</tr>
+<tr>
+<td>Access</td>
+<td>Nepali and English UI, voice notes</td>
+<td>IVR / SMS booking, agrovet partner booking</td>
+</tr>
+<tr>
+<td>Ecosystem</td>
+<td>Not in v1</td>
+<td>Government reporting, supplier links, insurance and credit partners</td>
+</tr>
+</tbody></table></div>
+<p>Out of v1 on purpose: loyalty points, analytics dashboards, iOS polish (Android first), and partner integrations.</p>
+<h2 id="data-model-and-tech-stack">Data model and tech stack</h2>
+<p>Seven core tables cover v1; a service request moves through one status field that every app reads.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Entity</th>
+<th>Key fields</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>User</td>
+<td>id, phone, role (farmer / technician / admin), name, language, created_at</td>
+</tr>
+<tr>
+<td>FarmerProfile</td>
+<td>user_id, location (lat/lng), ward / municipality, farming type</td>
+</tr>
+<tr>
+<td>Animal</td>
+<td>id, farmer_id, species, tag or name, age, notes</td>
+</tr>
+<tr>
+<td>TechnicianProfile</td>
+<td>user_id, qualification, registration no., documents, allowed services, verified, online, last location, rating</td>
+</tr>
+<tr>
+<td>ServiceType</td>
+<td>id, name, base fee (Rs), allowed roles</td>
+</tr>
+<tr>
+<td>ServiceRequest</td>
+<td>id, farmer_id, animal_id, service_type_id, urgency, description, photos, location, status, technician_id, fee, medicine cost, timestamps</td>
+</tr>
+<tr>
+<td>Payment / Review / Issue</td>
+<td>request_id, method (cash / eSewa / Khalti), amount, status; rating and comment; issue type and resolution</td>
+</tr>
+</tbody></table></div>
+<p><strong>Request status:</strong> pending → matching → accepted → en_route → in_service → completed → paid → rated. Side exits: unmatched (sent to admin), cancelled (with reason and who cancelled), disputed (issue opened).</p>
+<h3 id="suggested-stack">Suggested stack</h3>
+<ul>
+<li><strong>Apps:</strong> React Native (Expo) + TypeScript, one codebase for farmer and technician roles, Android first.</li>
+<li><strong>Backend:</strong> Supabase (Postgres + PostGIS for nearest-technician queries, Auth with phone OTP, Realtime for live status, Storage for photos).</li>
+<li><strong>Matching:</strong> a server function that queries online, verified, role-allowed technicians within radius, sorted by distance; first accept locks the row in a transaction.</li>
+<li><strong>Notifications:</strong> Firebase Cloud Messaging push, SMS fallback for OTP and critical alerts.</li>
+<li><strong>Payments:</strong> eSewa and Khalti SDKs, cash recorded by the technician and confirmed by the farmer.</li>
+<li><strong>Admin:</strong> React + Vite + Tailwind + shadcn/ui web panel.</li>
+</ul>
+<h2 id="launch-plan-metrics-and-open-questions">Launch plan, metrics and open questions</h2>
+<p>Launch in one area, sign up technicians before farmers, and judge the MVP on whether requests get accepted and completed.</p>
+<h3 id="launch-steps">Launch steps</h3>
+<ol>
+<li>Recruit and verify 10–20 technicians in Bharatpur / Chitwan before opening to farmers.</li>
+<li>Onboard farmers through local agrovets, dairy cooperatives and in-person sign-up.</li>
+<li>Run a staffed admin desk during the pilot to rescue unmatched requests by phone.</li>
+<li>Review every cancelled, unmatched and disputed request weekly and fix the flow.</li>
+</ol>
+<h3 id="metrics-to-track">Metrics to track</h3>
+<ul>
+<li>Share of requests accepted, and time to first accept (emergency vs scheduled).</li>
+<li>Share of accepted requests completed and paid.</li>
+<li>Repeat requests per farmer within 30 days.</li>
+<li>Active technicians per week and jobs per technician.</li>
+<li>Average rating and number of issues raised.</li>
+</ul>
+<h3 id="open-questions">Open questions</h3>
+<ul>
+<li><span class="tick off"></span> Which qualifications count as &quot;verified&quot;, and which services can each role perform?</li>
+<li><span class="tick off"></span> Pricing: by distance or by experience? Recommended for v1: a fixed base fee per service plus a distance-based travel fee, no experience pricing yet. Does Vetlink take a commission in v1?</li>
+<li><span class="tick on">✓</span> Medicine (decided): the vet or technician carries and supplies medicine for now; it is billed as a separate line at the visit.</li>
+<li><span class="tick on">✓</span> Admin desk (decided): yes, it runs 24/7 for emergencies during the pilot.</li>
+<li><span class="tick off"></span> Which animals are in scope at launch: cattle and buffalo only, or goats and poultry too?</li>
+</ul>
+<h2 id="nepal-launch-readiness">Nepal launch readiness</h2>
+<p>Vetlink can go live in Nepal once four blockers clear: a Nepal company (with investment approval if any owner is foreign), an e-commerce listing, the platform audit and complaint system, and council-registered technicians. Facts are as of December 2026; confirm each with a Nepal lawyer and tax adviser before launch.</p>
+<p>The last column shows what each stage needs: a demo with test data, a cash-only pilot in one district where Vetlink takes no fee, and the public MVP.</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>What Nepal requires</th>
+<th>What Vetlink does</th>
+<th>Gate</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Company and ownership</td>
+<td>A foreign investor needs Department of Industry approval under FITTA, then incorporation at the Office of the Company Registrar. The general minimum is NPR 20 million per foreign investor; IT-based industries may have no minimum on the automatic route (source).</td>
+<td>Decide who owns Vetlink. If an Indian or other foreign founder holds shares, apply as an IT platform and allow 4–8 weeks (source); a company owned by a Nepali co-founder is the faster path.</td>
+<td><strong>Blocker</strong> — Demo: skip. Pilot: skip. MVP: required.</td>
+</tr>
+<tr>
+<td>E-commerce listing</td>
+<td>The E-Commerce Act 2081, in force since 15 April 2025, makes every seller of goods or services online list on the Department of Commerce, Supplies and Consumer Protection portal; unlisted sellers face fines up to NPR 200,000. Intermediary platforms must sign written and digital agreements with vendors (source).</td>
+<td>List Vetlink on the portal. Add a signed technician agreement step to onboarding.</td>
+<td><strong>Blocker</strong> — Demo: skip. Pilot: likely skip while Vetlink takes no money; confirm with a lawyer. MVP: required.</td>
+</tr>
+<tr>
+<td>Platform standards</td>
+<td>The E-commerce Guidelines (January 2026) require a system audit report, privacy and return policies, encrypted personal data, online complaint handling, e-invoices even for cash, refunds for failed payments within 7 days and records kept 5 years (source). The app must show the business name, registration and PAN/VAT numbers, grievance contact and listing number (source).</td>
+<td>Build the complaint flow, an e-invoice per visit, a 7-day refund job, 5-year record retention and a legal footer in the app; pass a system audit.</td>
+<td><strong>Blocker</strong> — Demo: complaint and e-invoice screens with test data. Pilot: a phone complaint line. MVP: full standards and audit.</td>
+</tr>
+<tr>
+<td>Professional registration</td>
+<td>Vets register with the Nepal Veterinary Council after passing the NLEV exam (source). Technicians and paravets register with the Animal Health and Livestock Service Professionals Council; practising without registration is prohibited (source).</td>
+<td>Admin verification records the council and registration number, checks the certificate and shows a Registered badge. No unregistered profiles in v1.</td>
+<td><strong>Blocker</strong> — Demo: registration-number field in verification. Pilot: registered technicians only. MVP: required.</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>The Individual Privacy Act 2075 and Regulation 2077 need consent before collecting personal data; users must be able to view, change or deactivate their data. There is no data protection authority (source).</td>
+<td>Consent screen for location and phone number, delete-account option, privacy policy in Nepali and English.</td>
+<td><strong>Before launch</strong> — Demo: consent screen. Pilot: consent and a privacy policy. MVP: required.</td>
+</tr>
+<tr>
+<td>Payments</td>
+<td>Nepalis pay with eSewa and Khalti wallets, Fonepay QR and ConnectIPS (source); merchant accounts need business KYC (source). Cash is still the most used method (source).</td>
+<td>Price in NPR. Offer eSewa and Khalti at checkout and cash on visit with an e-invoice. Pay technicians to a bank account or wallet.</td>
+<td><strong>Before launch</strong> — Demo: Khalti test keys. Pilot: farmer pays the technician in cash. MVP: eSewa and Khalti live.</td>
+</tr>
+<tr>
+<td>Tax</td>
+<td>Standard VAT is 13%; a non-resident selling digital services to Nepali consumers also owes a 2% digital service tax (source).</td>
+<td>Get PAN and VAT registration after incorporation. Confirm the VAT status of vet visit fees and the withholding on technician payouts.</td>
+<td><strong>Before launch</strong> — Demo: skip. Pilot: skip while Vetlink earns nothing. MVP: required.</td>
+</tr>
+<tr>
+<td>Access and language</td>
+<td>About half of Nepalis used the internet at the end of 2026 (source); 77.5% of rural households own a smartphone, but digital skills are low (source).</td>
+<td>Nepali-first interface, picture-led service picker, call-to-book fallback, SMS status updates, works on slow 3G.</td>
+<td><strong>Before launch</strong> — Demo: Nepali toggle and call-to-book. Pilot: required. MVP: required.</td>
+</tr>
+<tr>
+<td>Government services</td>
+<td>Rural municipalities run livestock service centres that can lack staff and medicine (source); provinces fund Village Livestock Promoters to fill the gap (source).</td>
+<td>Position Vetlink as a complement. Recruit technicians and pilot users through the municipality and local dairy cooperatives.</td>
+<td><strong>Before launch</strong> — Demo: skip. Pilot: partner one municipality or cooperative. MVP: expand partners.</td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions-for-nepal">Open questions for Nepal</h3>
+<ul>
+<li><span class="tick off"></span> May technicians sell medicines during a visit, and does Vetlink invoice them?</li>
+<li><span class="tick off"></span> Are vet visit fees VAT-exempt, and how much tax is withheld from technician payouts?</li>
+<li><span class="tick off"></span> Which district is the pilot, and which municipality or cooperative partners there?</li>
+</ul>
+
+  </article>
+</div>
+</body>
+</html>
