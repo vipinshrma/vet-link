@@ -27,8 +27,8 @@
         <action android:name="android.intent.action.VIEW"/>
         <category android:name="android.intent.category.DEFAULT"/>
         <category android:name="android.intent.category.BROWSABLE"/>
-        <data android:scheme="vetconnect"/>
-        <data android:scheme="exp+vetconnect"/>
+        <data android:scheme="vetlink"/>
+        <data android:scheme="exp+vetlink"/>
       </intent-filter>
     </activity>
   </application>

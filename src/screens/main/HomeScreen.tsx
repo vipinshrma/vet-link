@@ -8,7 +8,7 @@ import { AppDispatch, RootState } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
 import { supabase } from '../../config/supabase';
 import { RootStackParamList, User, UserType } from '../../types';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { Ionicons } from '@expo/vector-icons';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -102,28 +102,28 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         {
           title: "My Appointments",
           description: "View and manage your upcoming appointments",
-          iconName: "calendar",
+          iconName: "calendar-outline",
           onPress: () => navigation?.navigate('Appointments'),
           isComingSoon: false
         },
         {
           title: "Patient Records",
           description: "Access your patients' medical records",
-          iconName: "heart",
+          iconName: "heart-outline",
           onPress: undefined,
           isComingSoon: true
         },
         {
           title: "My Clinic Profile",
           description: "Update your professional information",
-          iconName: "person",
+          iconName: "person-outline",
           onPress: () => navigation?.navigate('MyClinicProfile'),
           isComingSoon: false
         },
         {
           title: "Schedule Management",
           description: "Manage your availability and time slots",
-          iconName: "clock",
+          iconName: "time-outline",
           onPress: undefined,
           isComingSoon: true
         }
@@ -134,28 +134,28 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         {
           title: "Find Nearby Vets",
           description: "Discover veterinarians in your area",
-          iconName: "location",
+          iconName: "navigate-outline",
           onPress: () => navigation?.navigate('VetList'),
           isComingSoon: false
         },
         {
           title: "My Pets",
           description: "Manage your pets' profiles and records",
-          iconName: "paw",
+          iconName: "paw-outline",
           onPress: () => navigation?.navigate('Pets'),
           isComingSoon: false
         },
         {
           title: "Emergency Care",
           description: "24/7 emergency veterinary services",
-          iconName: "phone",
+          iconName: "call-outline",
           onPress: () => navigation?.navigate('EmergencyCare'),
           isComingSoon: false
         },
         {
           title: "Book Appointment",
           description: "Schedule your pet's next visit",
-          iconName: "calendar",
+          iconName: "calendar-outline",
           onPress: () => navigation?.navigate('VetList', { bookingMode: true }),
           isComingSoon: false
         }
@@ -189,10 +189,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     >
       <View className="flex-row items-center">
         <View className="bg-primary-50 p-3 rounded-lg mr-4">
-          <IconSymbol
+          <Ionicons
             size={24}
             color="#0369a1"
-            name={iconName}
+            name={iconName as React.ComponentProps<typeof Ionicons>["name"]}
           />
         </View>
         <View className="flex-1">
@@ -227,8 +227,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top']}>
       <ScrollView 
         className="flex-1" 
-        contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 32 }}
-        accessibilityLabel="VetConnect home screen"
+        contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 32 }}
+        accessibilityLabel="VetLink home screen"
       >
         {/* Welcome Section */}
         <View className="mb-8">
@@ -236,7 +236,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             className="text-2xl font-inter-bold text-primary-700 mb-3"
             accessibilityRole="header"
           >
-            Welcome to VetConnect
+            Welcome to VetLink
           </Text>
           
           {user && (
@@ -261,12 +261,52 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           </Text>
         </View>
 
+        {/* Request a technician (farmers and pet owners) */}
+        {user && user.userType !== 'veterinarian' && (
+          <View className="bg-primary-700 rounded-2xl p-5 mb-8">
+            <Text className="text-xl font-inter-bold text-white" accessibilityRole="header">
+              Animal needs help?
+            </Text>
+            <Text className="text-sm font-inter text-primary-100 mt-1 mb-4">
+              A verified technician near you comes to your farm. Fee shown before you send.
+            </Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('RequestService')}
+              className="bg-white rounded-xl flex-row items-center justify-center mb-3"
+              style={{ minHeight: 52 }}
+              accessibilityRole="button"
+              accessibilityLabel="Request a technician"
+            >
+              <Ionicons name="medkit" size={20} color="#0369a1" />
+              <Text className="text-base font-inter-semibold text-primary-700 ml-2">Request a technician</Text>
+            </TouchableOpacity>
+            <View className="flex-row">
+              <TouchableOpacity
+                onPress={() => navigation.navigate('RequestDetails', { serviceCode: 'EMERGENCY' })}
+                className="flex-1 bg-red-600 rounded-xl flex-row items-center justify-center mr-2"
+                style={{ minHeight: 48 }}
+                accessibilityRole="button"
+                accessibilityLabel="Emergency request"
+              >
+                <Ionicons name="warning" size={18} color="#ffffff" />
+                <Text className="text-base font-inter-semibold text-white ml-2">Emergency</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('MyRequests')}
+                className="flex-1 bg-primary-600 rounded-xl flex-row items-center justify-center"
+                style={{ minHeight: 48 }}
+                accessibilityRole="button"
+                accessibilityLabel="My requests"
+              >
+                <Ionicons name="list" size={18} color="#ffffff" />
+                <Text className="text-base font-inter-semibold text-white ml-2">My requests</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        )}
+
         {/* Quick Actions */}
-        <View 
-          className="mb-8"
-          accessible={true}
-          accessibilityLabel="Quick actions"
-        >
+        <View className="mb-8">
           <Text 
             className="text-lg font-inter-semibold text-secondary-700 mb-4"
             accessibilityRole="header"
@@ -286,7 +326,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           ))}
         </View>
 
-        {/* Development Status */}
+        {/* Development Status (dev builds only) */}
+        {__DEV__ && (
         <View 
           className="bg-green-50 p-6 rounded-xl mb-6"
           accessible={true}
@@ -307,9 +348,11 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             }
           </Text>
         </View>
+        )}
 
         {/* Debug & Logout Buttons */}
-        <View className="space-y-3">
+        <View className="gap-3">
+          {__DEV__ && (
           <TouchableOpacity
             className="bg-secondary-100 rounded-xl py-3 px-6 items-center"
             onPress={() => Alert.alert('Debug', 'Debug info coming soon')}
@@ -319,6 +362,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           >
             <Text className="text-secondary-700 font-inter-medium">Debug Storage Info</Text>
           </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             className="bg-error rounded-xl py-3 px-6 items-center"

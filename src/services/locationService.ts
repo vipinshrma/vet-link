@@ -17,7 +17,7 @@ export interface LocationServiceError {
 
 class LocationService {
   private static readonly DEFAULT_TIMEOUT = 15000; // 15 seconds
-  private static readonly LOCATION_CACHE_DURATION = 5 * 60 * 1000; // 5 minutes
+  private static readonly LOCATION_CACHE_DURATION = 60 * 1000; // 1 minute
   
   private cachedLocation: { location: UserLocation; timestamp: number } | null = null;
 
@@ -371,6 +371,13 @@ class LocationService {
     vets: Array<Veterinarian & { clinic: Clinic }>
   ): Array<Veterinarian & { clinic: Clinic }> {
     return vets.filter(vet => this.isClinicOpen(vet.clinic));
+  }
+
+  /**
+   * Ask the GPS for a new position, ignoring the cache, and cache the result.
+   */
+  refreshLocation(): Promise<UserLocation> {
+    return this.getCurrentLocation({ useCache: false });
   }
 
   /**

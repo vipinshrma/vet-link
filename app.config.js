@@ -5,17 +5,17 @@ module.exports = ({ config }) => ({
   ...config,
   expo: {
     ...(config.expo || {}),
-    name: 'VetConnect',
-    slug: 'VetConnect',
+    name: 'VetLink',
+    slug: 'VetLink',
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
-    scheme: 'vetconnect',
+    scheme: 'vetlink',
     userInterfaceStyle: 'automatic',
     newArchEnabled: true,
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.anonymous.VetConnect',
+      bundleIdentifier: 'com.anonymous.VetLink',
     },
     android: {
       adaptiveIcon: {
@@ -29,7 +29,7 @@ module.exports = ({ config }) => ({
         'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.ACCESS_FINE_LOCATION',
       ],
-      package: 'com.anonymous.VetConnect',
+      package: 'com.anonymous.VetLink',
       kotlinVersion: "1.8.22",
     },
     web: {
@@ -57,11 +57,21 @@ module.exports = ({ config }) => ({
       [
         'expo-location',
         {
+          locationWhenInUsePermission:
+            'VetLink uses your location to show veterinarians near you and give directions to clinics.',
           locationAlwaysAndWhenInUsePermission:
-            'VetConnect needs access to your location to find nearby veterinarians and show your position on the map.',
+            'VetLink uses your location to show veterinarians near you and give directions to clinics.',
         },
       ],
       './plugins/android-manifest.js',
+      [
+        'expo-image-picker',
+        {
+          photosPermission: 'VetLink uses your photos so you can add pictures of your animals.',
+          cameraPermission: false,
+          microphonePermission: false,
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
@@ -70,8 +80,13 @@ module.exports = ({ config }) => ({
     extra: {
       ...config.expo?.extra, // Preserve existing properties
       SUPABASE_URL: process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL,
-      SUPABASE_ANON_KEY:
-        process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+      // Publishable key (sb_publishable_...). Legacy anon key names are still
+      // read as a fallback until legacy keys are turned off in Supabase.
+      SUPABASE_PUBLISHABLE_KEY:
+        process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
+        process.env.SUPABASE_PUBLISHABLE_KEY ||
+        process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||
+        process.env.SUPABASE_ANON_KEY,
       SUPABASE_STORAGE_BUCKET:
         process.env.SUPABASE_STORAGE_BUCKET || process.env.EXPO_PUBLIC_SUPABASE_STORAGE_BUCKET || 'vet-connect-media',
       MAPBOX_ACCESS_TOKEN:

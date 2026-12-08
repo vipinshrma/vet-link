@@ -56,7 +56,7 @@ export default function ExploreScreen() {
       <ScrollView 
         className="flex-1" 
         contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 32 }}
-        accessibilityLabel="VetConnect explore screen"
+        accessibilityLabel="VetLink explore screen"
       >
         {/* Header */}
         <View className="mb-8">
@@ -64,7 +64,7 @@ export default function ExploreScreen() {
             className="text-2xl font-inter-bold text-primary-700 mb-3"
             accessibilityRole="header"
           >
-            Explore VetConnect
+            Explore VetLink
           </Text>
           <Text 
             className="text-base font-inter text-secondary-600 leading-6"
@@ -76,7 +76,7 @@ export default function ExploreScreen() {
         {/* Feature Cards */}
         <View 
           accessible={true}
-          accessibilityLabel="VetConnect features"
+          accessibilityLabel="VetLink features"
         >
           <FeatureCard
             title="Find Nearby Vets"
@@ -136,7 +136,7 @@ export default function ExploreScreen() {
           <Text 
             className="text-sm font-inter text-primary-600 leading-6"
           >
-            We're building VetConnect in phases. Phase 1 focused on project setup and architecture. 
+            We're building VetLink in phases. Phase 1 focused on project setup and architecture. 
             Next phases will bring authentication, vet discovery, and booking features to life.
           </Text>
         </View>

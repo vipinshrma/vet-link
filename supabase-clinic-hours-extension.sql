@@ -1,4 +1,4 @@
--- VetConnect Clinic Hours Extension
+-- VetLink Clinic Hours Extension
 -- Run this SQL to add clinic hours support to existing clinics table
 
 -- Add hours and additional clinic management fields  

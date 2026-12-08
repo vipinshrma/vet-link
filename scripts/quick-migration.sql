@@ -1,4 +1,4 @@
--- VetConnect Quick Migration Script
+-- VetLink Quick Migration Script
 -- Copy and paste these sections one by one into your Supabase SQL Editor
 
 -- Step 1: Insert Sample Clinics

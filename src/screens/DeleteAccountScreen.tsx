@@ -228,7 +228,7 @@ const DeleteAccountScreen: React.FC = () => {
 
             <View className="bg-red-50 rounded-lg p-4 mb-6">
               <Text className="text-sm font-medium text-red-900 mb-2">What happens when you delete:</Text>
-              <View className="space-y-2">
+              <View className="gap-2">
                 <View className="flex-row items-start">
                   <Ionicons name="close-circle" size={16} color="#ef4444" className="mt-1" />
                   <Text className="text-sm text-red-800 ml-2 flex-1">
@@ -256,7 +256,7 @@ const DeleteAccountScreen: React.FC = () => {
               </View>
             </View>
 
-            <View className="space-y-3">
+            <View className="gap-3">
               <TouchableOpacity
                 onPress={handleDeactivateAccount}
                 disabled={loading}
@@ -359,7 +359,7 @@ const DeleteAccountScreen: React.FC = () => {
         </View>
 
         {/* Action Buttons */}
-        <View className="mx-4 mt-6 mb-8 space-y-3">
+        <View className="mx-4 mt-6 mb-8 gap-3">
           <TouchableOpacity
             onPress={handleDeactivateAccount}
             disabled={loading || !password.trim()}

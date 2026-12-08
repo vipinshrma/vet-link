@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { 
   View, 
   Text, 
-  TextInput, 
   TouchableOpacity, 
   Alert,
   KeyboardAvoidingView,
@@ -11,10 +10,12 @@ import {
   ActivityIndicator 
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../../types';
 import { resetPassword } from '../../services/supabaseAuthService';
+import FormField from '../../components/forms/FormField';
 
 type ForgotPasswordNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'ForgotPassword'>;
 
@@ -70,21 +71,28 @@ const ForgotPasswordScreen: React.FC = () => {
 
   if (sent) {
     return (
-      <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-        <View className="flex-1 justify-center items-center px-8">
-          <Text className="text-6xl mb-8">📧</Text>
-          <Text className="text-2xl font-inter-bold text-primary-700 text-center mb-4">
-            Check Your Email
+      <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+        <View className="flex-1 justify-center items-center px-6">
+          <View className="h-20 w-20 rounded-full bg-primary-50 items-center justify-center mb-6">
+            <Ionicons name="mail-open-outline" size={36} color="#0284c7" />
+          </View>
+          <Text
+            className="text-3xl font-inter-bold text-secondary-900 text-center"
+            accessibilityRole="header"
+          >
+            Check your email
           </Text>
-          <Text className="text-secondary-600 font-inter text-center mb-8 leading-6">
+          <Text className="font-inter text-base text-secondary-600 text-center mt-2 mb-8">
             We've sent password reset instructions to {email}
           </Text>
           <TouchableOpacity
-            className="bg-primary-500 rounded-xl py-4 px-8 items-center"
+            className="bg-primary-600 rounded-xl items-center justify-center self-stretch"
             onPress={() => navigation.navigate('Login')}
-            style={{ minHeight: 56 }}
+            accessibilityRole="button"
+            accessibilityLabel="Back to sign in"
+            style={{ height: 56 }}
           >
-            <Text className="text-white font-inter-semibold text-lg">Back to Sign In</Text>
+            <Text className="text-white font-inter-semibold text-base">Back to sign in</Text>
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -92,105 +100,79 @@ const ForgotPasswordScreen: React.FC = () => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-      <KeyboardAvoidingView 
-        className="flex-1" 
+    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+      <KeyboardAvoidingView
+        className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView 
-          className="flex-1" 
-          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingVertical: 32 }}
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
           accessibilityLabel="Forgot password screen"
         >
-          <View className="flex-1 justify-center">
-            {/* Header */}
-            <View className="mb-8">
-              <Text 
-                className="text-2xl font-inter-bold text-primary-700 text-center mb-3"
-                accessibilityRole="header"
-              >
-                Reset Password
-              </Text>
-              <Text 
-                className="text-base font-inter text-secondary-600 text-center leading-6"
-              >
-                Enter your email address and we'll send you a link to reset your password
-              </Text>
-            </View>
-
-            {/* Form */}
-            <View className="space-y-5">
-              {/* Email Input */}
-              <View>
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-2"
-                >
-                  Email Address
-                </Text>
-                <TextInput
-                  className={`border rounded-xl px-4 py-4 font-inter text-secondary-700 ${
-                    error ? 'border-error bg-error/5' : 'border-secondary-300 bg-white'
-                  }`}
-                  placeholder="Enter your email address"
-                  placeholderTextColor="#94a3b8"
-                  value={email}
-                  onChangeText={(text) => {
-                    setEmail(text);
-                    if (error) {
-                      setError('');
-                    }
-                  }}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  accessibilityLabel="Email input field"
-                  accessibilityRole="none"
-                  style={{ minHeight: 48 }}
-                />
-                {error && (
-                  <Text 
-                    className="text-error text-sm font-inter mt-2"
-                    accessibilityRole="alert"
-                  >
-                    {error}
-                  </Text>
-                )}
-              </View>
-
-              {/* Reset Button */}
-              <TouchableOpacity
-                className={`bg-primary-500 rounded-xl py-4 items-center mt-8 w-full ${
-                  loading ? 'opacity-70' : ''
-                }`}
-                onPress={handleResetPassword}
-                disabled={loading}
-                accessibilityRole="button"
-                accessibilityLabel="Send reset link"
-                accessibilityHint="Send password reset link to your email"
-                style={{ minHeight: 56 }}
-              >
-                {loading ? (
-                  <ActivityIndicator color="white" size="small" />
-                ) : (
-                  <Text className="text-white font-inter-semibold text-lg">Send Reset Link</Text>
-                )}
-              </TouchableOpacity>
-
-              {/* Back to Login Link */}
-              <TouchableOpacity 
-                onPress={() => navigation.navigate('Login')}
-                accessibilityRole="button"
-                accessibilityLabel="Back to sign in"
-                accessibilityHint="Navigate back to login screen"
-                className="py-4 items-center mt-4 w-full"
-                style={{ minHeight: 56 }}
-              >
-                <Text className="text-primary-600 font-inter-medium text-base">
-                  Back to Sign In
-                </Text>
-              </TouchableOpacity>
-            </View>
+          {/* Header */}
+          <View className="mb-8">
+            <Text
+              className="text-3xl font-inter-bold text-secondary-900"
+              accessibilityRole="header"
+            >
+              Reset password
+            </Text>
+            <Text className="font-inter text-base text-secondary-600 mt-2">
+              Enter the email you signed up with and we'll send you a link to reset your password.
+            </Text>
           </View>
+
+          <FormField
+            label="Email"
+            placeholder="you@example.com"
+            value={email}
+            onChangeText={(text) => {
+              setEmail(text);
+              if (error) {
+                setError('');
+              }
+            }}
+            error={error || undefined}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoCorrect={false}
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="send"
+            onSubmitEditing={handleResetPassword}
+          />
+
+          {/* Primary action */}
+          <TouchableOpacity
+            className={`bg-primary-600 rounded-xl items-center justify-center mt-8 ${
+              loading ? 'opacity-60' : ''
+            }`}
+            onPress={handleResetPassword}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel="Send reset link"
+            accessibilityState={{ disabled: loading, busy: loading }}
+            style={{ height: 56 }}
+          >
+            {loading ? (
+              <ActivityIndicator color="white" size="small" />
+            ) : (
+              <Text className="text-white font-inter-semibold text-base">Send reset link</Text>
+            )}
+          </TouchableOpacity>
+
+          {/* Secondary action */}
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Login')}
+            accessibilityRole="button"
+            accessibilityLabel="Back to sign in"
+            className="items-center justify-center mt-4"
+            style={{ minHeight: 44 }}
+          >
+            <Text className="text-sm font-inter-semibold text-primary-600">Back to sign in</Text>
+          </TouchableOpacity>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

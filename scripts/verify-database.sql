@@ -1,4 +1,4 @@
--- Verify and fix VetConnect database schema
+-- Verify and fix VetLink database schema
 -- Run this in Supabase SQL Editor if you're getting ID constraint errors
 
 -- Check if clinics table has the correct structure

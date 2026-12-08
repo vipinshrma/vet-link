@@ -64,7 +64,7 @@ const VaccinationCard: React.FC<VaccinationCardProps> = ({
         </View>
 
         {showActions && (onEdit || onDelete) && (
-          <View className="flex-row space-x-2">
+          <View className="flex-row gap-2">
             {onEdit && (
               <TouchableOpacity
                 onPress={onEdit}

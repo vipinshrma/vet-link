@@ -4,7 +4,7 @@ const { createClient } = require('@supabase/supabase-js');
 // Supabase configuration (read from env)
 const supabaseUrl = process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL;
 // IMPORTANT: set SUPABASE_SERVICE_ROLE_KEY in your shell or .env (never commit this key)
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY; // Get this from Supabase Dashboard > Settings > API
+const supabaseServiceKey = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY; // Get this from Supabase Dashboard > Settings > API
 
 const supabase = createClient(supabaseUrl, supabaseServiceKey, {
   auth: {

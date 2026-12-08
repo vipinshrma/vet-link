@@ -1,0 +1,237 @@
+import { RealtimeChannel } from '@supabase/supabase-js';
+import { supabase } from '../config/supabase';
+
+// Mirrors scripts/db/service-requests.sql. Every write goes through a database
+// function, so the fee, the status order and the first-accept lock live there.
+
+export type RequestStatus =
+  | 'matching'
+  | 'accepted'
+  | 'en_route'
+  | 'in_service'
+  | 'completed'
+  | 'paid'
+  | 'rated'
+  | 'unmatched'
+  | 'cancelled'
+  | 'disputed';
+
+export type Urgency = 'emergency' | 'scheduled';
+
+export interface ServiceType {
+  code: string;
+  name: string;
+  name_ne: string | null;
+  category: 'livestock' | 'pet' | 'emergency';
+  base_fee_npr: number;
+  allowed_roles: string[];
+  sort_order: number;
+}
+
+export interface ServiceRequest {
+  id: string;
+  farmer_id: string;
+  animal_id: number | null;
+  service_code: string;
+  urgency: Urgency;
+  scheduled_for: string | null;
+  description: string | null;
+  photo_urls: string[];
+  latitude: number;
+  longitude: number;
+  address: string | null;
+  status: RequestStatus;
+  technician_id: string | null;
+  fee_npr: number;
+  medicine_cost_npr: number | null;
+  visit_notes: string | null;
+  visit_photo_urls: string[];
+  cancel_reason: string | null;
+  cancelled_by: string | null;
+  created_at: string;
+  matching_since: string;
+  accepted_at: string | null;
+  en_route_at: string | null;
+  started_at: string | null;
+  completed_at: string | null;
+  closed_at: string | null;
+  updated_at: string;
+}
+
+/** An open request as a technician sees it, nearest first. */
+export interface AvailableRequest {
+  id: string;
+  service_code: string;
+  service_name: string;
+  urgency: Urgency;
+  description: string | null;
+  photo_urls: string[];
+  address: string | null;
+  latitude: number;
+  longitude: number;
+  fee_npr: number;
+  created_at: string;
+  distance_km: number;
+  animal_species: string | null;
+}
+
+export interface NewServiceRequest {
+  serviceCode: string;
+  urgency: Urgency;
+  latitude: number;
+  longitude: number;
+  animalId?: number;
+  description?: string;
+  photoUrls?: string[];
+  address?: string;
+  scheduledFor?: string;
+}
+
+/** Error codes the database functions raise, turned into words for the user. */
+const ERROR_MESSAGES: Record<string, string> = {
+  not_signed_in: 'Please sign in again.',
+  unknown_service: 'That service is not available.',
+  not_your_animal: 'Pick one of your own animals.',
+  not_a_technician: 'Only technicians can go online.',
+  already_taken: 'Another technician already accepted this request.',
+  not_available: 'This request is no longer open to you.',
+  wrong_state: 'This request has already moved on. Pull to refresh.',
+  bad_status: 'That step is not allowed.',
+  reason_required: 'Please give a reason for cancelling.',
+};
+
+export class ServiceRequestError extends Error {
+  constructor(public code: string, message: string) {
+    super(message);
+  }
+}
+
+function fail(error: { message: string }): never {
+  const code = Object.keys(ERROR_MESSAGES).find((key) => error.message.includes(key));
+  throw new ServiceRequestError(code ?? 'unknown', code ? ERROR_MESSAGES[code] : error.message);
+}
+
+export const serviceRequestService = {
+  async listServiceTypes(): Promise<ServiceType[]> {
+    const { data, error } = await supabase
+      .from('service_types')
+      .select('*')
+      .eq('is_active', true)
+      .order('sort_order');
+    if (error) fail(error);
+    return data as ServiceType[];
+  },
+
+  async create(input: NewServiceRequest): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('create_service_request', {
+      p_service_code: input.serviceCode,
+      p_urgency: input.urgency,
+      p_latitude: input.latitude,
+      p_longitude: input.longitude,
+      p_animal_id: input.animalId ?? null,
+      p_description: input.description ?? null,
+      p_photo_urls: input.photoUrls ?? [],
+      p_address: input.address ?? null,
+      p_scheduled_for: input.scheduledFor ?? null,
+    });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  /** Requests where the signed-in user is the farmer or the technician, newest first. */
+  async listMine(): Promise<ServiceRequest[]> {
+    const { data, error } = await (supabase.rpc as any)('my_service_requests');
+    if (error) fail(error);
+    return data as ServiceRequest[];
+  },
+
+  async get(requestId: string): Promise<ServiceRequest> {
+    const { data, error } = await supabase
+      .from('service_requests' as any)
+      .select('*')
+      .eq('id', requestId)
+      .single();
+    if (error) fail(error);
+    return data as unknown as ServiceRequest;
+  },
+
+  /** Name, phone and photo of the technician on a request (vet profiles are public). */
+  async getTechnicianContact(
+    technicianId: string
+  ): Promise<{ name: string; phone: string | null; photoUrl: string | null }> {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('name, phone, photo_url')
+      .eq('id', technicianId)
+      .single();
+    if (error) fail(error);
+    const row = data as any;
+    return { name: row.name, phone: row.phone, photoUrl: row.photo_url };
+  },
+
+  async setOnline(online: boolean, position?: { latitude: number; longitude: number }): Promise<void> {
+    const { error } = await (supabase.rpc as any)('set_technician_status', {
+      p_online: online,
+      p_latitude: position?.latitude ?? null,
+      p_longitude: position?.longitude ?? null,
+    });
+    if (error) fail(error);
+  },
+
+  async listAvailable(): Promise<AvailableRequest[]> {
+    const { data, error } = await (supabase.rpc as any)('available_service_requests');
+    if (error) fail(error);
+    return data as AvailableRequest[];
+  },
+
+  async accept(requestId: string): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('accept_service_request', {
+      p_request_id: requestId,
+    });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  async advance(
+    requestId: string,
+    status: 'en_route' | 'in_service' | 'completed',
+    visit?: { notes?: string; medicineCostNpr?: number; photoUrls?: string[] }
+  ): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('advance_service_request', {
+      p_request_id: requestId,
+      p_status: status,
+      p_visit_notes: visit?.notes ?? null,
+      p_medicine_cost_npr: visit?.medicineCostNpr ?? null,
+      p_visit_photo_urls: visit?.photoUrls ?? null,
+    });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  async cancel(requestId: string, reason: string): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('cancel_service_request', {
+      p_request_id: requestId,
+      p_reason: reason,
+    });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  /**
+   * Live updates for one request (farmer watching status, technician on a job).
+   * Returns an unsubscribe function.
+   */
+  watch(requestId: string, onChange: (request: ServiceRequest) => void): () => void {
+    const channel: RealtimeChannel = supabase
+      .channel(`service_request:${requestId}`)
+      .on(
+        'postgres_changes',
+        { event: 'UPDATE', schema: 'public', table: 'service_requests', filter: `id=eq.${requestId}` },
+        (payload) => onChange(payload.new as ServiceRequest)
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  },
+};

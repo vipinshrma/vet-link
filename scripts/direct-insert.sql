@@ -1,4 +1,4 @@
--- VetConnect Direct Database Population
+-- VetLink Direct Database Population
 -- Copy and paste this entire script into your Supabase SQL Editor
 
 -- Clear existing data (uncomment if needed)

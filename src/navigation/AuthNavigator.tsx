@@ -12,30 +12,22 @@ const AuthNavigator: React.FC = () => {
   return (
     <Stack.Navigator
       screenOptions={{
-        headerStyle: {
-          backgroundColor: '#3B82F6',
-        },
-        headerTintColor: '#ffffff',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-        },
+        // Screens render their own titles; the header only carries the back button.
+        title: '',
+        headerStyle: { backgroundColor: '#ffffff' },
+        headerTintColor: '#0284c7', // primary-600
+        headerShadowVisible: false,
+        headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: '#ffffff' },
       }}
     >
       <Stack.Screen
         name="Login"
         component={LoginScreen}
-        options={{ title: 'Welcome Back' }}
+        options={{ headerShown: false }}
       />
-      <Stack.Screen
-        name="Register"
-        component={RegisterScreen}
-        options={{ title: 'Create Account' }}
-      />
-      <Stack.Screen
-        name="ForgotPassword"
-        component={ForgotPasswordScreen}
-        options={{ title: 'Reset Password' }}
-      />
+      <Stack.Screen name="Register" component={RegisterScreen} />
+      <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
     </Stack.Navigator>
   );
 };

@@ -3,7 +3,7 @@ import { supabase } from '../config/supabase';
 import { User } from '../types';
 import { getCurrentUser, onAuthStateChange } from '../services/supabaseAuthService';
 
-const AUTH_STORAGE_KEY = '@VetConnect:auth';
+const AUTH_STORAGE_KEY = '@VetLink:auth';
 
 interface StoredAuthData {
   user: User;

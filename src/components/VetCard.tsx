@@ -14,7 +14,8 @@ import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
 interface VetCardProps {
   veterinarian: Veterinarian;
   clinic?: Clinic;
-  distance?: number; // in kilometers
+  distance?: number; // in `distanceUnit` (default km)
+  distanceUnit?: 'km' | 'mi';
   onPress?: () => void;
   onBookAppointment?: () => void;
   onCall?: () => void;
@@ -24,6 +25,7 @@ const VetCard: React.FC<VetCardProps> = ({
   veterinarian,
   clinic,
   distance,
+  distanceUnit = 'km',
   onPress,
   onBookAppointment,
   onCall,
@@ -116,13 +118,17 @@ const VetCard: React.FC<VetCardProps> = ({
       <View className="flex-row">
         {/* Veterinarian Photo */}
         <View className="relative">
-          <Image
-            source={{
-              uri: veterinarian.photoURL || 'https://via.placeholder.com/80x80'
-            }}
-            className="w-20 h-20 rounded-xl"
-            accessibilityLabel={`Photo of Dr. ${veterinarian.name}`}
-          />
+          <View className="w-20 h-20 rounded-xl bg-primary-50 items-center justify-center overflow-hidden">
+            <Ionicons name="medical" size={28} color="#0284c7" />
+            {veterinarian.photoURL ? (
+              <Image
+                source={{ uri: veterinarian.photoURL }}
+                style={{ position: 'absolute', top: 0, left: 0, width: 80, height: 80 }}
+                resizeMode="cover"
+                accessibilityLabel={`Photo of Dr. ${veterinarian.name}`}
+              />
+            ) : null}
+          </View>
 
           {/* Availability Indicator */}
           <View
@@ -159,7 +165,7 @@ const VetCard: React.FC<VetCardProps> = ({
                 <View className="flex-row items-center">
                   <Ionicons name="location" size={12} color="#3b82f6" />
                   <Text className="text-xs font-medium text-blue-600 ml-1">
-                    {distance.toFixed(1)} km
+                    {distance.toFixed(1)} {distanceUnit}
                   </Text>
                 </View>
               </View>

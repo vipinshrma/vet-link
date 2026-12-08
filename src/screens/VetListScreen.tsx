@@ -33,6 +33,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
   const [veterinarians, setVeterinarians] = useState<Veterinarian[]>([]);
   const [filteredVets, setFilteredVets] = useState<Veterinarian[]>([]);
+  const [showingOutsideRadius, setShowingOutsideRadius] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
 
   const [filters, setFilters] = useState<SearchFilters>({
@@ -130,6 +131,21 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     }
   };
 
+  const [refreshingLocation, setRefreshingLocation] = useState(false);
+
+  // "Located" button: fetch a new GPS position so distances follow the user.
+  const refreshUserLocation = async () => {
+    if (refreshingLocation) return;
+    setRefreshingLocation(true);
+    try {
+      setUserLocation(await locationService.refreshLocation());
+    } catch (error: any) {
+      Alert.alert('Location Error', error.message || 'Unable to update your location. Please try again.');
+    } finally {
+      setRefreshingLocation(false);
+    }
+  };
+
   const requestLocationPermission = async () => {
     try {
       // console.log('🗺️ Starting location permission request...');
@@ -140,11 +156,17 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
       // console.log('📍 Has location permission:', hasPermission);
       
       if (hasPermission) {
-        // console.log('✅ Permission already granted, getting location...');
-        const location = await locationService.getCurrentLocation();
-        setUserLocation(location);
-        setLocationPermissionGranted(true);
-        // console.log('📍 Location obtained successfully:', location);
+        // Permission is already granted, so a failure here is a bad fix (the
+        // simulator drops its location provider, for example) — not a permission
+        // problem. Degrade quietly: list still works, distances stay hidden.
+        try {
+          const location = await locationService.getCurrentLocation();
+          setUserLocation(location);
+          setLocationPermissionGranted(true);
+        } catch (locationError) {
+          console.log('Location fix failed with permission granted; distances hidden');
+          setLocationPermissionGranted(false);
+        }
         return;
       }
 
@@ -189,7 +211,8 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
       return 0;
     }
     try {
-      return locationService.calculateDistanceInMiles(
+      // Nepal uses kilometres; calculateDistance returns km.
+      return locationService.calculateDistance(
         userLocation.coordinates, 
         clinic.coordinates
       );
@@ -264,7 +287,16 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
           return vetData;
         });
 
-      filtered = nearbyVets;
+      // Nothing within the radius: keep every match (sorted nearest-first below)
+      // and tell the user, instead of showing an empty list.
+      if (nearbyVets.length > 0) {
+        filtered = nearbyVets;
+        setShowingOutsideRadius(false);
+      } else {
+        setShowingOutsideRadius(filtered.length > 0);
+      }
+    } else {
+      setShowingOutsideRadius(false);
     }
 
     // Sort by distance if location available, otherwise by rating
@@ -378,6 +410,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
         veterinarian={item}
         clinic={clinic}
         distance={distance}
+        distanceUnit="km"
         onPress={() => navigation.navigate('VetProfile', { veterinarianId: item.id })}
         onBookAppointment={() => navigation.navigate('BookAppointment', {
           veterinarianId: item.id,
@@ -419,10 +452,21 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       {/* Header */}
       <View className="bg-white px-4 py-3 border-b border-gray-100">
         <View className="flex-row items-center justify-between mb-3">
+          {navigation.canGoBack() && (
+            <TouchableOpacity
+              onPress={() => navigation.goBack()}
+              className="-ml-2 mr-1 items-center justify-center"
+              style={{ width: 44, height: 44 }}
+              accessibilityRole="button"
+              accessibilityLabel="Go back"
+            >
+              <Ionicons name="chevron-back" size={26} color="#0284c7" />
+            </TouchableOpacity>
+          )}
           <View className="flex-1">
             <Text className="text-2xl font-bold text-gray-900">Find Veterinarians</Text>
             {locationPermissionGranted && userLocation && (
@@ -442,11 +486,22 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
             </TouchableOpacity>
           ) : userLocation && (
             <TouchableOpacity
-              onPress={() => locationService.clearLocationCache()}
+              onPress={refreshUserLocation}
+              disabled={refreshingLocation}
               className="bg-green-50 px-3 py-2 rounded-lg flex-row items-center"
+              style={{ minHeight: 44 }}
+              accessibilityRole="button"
+              accessibilityLabel="Update my location"
+              accessibilityState={{ busy: refreshingLocation }}
             >
-              <Ionicons name="checkmark-circle" size={16} color="#10b981" />
-              <Text className="text-green-600 ml-1 text-sm font-medium">Located</Text>
+              {refreshingLocation ? (
+                <ActivityIndicator size="small" color="#10b981" />
+              ) : (
+                <Ionicons name="refresh" size={16} color="#10b981" />
+              )}
+              <Text className="text-green-600 ml-1 text-sm font-medium">
+                {refreshingLocation ? 'Updating' : 'Located'}
+              </Text>
             </TouchableOpacity>
           )}
         </View>
@@ -519,6 +574,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
         data={filteredVets}
         renderItem={renderVetCard}
         keyExtractor={(item) => item.id}
+        style={{ flex: 1, backgroundColor: '#f9fafb' }}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
@@ -530,6 +586,16 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
         onEndReached={undefined}
         onEndReachedThreshold={0.5}
         ListEmptyComponent={!loading ? renderEmptyState : null}
+        ListHeaderComponent={
+          showingOutsideRadius && filteredVets.length > 0 ? (
+            <View className="mx-4 mt-2 mb-1 flex-row items-start rounded-xl bg-primary-50 px-4 py-3">
+              <Ionicons name="information-circle-outline" size={18} color="#0369a1" style={{ marginTop: 1 }} />
+              <Text className="ml-2 flex-1 text-sm font-inter text-primary-700">
+                No vets within {filters.radius} miles. Showing the nearest ones instead.
+              </Text>
+            </View>
+          ) : null
+        }
         ListFooterComponent={renderLoadingFooter}
         contentContainerStyle={filteredVets.length === 0 ? { flex: 1 } : { paddingVertical: 8 }}
       />

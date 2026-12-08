@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -13,10 +13,12 @@ import {
   View
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store';
 import { registerUser } from '../../store/slices/authSlice';
-import { AuthStackParamList, RegisterForm, UserType } from '../../types';
+import { AuthStackParamList, RegisterForm } from '../../types';
+import FormField from '../../components/forms/FormField';
 
 type RegisterNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
@@ -32,6 +34,10 @@ const RegisterScreen: React.FC = () => {
     userType: 'pet-owner',
   });
   const [loading, setLoading] = useState(false);
+  const emailRef = useRef<TextInput>(null);
+  const phoneRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInput>(null);
+  const confirmRef = useRef<TextInput>(null);
   const [errors, setErrors] = useState<Partial<RegisterForm & { confirmPassword: string }>>({});
 
   const validateForm = (): boolean => {
@@ -100,298 +106,211 @@ const RegisterScreen: React.FC = () => {
     }
   };
 
-  const UserTypeSelector = ({ userType, label, description, selected, onSelect }: {
-    userType: UserType;
+  type FieldKey = 'name' | 'email' | 'phone' | 'password' | 'confirmPassword';
+
+  const updateField = (field: FieldKey) => (text: string) => {
+    setFormData(prev => ({ ...prev, [field]: text }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const UserTypeOption = ({ label, description, icon, selected, onSelect }: {
     label: string;
     description: string;
+    icon: React.ComponentProps<typeof Ionicons>['name'];
     selected: boolean;
     onSelect: () => void;
   }) => (
     <TouchableOpacity
-      className={`border-2 rounded-xl p-4 mb-3 ${
-        selected ? 'border-primary-500 bg-primary-50' : 'border-secondary-300 bg-white'
+      className={`flex-row items-center rounded-xl p-4 ${
+        selected ? 'bg-primary-50' : 'bg-white'
       }`}
+      style={{ borderWidth: 1.5, borderColor: selected ? '#0ea5e9' : '#cbd5e1', minHeight: 72 }}
       onPress={onSelect}
       accessibilityRole="radio"
       accessibilityState={{ checked: selected }}
-      accessibilityLabel={`${label}: ${description}`}
-      style={{ minHeight: 44 }}
+      accessibilityLabel={`${label}. ${description}`}
     >
-      <Text className={`font-inter-semibold text-lg ${selected ? 'text-primary-700' : 'text-secondary-700'}`}>
-        {label}
-      </Text>
-      <Text className={`text-sm font-inter mt-1 ${selected ? 'text-primary-600' : 'text-secondary-600'}`}>
-        {description}
-      </Text>
+      <View
+        className={`h-10 w-10 rounded-full items-center justify-center mr-3 ${
+          selected ? 'bg-primary-100' : 'bg-secondary-100'
+        }`}
+      >
+        <Ionicons name={icon} size={20} color={selected ? '#0284c7' : '#64748b'} />
+      </View>
+      <View className="flex-1">
+        <Text className={`text-base font-inter-semibold ${selected ? 'text-primary-800' : 'text-secondary-900'}`}>
+          {label}
+        </Text>
+        <Text className="font-inter text-sm text-secondary-600 mt-0.5">{description}</Text>
+      </View>
+      <Ionicons
+        name={selected ? 'radio-button-on' : 'radio-button-off'}
+        size={22}
+        color={selected ? '#0284c7' : '#94a3b8'}
+      />
     </TouchableOpacity>
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-white" edges={['top', 'bottom']}>
-      <KeyboardAvoidingView 
-        className="flex-1" 
+    <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+      <KeyboardAvoidingView
+        className="flex-1"
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <ScrollView 
-          className="flex-1" 
-          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingVertical: 32 }}
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ flexGrow: 1, paddingHorizontal: 24, paddingTop: 16, paddingBottom: 32 }}
+          keyboardShouldPersistTaps="handled"
           accessibilityLabel="Registration screen"
         >
-          <View className="flex-1 justify-center">
-            {/* Header */}
-            <View className="mb-8">
-              <Text 
-                className="text-2xl font-inter-bold text-primary-700 text-center mb-3"
-                accessibilityRole="header"
-              >
-                Create Account
-              </Text>
-              <Text 
-                className="text-base font-inter text-secondary-600 text-center leading-6"
-              >
-                Join VetConnect to find the best care for your pets
-              </Text>
+          {/* Header */}
+          <View className="mb-8">
+            <Text
+              className="text-3xl font-inter-bold text-secondary-900"
+              accessibilityRole="header"
+            >
+              Create account
+            </Text>
+            <Text className="font-inter text-base text-secondary-600 mt-2">
+              Join VetLink to find the best care for your pets
+            </Text>
+          </View>
+
+          {/* Account type */}
+          <View className="mb-8" accessibilityRole="radiogroup" accessibilityLabel="Account type">
+            <Text className="text-sm font-inter-medium text-secondary-700 mb-2">I am a</Text>
+            <View className="gap-3">
+              <UserTypeOption
+                label="Pet owner"
+                description="Looking for care for my pets"
+                icon="paw-outline"
+                selected={formData.userType === 'pet-owner'}
+                onSelect={() => setFormData(prev => ({ ...prev, userType: 'pet-owner' }))}
+              />
+              <UserTypeOption
+                label="Veterinarian"
+                description="Providing veterinary services"
+                icon="medkit-outline"
+                selected={formData.userType === 'veterinarian'}
+                onSelect={() => setFormData(prev => ({ ...prev, userType: 'veterinarian' }))}
+              />
             </View>
+          </View>
 
-            {/* Form */}
-            <View className="space-y-5">
-              {/* User Type Selection */}
-              <View accessibilityRole="radiogroup" accessibilityLabel="User type selection">
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-4"
-                >
-                  I am a:
-                </Text>
-                <UserTypeSelector
-                  userType="pet-owner"
-                  label="Pet Owner"
-                  description="Looking for veterinary care for my pets"
-                  selected={formData.userType === 'pet-owner'}
-                  onSelect={() => setFormData(prev => ({ ...prev, userType: 'pet-owner' }))}
-                />
-                <UserTypeSelector
-                  userType="veterinarian"
-                  label="Veterinarian"
-                  description="Providing veterinary services"
-                  selected={formData.userType === 'veterinarian'}
-                  onSelect={() => setFormData(prev => ({ ...prev, userType: 'veterinarian' }))}
-                />
-              </View>
+          {/* Details */}
+          <View className="gap-5">
+            <FormField
+              label="Full name"
+              placeholder="Jane Doe"
+              value={formData.name}
+              onChangeText={updateField('name')}
+              error={errors.name}
+              autoCapitalize="words"
+              autoCorrect={false}
+              autoComplete="name"
+              textContentType="name"
+              returnKeyType="next"
+              onSubmitEditing={() => emailRef.current?.focus()}
+              submitBehavior="submit"
+            />
+            <FormField
+              ref={emailRef}
+              label="Email"
+              placeholder="you@example.com"
+              value={formData.email}
+              onChangeText={updateField('email')}
+              error={errors.email}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="emailAddress"
+              returnKeyType="next"
+              onSubmitEditing={() => phoneRef.current?.focus()}
+              submitBehavior="submit"
+            />
+            <FormField
+              ref={phoneRef}
+              label="Phone number"
+              placeholder="+1 555 123 4567"
+              value={formData.phone}
+              onChangeText={updateField('phone')}
+              error={errors.phone}
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              returnKeyType="next"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              submitBehavior="submit"
+            />
+            <FormField
+              ref={passwordRef}
+              label="Password"
+              placeholder="Create a password"
+              value={formData.password}
+              onChangeText={updateField('password')}
+              error={errors.password}
+              helperText="At least 6 characters"
+              isPassword
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              returnKeyType="next"
+              onSubmitEditing={() => confirmRef.current?.focus()}
+              submitBehavior="submit"
+            />
+            <FormField
+              ref={confirmRef}
+              label="Confirm password"
+              placeholder="Re-enter your password"
+              value={formData.confirmPassword}
+              onChangeText={updateField('confirmPassword')}
+              error={errors.confirmPassword}
+              isPassword
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="new-password"
+              textContentType="newPassword"
+              returnKeyType="go"
+              onSubmitEditing={handleRegister}
+            />
+          </View>
 
-              {/* Name Input */}
-              <View>
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-2"
-                >
-                  Full Name
-                </Text>
-                <TextInput
-                  className={`border rounded-xl px-4 py-4 font-inter text-secondary-700 ${
-                    errors.name ? 'border-error bg-error/5' : 'border-secondary-300 bg-white'
-                  }`}
-                  placeholder="Enter your full name"
-                  placeholderTextColor="#94a3b8"
-                  value={formData.name}
-                  onChangeText={(text) => {
-                    setFormData(prev => ({ ...prev, name: text }));
-                    if (errors.name) {
-                      setErrors(prev => ({ ...prev, name: undefined }));
-                    }
-                  }}
-                  autoCapitalize="words"
-                  autoCorrect={false}
-                  accessibilityLabel="Full name input field"
-                  accessibilityRole="none"
-                  style={{ minHeight: 48 }}
-                />
-                {errors.name && (
-                  <Text 
-                    className="text-error text-sm font-inter mt-2"
-                    accessibilityRole="alert"
-                  >
-                    {errors.name}
-                  </Text>
-                )}
-              </View>
+          {/* Primary action */}
+          <TouchableOpacity
+            className={`bg-primary-600 rounded-xl items-center justify-center mt-8 ${
+              loading ? 'opacity-60' : ''
+            }`}
+            onPress={handleRegister}
+            disabled={loading}
+            accessibilityRole="button"
+            accessibilityLabel="Create account"
+            accessibilityState={{ disabled: loading, busy: loading }}
+            style={{ height: 56 }}
+          >
+            {loading ? (
+              <ActivityIndicator color="white" size="small" />
+            ) : (
+              <Text className="text-white font-inter-semibold text-base">Create account</Text>
+            )}
+          </TouchableOpacity>
 
-              {/* Email Input */}
-              <View>
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-2"
-                >
-                  Email
-                </Text>
-                <TextInput
-                  className={`border rounded-xl px-4 py-4 font-inter text-secondary-700 ${
-                    errors.email ? 'border-error bg-error/5' : 'border-secondary-300 bg-white'
-                  }`}
-                  placeholder="Enter your email"
-                  placeholderTextColor="#94a3b8"
-                  value={formData.email}
-                  onChangeText={(text) => {
-                    setFormData(prev => ({ ...prev, email: text }));
-                    if (errors.email) {
-                      setErrors(prev => ({ ...prev, email: undefined }));
-                    }
-                  }}
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  accessibilityLabel="Email input field"
-                  accessibilityRole="none"
-                  style={{ minHeight: 48 }}
-                />
-                {errors.email && (
-                  <Text 
-                    className="text-error text-sm font-inter mt-2"
-                    accessibilityRole="alert"
-                  >
-                    {errors.email}
-                  </Text>
-                )}
-              </View>
-
-              {/* Phone Input */}
-              <View>
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-2"
-                >
-                  Phone Number
-                </Text>
-                <TextInput
-                  className={`border rounded-xl px-4 py-4 font-inter text-secondary-700 ${
-                    errors.phone ? 'border-error bg-error/5' : 'border-secondary-300 bg-white'
-                  }`}
-                  placeholder="Enter your phone number"
-                  placeholderTextColor="#94a3b8"
-                  value={formData.phone}
-                  onChangeText={(text) => {
-                    setFormData(prev => ({ ...prev, phone: text }));
-                    if (errors.phone) {
-                      setErrors(prev => ({ ...prev, phone: undefined }));
-                    }
-                  }}
-                  keyboardType="phone-pad"
-                  autoCorrect={false}
-                  accessibilityLabel="Phone number input field"
-                  accessibilityRole="none"
-                  style={{ minHeight: 48 }}
-                />
-                {errors.phone && (
-                  <Text 
-                    className="text-error text-sm font-inter mt-2"
-                    accessibilityRole="alert"
-                  >
-                    {errors.phone}
-                  </Text>
-                )}
-              </View>
-
-              {/* Password Input */}
-              <View>
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-2"
-                >
-                  Password
-                </Text>
-                <TextInput
-                  className={`border rounded-xl px-4 py-4 font-inter text-secondary-700 ${
-                    errors.password ? 'border-error bg-error/5' : 'border-secondary-300 bg-white'
-                  }`}
-                  placeholder="Enter your password"
-                  placeholderTextColor="#94a3b8"
-                  value={formData.password}
-                  onChangeText={(text) => {
-                    setFormData(prev => ({ ...prev, password: text }));
-                    if (errors.password) {
-                      setErrors(prev => ({ ...prev, password: undefined }));
-                    }
-                  }}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  accessibilityLabel="Password input field"
-                  accessibilityRole="none"
-                  style={{ minHeight: 48 }}
-                />
-                {errors.password && (
-                  <Text 
-                    className="text-error text-sm font-inter mt-2"
-                    accessibilityRole="alert"
-                  >
-                    {errors.password}
-                  </Text>
-                )}
-              </View>
-
-              {/* Confirm Password Input */}
-              <View>
-                <Text 
-                  className="text-secondary-700 font-inter-medium mb-2"
-                >
-                  Confirm Password
-                </Text>
-                <TextInput
-                  className={`border rounded-xl px-4 py-4 font-inter text-secondary-700 ${
-                    errors.confirmPassword ? 'border-error bg-error/5' : 'border-secondary-300 bg-white'
-                  }`}
-                  placeholder="Confirm your password"
-                  placeholderTextColor="#94a3b8"
-                  value={formData.confirmPassword}
-                  onChangeText={(text) => {
-                    setFormData(prev => ({ ...prev, confirmPassword: text }));
-                    if (errors.confirmPassword) {
-                      setErrors(prev => ({ ...prev, confirmPassword: undefined }));
-                    }
-                  }}
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  accessibilityLabel="Confirm password input field"
-                  accessibilityRole="none"
-                  style={{ minHeight: 48 }}
-                />
-                {errors.confirmPassword && (
-                  <Text 
-                    className="text-error text-sm font-inter mt-2"
-                    accessibilityRole="alert"
-                  >
-                    {errors.confirmPassword}
-                  </Text>
-                )}
-              </View>
-
-              {/* Register Button */}
-              <TouchableOpacity
-                className={`bg-primary-500 rounded-xl py-4 items-center mt-8 w-full ${
-                  loading ? 'opacity-70' : ''
-                }`}
-                onPress={handleRegister}
-                disabled={loading}
-                accessibilityRole="button"
-                accessibilityLabel="Create account"
-                accessibilityHint="Create your VetConnect account"
-                style={{ minHeight: 56 }}
-              >
-                {loading ? (
-                  <ActivityIndicator color="white" size="small" />
-                ) : (
-                  <Text className="text-white font-inter-semibold text-lg">Get Started</Text>
-                )}
-              </TouchableOpacity>
-
-              {/* Login Link - Secondary Button */}
-              <TouchableOpacity 
-                onPress={() => navigation.navigate('Login')}
-                accessibilityRole="button"
-                accessibilityLabel="Already have an account? Sign in"
-                accessibilityHint="Navigate to login screen"
-                className="border-2 border-primary-600 bg-white rounded-xl py-4 items-center mt-4 w-full"
-                style={{ minHeight: 56 }}
-              >
-                <Text className="text-primary-600 font-inter-semibold text-lg">I Already Have an Account</Text>
-              </TouchableOpacity>
-            </View>
+          {/* Secondary action */}
+          <View className="flex-row justify-center items-center mt-6">
+            <Text className="font-inter text-sm text-secondary-600">Already have an account?</Text>
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Login')}
+              accessibilityRole="button"
+              accessibilityLabel="Sign in"
+              accessibilityHint="Opens the login screen"
+              className="justify-center px-2"
+              style={{ minHeight: 44 }}
+            >
+              <Text className="text-sm font-inter-semibold text-primary-600">Sign in</Text>
+            </TouchableOpacity>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

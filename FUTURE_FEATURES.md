@@ -1,4 +1,4 @@
-# VetConnect - Future Features Implementation
+# VetLink - Future Features Implementation
 
 This document tracks planned features for future development phases.
 
@@ -234,7 +234,7 @@ export type RootStackParamList = {
 
 - These features are currently **commented out** in ProfileScreen.tsx
 - Database schemas above are suggestions and may need refinement
-- UI/UX designs should follow the existing VetConnect design system
+- UI/UX designs should follow the existing VetLink design system
 - Consider user testing before full implementation
 - Ensure mobile responsiveness for all new screens
 

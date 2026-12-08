@@ -236,32 +236,10 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
       };
     }
 
-    // Create user profile in profiles table
-    console.log("🔧 [DEBUG] Creating profile for user:", authData.user.id);
-    
-    try {
-      await createUserProfile(authData.user.id, normalizedEmail, data.name, data.phone, data.userType);
-      console.log("🔧 [DEBUG] Profile creation completed successfully");
-      
-      // If user is a veterinarian, create veterinarian-specific profile
-      if (data.userType === 'veterinarian') {
-        console.log("🔧 [DEBUG] User is veterinarian, creating veterinarian profile");
-        try {
-          await createVeterinarianProfile(authData.user.id);
-          console.log("🔧 [DEBUG] Veterinarian profile creation completed successfully");
-        } catch (vetError: any) {
-          console.error('🔧 [DEBUG] Veterinarian profile creation failed:', vetError.message);
-          // Don't fail the entire signup if veterinarian profile creation fails
-          // The basic profile is created, veterinarian profile can be created later
-          console.warn('Veterinarian profile creation failed but basic profile succeeded. User may need to complete veterinarian profile later.');
-        }
-      }
-    } catch (profileError: any) {
-      console.error('🔧 [DEBUG] Profile creation failed:', profileError.message);
-      // Don't fail the entire signup if profile creation fails
-      // The user is already created in auth, we can create profile later
-      console.warn('Profile creation failed but auth succeeded. User may need to complete profile later.');
-    }
+    // The on_auth_user_created trigger in the database creates the profiles row
+    // (and the veterinarians row for vets) from the metadata above. The app
+    // cannot insert them here: with email confirmation there is no session yet,
+    // and row level security rejects writes without one.
 
     const user = convertSupabaseUserToUser(authData.user, {
       name: data.name,
@@ -445,7 +423,7 @@ export const onAuthStateChange = (callback: (user: User | null) => void) => {
 export const resetPassword = async (email: string): Promise<{ success: boolean; error?: string }> => {
   try {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: 'vetconnect://reset-password',
+      redirectTo: 'vetlink://reset-password',
     });
 
     if (error) {

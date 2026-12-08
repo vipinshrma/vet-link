@@ -5,14 +5,15 @@ import { Database } from '../services/supabaseTypes';
 
 const extra = Constants.expoConfig?.extra || Constants.manifest2?.extra || {};
 const supabaseUrl = extra.SUPABASE_URL as string;
-const supabaseAnonKey = extra.SUPABASE_ANON_KEY as string;
+// Publishable key (sb_publishable_...); never put the secret key in the app.
+const supabaseKey = (extra.SUPABASE_PUBLISHABLE_KEY ?? extra.SUPABASE_ANON_KEY) as string;
 
-if (!supabaseUrl || !supabaseAnonKey) {
+if (!supabaseUrl || !supabaseKey) {
   // eslint-disable-next-line no-console
-  console.warn('[Supabase] Missing SUPABASE_URL or SUPABASE_ANON_KEY in app config.');
+  console.warn('[Supabase] Missing SUPABASE_URL or SUPABASE_PUBLISHABLE_KEY in app config.');
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
+export const supabase = createClient<Database>(supabaseUrl, supabaseKey, {
   auth: {
     storage: AsyncStorage,
     autoRefreshToken: true,

@@ -16,7 +16,7 @@ prepare_react_native_project!
 # @generated begin @rnmapbox/maps-rnmapboxmapsimpl - expo prebuild (DO NOT MODIFY) sync-a4ed08016e4c6e474898943b3e9c34c444d59175
 $RNMapboxMapsVersion = '11.15.2'
 # @generated end @rnmapbox/maps-rnmapboxmapsimpl
-target 'VetConnect' do
+target 'VetLink' do
   use_expo_modules!
 
   if ENV['EXPO_USE_COMMUNITY_AUTOLINKING'] == '1'
@@ -70,6 +70,17 @@ target 'VetConnect' do
       target_installation_result.resource_bundle_targets.each do |resource_bundle_target|
         resource_bundle_target.build_configurations.each do |config|
           config.build_settings['CODE_SIGNING_ALLOWED'] = 'NO'
+        end
+      end
+    end
+
+    # fmt 11.0.2 (bundled with RN 0.79) fails to compile with Xcode 26's clang
+    # ("call to consteval function ... is not a constant expression").
+    # Building fmt as C++17 turns off its consteval format-string checks.
+    installer.pods_project.targets.each do |target|
+      if target.name == 'fmt'
+        target.build_configurations.each do |config|
+          config.build_settings['CLANG_CXX_LANGUAGE_STANDARD'] = 'c++17'
         end
       end
     end

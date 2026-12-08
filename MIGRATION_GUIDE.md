@@ -1,6 +1,6 @@
-# VetConnect Data Migration Guide
+# VetLink Data Migration Guide
 
-This guide will help you populate your Supabase database with sample data for testing the VetConnect app.
+This guide will help you populate your Supabase database with sample data for testing the VetLink app.
 
 ## Option 1: Automated Migration Script
 

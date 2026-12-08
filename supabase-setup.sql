@@ -1,4 +1,4 @@
--- VetConnect Supabase Database Setup
+-- VetLink Supabase Database Setup
 -- Run these SQL commands in your Supabase SQL Editor
 
 -- Enable RLS (Row Level Security)

@@ -56,7 +56,7 @@ export default function NotFoundScreen() {
             <Text 
               className="text-sm font-inter text-secondary-500 text-center"
             >
-              Or explore other sections of VetConnect
+              Or explore other sections of VetLink
             </Text>
           </View>
         </View>

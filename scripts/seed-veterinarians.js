@@ -3,7 +3,7 @@ const { createClient } = require('@supabase/supabase-js');
 
 // Supabase configuration
 const supabaseUrl = process.env.SUPABASE_URL || process.env.EXPO_PUBLIC_SUPABASE_URL;
-const supabaseAnonKey = process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
+const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY;
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
@@ -80,7 +80,7 @@ const sampleProfiles = [
   {
     id: 'vet-001',
     name: 'Dr. Sarah Johnson',
-    email: 'sarah.johnson@vetconnect.com',
+    email: 'sarah.johnson@vetlink.com',
     phone: '+1-555-0101',
     photo_url: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400',
     user_type: 'veterinarian'
@@ -88,7 +88,7 @@ const sampleProfiles = [
   {
     id: 'vet-002',
     name: 'Dr. Michael Chen',
-    email: 'michael.chen@vetconnect.com', 
+    email: 'michael.chen@vetlink.com', 
     phone: '+1-555-0102',
     photo_url: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400',
     user_type: 'veterinarian'
@@ -96,7 +96,7 @@ const sampleProfiles = [
   {
     id: 'vet-003',
     name: 'Dr. Emily Rodriguez',
-    email: 'emily.rodriguez@vetconnect.com',
+    email: 'emily.rodriguez@vetlink.com',
     phone: '+1-555-0103', 
     photo_url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400',
     user_type: 'veterinarian'
@@ -104,7 +104,7 @@ const sampleProfiles = [
   {
     id: 'vet-004',
     name: 'Dr. David Thompson',
-    email: 'david.thompson@vetconnect.com',
+    email: 'david.thompson@vetlink.com',
     phone: '+1-555-0104',
     photo_url: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400',
     user_type: 'veterinarian'
@@ -112,7 +112,7 @@ const sampleProfiles = [
   {
     id: 'vet-005',
     name: 'Dr. Lisa Anderson',
-    email: 'lisa.anderson@vetconnect.com',
+    email: 'lisa.anderson@vetlink.com',
     phone: '+1-555-0105',
     photo_url: 'https://images.unsplash.com/photo-1594824475562-d3e47ad0e4f8?w=400',
     user_type: 'veterinarian'
@@ -120,7 +120,7 @@ const sampleProfiles = [
   {
     id: 'vet-006',
     name: 'Dr. James Wilson',
-    email: 'james.wilson@vetconnect.com',
+    email: 'james.wilson@vetlink.com',
     phone: '+1-555-0106',
     photo_url: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400',
     user_type: 'veterinarian'
@@ -128,7 +128,7 @@ const sampleProfiles = [
   {
     id: 'vet-007',
     name: 'Dr. Maria Garcia',
-    email: 'maria.garcia@vetconnect.com',
+    email: 'maria.garcia@vetlink.com',
     phone: '+1-555-0107',
     photo_url: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400',
     user_type: 'veterinarian'
@@ -136,7 +136,7 @@ const sampleProfiles = [
   {
     id: 'vet-008',
     name: 'Dr. Robert Brown',
-    email: 'robert.brown@vetconnect.com',
+    email: 'robert.brown@vetlink.com',
     phone: '+1-555-0108',
     photo_url: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400',
     user_type: 'veterinarian'

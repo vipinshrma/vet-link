@@ -255,7 +255,7 @@ const ChangePasswordScreen: React.FC = () => {
             {/* Password Requirements */}
             <View className="mt-2">
               <Text className="text-xs text-gray-600 mb-1">Requirements:</Text>
-              <View className="space-y-1">
+              <View className="gap-1">
                 <RequirementItem met={newPassword.length >= 8} text="At least 8 characters" />
                 <RequirementItem met={/[A-Z]/.test(newPassword)} text="One uppercase letter" />
                 <RequirementItem met={/[a-z]/.test(newPassword)} text="One lowercase letter" />

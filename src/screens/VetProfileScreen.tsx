@@ -332,7 +332,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
               </Text>
             </View>
             
-            <View className="space-y-2 mb-6">
+            <View className="gap-2 mb-6">
               <View className="flex-row items-center">
                 <Ionicons name="ellipse" size={8} color="#dc2626" />
                 <Text className="text-red-700 ml-3">Profile has been removed</Text>
@@ -638,7 +638,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
         {/* Clinic Services */}
         <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm">
           <Text className="text-lg font-semibold text-gray-900 mb-3">Services Available</Text>
-          <View className="space-y-2">
+          <View className="gap-2">
             {clinic?.services && clinic.services.length > 0 ? (
               clinic.services.map((service, index) => (
                 <View key={index} className="flex-row items-center">

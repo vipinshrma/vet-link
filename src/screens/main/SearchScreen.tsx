@@ -16,11 +16,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import VetCard from '../../components/VetCard';
 import { supabase } from '../../config/supabase';
-import { mockClinics } from '../../data/mockClinics';
+import { supabaseClinicService } from '../../services/supabaseClinicService';
+import { locationService } from '../../services/locationService';
 import { supabaseVetService } from '../../services/supabaseVetService';
 import { AppDispatch } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
-import { RootStackParamList, Veterinarian } from '../../types';
+import { Clinic, RootStackParamList, UserLocation, Veterinarian } from '../../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -45,11 +46,51 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
   const [loading, setLoading] = useState(false);
   const [topRatedVets, setTopRatedVets] = useState<Veterinarian[]>([]);
   const [topRatedLoading, setTopRatedLoading] = useState(true);
+  // Clinics come from the database, keyed by id, so a vet's clinic_id resolves
+  // to a real row instead of a hardcoded mock.
+  const [clinics, setClinics] = useState<{ [id: string]: Clinic }>({});
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
 
   useEffect(() => {
     checkAuth();
     loadTopRatedVets();
+    loadClinics();
+    loadUserLocation();
   }, []);
+
+  const loadClinics = async () => {
+    try {
+      const allClinics = await supabaseClinicService.getAllClinics();
+      setClinics(
+        allClinics.reduce((acc, clinic) => {
+          acc[clinic.id] = clinic;
+          return acc;
+        }, {} as { [id: string]: Clinic })
+      );
+    } catch (error) {
+      console.error('Error loading clinics:', error);
+    }
+  };
+
+  const loadUserLocation = async () => {
+    try {
+      const location = await locationService.getCurrentLocation();
+      setUserLocation(location);
+    } catch (error) {
+      // Distance stays hidden when there is no fix; it is never invented.
+      console.log('Location unavailable, distances hidden');
+    }
+  };
+
+  /** Straight-line distance in km, or undefined when either end is unknown. */
+  const distanceTo = (clinic?: Clinic): number | undefined => {
+    if (!userLocation || !clinic?.coordinates) return undefined;
+    try {
+      return locationService.calculateDistance(userLocation.coordinates, clinic.coordinates);
+    } catch {
+      return undefined;
+    }
+  };
 
   const checkAuth = async () => {
     try {
@@ -251,14 +292,9 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
     setShowResults(false);
   };
 
-  const calculateDistance = (vetId: string): number => {
-    // Mock distance calculation
-    return Math.random() * 20 + 0.5;
-  };
-
   const renderSearchResult = ({ item }: { item: Veterinarian }) => {
-    const clinic = mockClinics.find(c => c.id === item.clinic_id);
-    const distance = calculateDistance(item.id);
+    const clinic = clinics[item.clinic_id];
+    const distance = distanceTo(clinic);
 
     return (
       <VetCard
@@ -276,7 +312,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
 
   if (showResults) {
     return (
-      <SafeAreaView className="flex-1 bg-gray-50">
+      <SafeAreaView className="flex-1 bg-gray-50" edges={["top"]}>
         {/* Search Header */}
         <View className="bg-white px-4 py-3 border-b border-gray-100">
           <View className="flex-row items-center">
@@ -344,20 +380,35 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-white" edges={["top"]}>
       {/* Header */}
       <View className="px-4 py-6">
         <View className="flex-row items-center justify-between mb-2">
           <Text className="text-2xl font-bold text-gray-900">
             Find the Perfect Vet
           </Text>
-          <TouchableOpacity 
-            onPress={() => navigation?.navigate('AdvancedSearch')}
-            className="bg-blue-50 px-3 py-2 rounded-lg flex-row items-center"
-          >
-            <Ionicons name="options" size={16} color="#3b82f6" />
-            <Text className="text-blue-600 font-medium ml-1">Advanced</Text>
-          </TouchableOpacity>
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity
+              onPress={() => navigation?.navigate('ClinicMap')}
+              className="bg-blue-50 px-3 rounded-lg flex-row items-center"
+              style={{ minHeight: 44 }}
+              accessibilityRole="button"
+              accessibilityLabel="Show clinics on a map"
+            >
+              <Ionicons name="map-outline" size={16} color="#3b82f6" />
+              <Text className="text-blue-600 font-medium ml-1">Map</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={() => navigation?.navigate('AdvancedSearch')}
+              className="bg-blue-50 px-3 rounded-lg flex-row items-center"
+              style={{ minHeight: 44 }}
+              accessibilityRole="button"
+              accessibilityLabel="Advanced search"
+            >
+              <Ionicons name="options" size={16} color="#3b82f6" />
+              <Text className="text-blue-600 font-medium ml-1">Filters</Text>
+            </TouchableOpacity>
+          </View>
         </View>
         <Text className="text-gray-600">
           Search by specialty, name, or browse featured services
@@ -479,8 +530,8 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
           ) : topRatedVets.length > 0 ? (
             <View>
               {topRatedVets.map((vet) => {
-                const clinic = mockClinics.find(c => c.id === vet.clinic_id);
-                const distance = calculateDistance(vet.id);
+                const clinic = clinics[vet.clinic_id];
+                const distance = distanceTo(clinic);
                 
                 return (
                   <VetCard

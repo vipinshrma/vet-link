@@ -13,6 +13,7 @@ import VetProfileScreen from '../screens/VetProfileScreen';
 import VetProfileSetupScreen from '../screens/VetProfileSetupScreen';
 import VetProfileEditScreen from '../screens/VetProfileEditScreen';
 import VetListScreen from '../screens/VetListScreen';
+import MapScreen from '../screens/MapScreen';
 import AdvancedSearchScreen from '../screens/AdvancedSearchScreen';
 import MyClinicProfileScreen from '../screens/MyClinicProfileScreen';
 import ScheduleManagementScreen from '../screens/ScheduleManagementScreen';
@@ -31,6 +32,10 @@ import ChangePasswordScreen from '../screens/ChangePasswordScreen';
 import DeleteAccountScreen from '../screens/DeleteAccountScreen';
 import HelpCenterScreen from '../screens/HelpCenterScreen';
 import ContactSupportScreen from '../screens/ContactSupportScreen';
+import RequestServiceScreen from '../screens/request/RequestServiceScreen';
+import RequestDetailsScreen from '../screens/request/RequestDetailsScreen';
+import RequestStatusScreen from '../screens/request/RequestStatusScreen';
+import MyRequestsScreen from '../screens/request/MyRequestsScreen';
 import LoadingScreen from '../components/LoadingScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -83,6 +88,11 @@ const AppNavigator: React.FC = () => {
           <Stack.Screen 
             name="VetList" 
             component={VetListScreen}
+            options={{ headerShown: false }}
+          />
+          <Stack.Screen 
+            name="ClinicMap" 
+            component={MapScreen}
             options={{ headerShown: false }}
           />
           <Stack.Screen 
@@ -175,6 +185,10 @@ const AppNavigator: React.FC = () => {
             component={ContactSupportScreen}
             options={{ headerShown: false }}
           />
+          <Stack.Screen name="RequestService" component={RequestServiceScreen} />
+          <Stack.Screen name="RequestDetails" component={RequestDetailsScreen} />
+          <Stack.Screen name="RequestStatus" component={RequestStatusScreen} />
+          <Stack.Screen name="MyRequests" component={MyRequestsScreen} />
         </>
       )}
     </Stack.Navigator>

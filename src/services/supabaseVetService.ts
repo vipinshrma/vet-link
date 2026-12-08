@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../config/supabase';
+import { removePhoto, uploadPhoto } from './photoUpload';
 import { TimeSlot, Veterinarian } from '../types';
 import { getSpecialtyNamesForQuickFilter, specialtyMatchesQuickFilter } from '../utils/specialtyMapping';
 import { Database } from './supabaseTypes';
@@ -544,7 +545,8 @@ export class SupabaseVetService {
 
       const { error } = await supabase
         .from('veterinarians')
-        .insert(insertData);
+        // The signup trigger already made an empty row for this vet, so fill it in.
+        .upsert(insertData, { onConflict: 'id' });
 
       if (error) {
         console.error('Error creating veterinarian profile:', error);
@@ -624,36 +626,7 @@ export class SupabaseVetService {
   // Upload veterinarian profile image to Supabase Storage and update profiles.photo_url
   async uploadVetPhoto(vetId: string, photoUri: string): Promise<string> {
     try {
-      const fileExtension = photoUri.split('.').pop() || 'jpg';
-      const fileName = `vet-${vetId}-${Date.now()}.${fileExtension}`;
-      const filePath = fileName;
-
-      const response = await fetch(photoUri);
-      if (!response.ok) {
-        throw new Error(`Failed to read file: ${response.statusText}`);
-      }
-
-      const arrayBuffer = await response.arrayBuffer();
-      if (arrayBuffer.byteLength === 0) {
-        throw new Error('Image file is empty or corrupted');
-      }
-
-      const bucket = (Constants.expoConfig?.extra as any)?.SUPABASE_STORAGE_BUCKET || 'vet-connect-media';
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(filePath, arrayBuffer, {
-          contentType: `image/${fileExtension}`,
-          upsert: true,
-        });
-
-      if (uploadError) {
-        throw new Error(`Failed to upload photo: ${uploadError.message}`);
-      }
-
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(filePath);
+      const { publicUrl, path } = await uploadPhoto(`vet-${vetId}`, photoUri);
 
       // Update profiles.photo_url with the public URL (profile id equals vet id)
       const { error: updateError } = await supabase
@@ -666,7 +639,7 @@ export class SupabaseVetService {
 
       if (updateError) {
         // Cleanup uploaded file if DB update fails
-        await supabase.storage.from(bucket).remove([filePath]);
+        await removePhoto(path);
         throw new Error(`Failed to update veterinarian image: ${updateError.message}`);
       }
 

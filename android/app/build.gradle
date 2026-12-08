@@ -95,9 +95,9 @@ packagingOptions {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.VetConnect'
+    namespace 'com.anonymous.VetLink'
     defaultConfig {
-        applicationId 'com.anonymous.VetConnect'
+        applicationId 'com.anonymous.VetLink'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

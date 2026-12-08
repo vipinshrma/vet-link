@@ -13,6 +13,7 @@ import { acceptAppointment, cancelAppointment, declineAppointment } from '../sto
 import { Appointment, Clinic, RootStackParamList } from '../types';
 import { isNewAppointment } from '../utils/dateSerialization';
 import { openLocationInMaps } from '../utils/mapsUtils';
+import { formatTimeLabel } from '../utils/timeFormat';
 
 type AppointmentDetailsScreenRouteProp = RouteProp<RootStackParamList, 'AppointmentDetails'>;
 type AppointmentDetailsNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -20,6 +21,26 @@ type AppointmentDetailsNavigationProp = NativeStackNavigationProp<RootStackParam
 interface Props {
   route: AppointmentDetailsScreenRouteProp;
 }
+
+
+/** Vet avatar: medical icon underneath, photo layered on top once it loads. */
+const VetAvatar: React.FC<{ photoURL?: string | null; name?: string }> = ({ photoURL, name }) => {
+  const [failed, setFailed] = React.useState(false);
+  return (
+    <View className="w-10 h-10 rounded-full mr-3 bg-blue-50 items-center justify-center overflow-hidden">
+      <Ionicons name="medical" size={18} color="#3B82F6" />
+      {photoURL && !failed ? (
+        <Image
+          source={{ uri: photoURL }}
+          style={{ position: 'absolute', top: 0, left: 0, width: 40, height: 40 }}
+          resizeMode="cover"
+          onError={() => setFailed(true)}
+          accessibilityLabel={name ? `Dr. ${name} photo` : 'Veterinarian photo'}
+        />
+      ) : null}
+    </View>
+  );
+};
 
 const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
   const { appointmentId } = route.params;
@@ -371,16 +392,15 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
         <View className="flex-row items-start">
           {/* Pet Photo or Placeholder in Header */}
           <View className="w-24 h-24 rounded-2xl mr-4 bg-blue-50 items-center justify-center overflow-hidden">
-            {appointment.pet?.photoURL && !petImageError ? (
+            <Ionicons name="paw" size={40} color="#3B82F6" />
+            {appointment.pet?.photoURL && !petImageError && (
               <Image
                 source={{ uri: appointment.pet.photoURL }}
-                className="w-24 h-24 rounded-2xl"
+                style={{ position: 'absolute', top: 0, left: 0, width: 96, height: 96 }}
                 resizeMode="cover"
                 onError={() => setPetImageError(true)}
                 accessibilityLabel={appointment.pet?.name ? `${appointment.pet.name} photo` : 'Pet photo'}
               />
-            ) : (
-              <Ionicons name="paw" size={40} color="#3B82F6" />
             )}
           </View>
           <View className="flex-1 min-w-0">
@@ -399,22 +419,14 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
               <View className="flex-row items-center mt-1">
                 <Ionicons name="time-outline" size={16} color="#6b7280" />
                 <Text className="text-gray-700 ml-1 leading-6">
-                  {appointmentDate.getFullYear()} • {appointment.timeSlot.startTime} - {appointment.timeSlot.endTime}
+                  {appointmentDate.getFullYear()} • {formatTimeLabel(appointment.timeSlot.startTime)} – {formatTimeLabel(appointment.timeSlot.endTime)}
                 </Text>
               </View>
             </View>
 
             {/* Vet inline */}
             <View className="flex-row items-center mt-4">
-              <Image
-                source={{
-                  uri:
-                    appointment.veterinarian?.photoURL ||
-                    'https://via.placeholder.com/40x40?text=Dr',
-                }}
-                className="w-10 h-10 rounded-full mr-3"
-                accessibilityLabel={appointment.veterinarian?.name ? `Dr. ${appointment.veterinarian.name} photo` : 'Veterinarian photo'}
-              />
+              <VetAvatar photoURL={appointment.veterinarian?.photoURL} name={appointment.veterinarian?.name} />
               <View className="flex-1">
                 <Text className="text-gray-900 font-semibold">
                   {appointment.veterinarian ? `Dr. ${appointment.veterinarian.name}` : 'Veterinarian'}
@@ -507,17 +519,16 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
             <View className="flex-row items-start mb-4">
               {/* Pet Photo or Placeholder */}
               <View className="w-20 h-20 rounded-xl mr-4 bg-blue-50 items-center justify-center overflow-hidden">
-                {appointment.pet.photoURL && !petImageError ? (
-          <Image
-                    source={{ uri: appointment.pet.photoURL }}
-                    className="w-20 h-20 rounded-xl"
-                    resizeMode="cover"
-                    onError={() => setPetImageError(true)}
-                    accessibilityLabel={`${appointment.pet.name} photo`}
-                  />
-                ) : (
-                  <Ionicons name="paw" size={32} color="#3B82F6" />
-                )}
+                <Ionicons name="paw" size={32} color="#3B82F6" />
+            {appointment.pet.photoURL && !petImageError && (
+              <Image
+                source={{ uri: appointment.pet.photoURL }}
+                style={{ position: 'absolute', top: 0, left: 0, width: 80, height: 80 }}
+                resizeMode="cover"
+                onError={() => setPetImageError(true)}
+                accessibilityLabel={`${appointment.pet.name} photo`}
+              />
+            )}
               </View>
               <View className="flex-1">
                 <Text className="text-xl font-semibold text-gray-900 mb-1">
@@ -634,14 +645,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
           <Text className="text-base text-gray-800 font-medium ml-2">Veterinarian</Text>
         </View>
         <View className="flex-row items-center mt-3">
-          <Image
-            source={{
-              uri:
-                appointment.veterinarian?.photoURL ||
-                'https://via.placeholder.com/40x40?text=Dr',
-            }}
-            className="w-10 h-10 rounded-full mr-3"
-          />
+          <VetAvatar photoURL={appointment.veterinarian?.photoURL} name={appointment.veterinarian?.name} />
           <View className="flex-1">
             {appointment.veterinarian ? (
               <>

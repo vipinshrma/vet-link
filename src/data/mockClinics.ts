@@ -1,330 +1,164 @@
 import { Clinic, OpeningHours } from '../types';
 
-// Standard opening hours templates
-const standardHours: OpeningHours = {
-  monday: { isOpen: true, openTime: '08:00', closeTime: '18:00', breakStart: '12:00', breakEnd: '13:00' },
-  tuesday: { isOpen: true, openTime: '08:00', closeTime: '18:00', breakStart: '12:00', breakEnd: '13:00' },
-  wednesday: { isOpen: true, openTime: '08:00', closeTime: '18:00', breakStart: '12:00', breakEnd: '13:00' },
-  thursday: { isOpen: true, openTime: '08:00', closeTime: '18:00', breakStart: '12:00', breakEnd: '13:00' },
-  friday: { isOpen: true, openTime: '08:00', closeTime: '18:00', breakStart: '12:00', breakEnd: '13:00' },
-  saturday: { isOpen: true, openTime: '09:00', closeTime: '16:00' },
-  sunday: { isOpen: false }
+// ---------------------------------------------------------------------------
+// Fallback clinic data for the Nepal pilot (Bharatpur / Chitwan).
+//
+// The IDs match the rows created by scripts/seed/nepal-seed-1-clinics.sql on
+// purpose: SearchScreen and AdvancedSearchScreen look clinics up by
+// `clinic_id` coming from the database, so the IDs have to agree or the join
+// silently returns undefined.
+//
+// This file is a fallback only — the live list comes from Supabase. Keep it in
+// step with the seed file, or delete it once every screen reads from the API.
+// ---------------------------------------------------------------------------
+
+// Nepal week: Sunday to Friday are working days, Saturday is the weekly holiday.
+const nepalHours: OpeningHours = {
+  sunday:    { isOpen: true,  openTime: '08:00', closeTime: '17:00', breakStart: '12:00', breakEnd: '13:00' },
+  monday:    { isOpen: true,  openTime: '08:00', closeTime: '17:00', breakStart: '12:00', breakEnd: '13:00' },
+  tuesday:   { isOpen: true,  openTime: '08:00', closeTime: '17:00', breakStart: '12:00', breakEnd: '13:00' },
+  wednesday: { isOpen: true,  openTime: '08:00', closeTime: '17:00', breakStart: '12:00', breakEnd: '13:00' },
+  thursday:  { isOpen: true,  openTime: '08:00', closeTime: '17:00', breakStart: '12:00', breakEnd: '13:00' },
+  friday:    { isOpen: true,  openTime: '08:00', closeTime: '17:00', breakStart: '12:00', breakEnd: '13:00' },
+  saturday:  { isOpen: false }
 };
 
-const emergencyHours: OpeningHours = {
-  monday: { isOpen: true, openTime: '00:00', closeTime: '23:59' },
-  tuesday: { isOpen: true, openTime: '00:00', closeTime: '23:59' },
+const nepalEmergencyHours: OpeningHours = {
+  sunday:    { isOpen: true, openTime: '00:00', closeTime: '23:59' },
+  monday:    { isOpen: true, openTime: '00:00', closeTime: '23:59' },
+  tuesday:   { isOpen: true, openTime: '00:00', closeTime: '23:59' },
   wednesday: { isOpen: true, openTime: '00:00', closeTime: '23:59' },
-  thursday: { isOpen: true, openTime: '00:00', closeTime: '23:59' },
-  friday: { isOpen: true, openTime: '00:00', closeTime: '23:59' },
-  saturday: { isOpen: true, openTime: '00:00', closeTime: '23:59' },
-  sunday: { isOpen: true, openTime: '00:00', closeTime: '23:59' }
+  thursday:  { isOpen: true, openTime: '00:00', closeTime: '23:59' },
+  friday:    { isOpen: true, openTime: '00:00', closeTime: '23:59' },
+  saturday:  { isOpen: true, openTime: '00:00', closeTime: '23:59' }
 };
 
-const extendedHours: OpeningHours = {
-  monday: { isOpen: true, openTime: '07:00', closeTime: '20:00' },
-  tuesday: { isOpen: true, openTime: '07:00', closeTime: '20:00' },
-  wednesday: { isOpen: true, openTime: '07:00', closeTime: '20:00' },
-  thursday: { isOpen: true, openTime: '07:00', closeTime: '20:00' },
-  friday: { isOpen: true, openTime: '07:00', closeTime: '20:00' },
-  saturday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
-  sunday: { isOpen: true, openTime: '10:00', closeTime: '16:00' }
-};
+const payments = ['Cash', 'eSewa', 'Khalti'];
 
-export const mockClinics: Clinic[] = [
-  {
-    id: 'clinic-1',
-    name: 'Happy Paws Veterinary Clinic',
-    address: '1234 Maple Street',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94102',
-    phone: '(415) 555-0123',
-    email: 'info@happypaws.com',
-    website: 'https://happypaws.com',
-    coordinates: {
-      latitude: 37.7749,
-      longitude: -122.4194
-    },
-    services: [
-      'General Wellness Exams',
-      'Vaccinations',
-      'Dental Care',
-      'Surgery',
-      'X-rays',
-      'Laboratory Services',
-      'Microchipping',
-      'Grooming'
-    ],
-    openingHours: standardHours,
-    photos: [
-      'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=800',
-      'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=800'
-    ],
-    rating: 4.8,
-    reviewCount: 156,
-    createdAt: new Date('2020-03-15'),
-    updatedAt: new Date('2024-01-15')
-  },
-  {
-    id: 'clinic-2',
-    name: 'Pet Care Emergency Hospital',
-    address: '567 Oak Avenue',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94110',
-    phone: '(415) 555-0456',
-    email: 'emergency@petcare.com',
-    website: 'https://petcareemergency.com',
-    coordinates: {
-      latitude: 37.7599,
-      longitude: -122.4148
-    },
-    services: [
-      'Emergency Care',
-      'Critical Care',
-      'Intensive Care Unit',
-      'Emergency Surgery',
-      'Advanced Diagnostics',
-      'Blood Transfusions',
-      'Trauma Care',
-      'Poison Control'
-    ],
-    openingHours: emergencyHours,
-    photos: [
-      'https://images.unsplash.com/photo-1551601651-2a8555f1a136?w=800',
-      'https://images.unsplash.com/photo-1638202993928-7267aad84c31?w=800'
-    ],
-    rating: 4.9,
-    reviewCount: 89,
-    createdAt: new Date('2019-08-22'),
-    updatedAt: new Date('2024-01-20')
-  },
-  {
-    id: 'clinic-3',
-    name: 'Golden Gate Animal Hospital',
-    address: '890 Pine Street',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94108',
-    phone: '(415) 555-0789',
-    email: 'info@gganimalhospital.com',
-    website: 'https://gganimalhospital.com',
-    coordinates: {
-      latitude: 37.7879,
-      longitude: -122.4075
-    },
-    services: [
-      'General Practice',
-      'Specialty Surgery',
-      'Cardiology',
-      'Oncology',
-      'Dermatology',
-      'Internal Medicine',
-      'Behavior Consulting',
-      'Rehabilitation'
-    ],
-    openingHours: extendedHours,
-    photos: [
-      'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=800'
-    ],
-    rating: 4.7,
-    reviewCount: 203,
-    createdAt: new Date('2018-11-10'),
-    updatedAt: new Date('2024-01-18')
-  },
-  {
-    id: 'clinic-4',
-    name: 'Mission District Veterinary Clinic',
-    address: '456 Mission Street',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94103',
-    phone: '(415) 555-0345',
-    email: 'hello@missionvet.com',
-    website: 'https://missionvet.com',
-    coordinates: {
-      latitude: 37.7644,
-      longitude: -122.4194
-    },
-    services: [
-      'Preventive Care',
-      'Vaccinations',
-      'Spay/Neuter',
-      'Dental Cleaning',
-      'Minor Surgery',
-      'Wellness Plans',
-      'Puppy/Kitten Care',
-      'Senior Pet Care'
-    ],
-    openingHours: standardHours,
-    photos: [
-      'https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=800'
-    ],
-    rating: 4.6,
-    reviewCount: 142,
-    createdAt: new Date('2021-01-20'),
-    updatedAt: new Date('2024-01-10')
-  },
-  {
-    id: 'clinic-5',
-    name: 'Richmond Veterinary Specialists',
-    address: '321 Geary Boulevard',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94118',
-    phone: '(415) 555-0987',
-    email: 'specialists@richmondvet.com',
-    website: 'https://richmondvet.com',
-    coordinates: {
-      latitude: 37.7817,
-      longitude: -122.4669
-    },
-    services: [
-      'Orthopedic Surgery',
-      'Neurology',
-      'Ophthalmology',
-      'Advanced Imaging',
-      'Cancer Treatment',
-      'Physical Therapy',
-      'Acupuncture',
-      'Laser Therapy'
-    ],
-    openingHours: {
-      monday: { isOpen: true, openTime: '08:00', closeTime: '17:00' },
-      tuesday: { isOpen: true, openTime: '08:00', closeTime: '17:00' },
-      wednesday: { isOpen: true, openTime: '08:00', closeTime: '17:00' },
-      thursday: { isOpen: true, openTime: '08:00', closeTime: '17:00' },
-      friday: { isOpen: true, openTime: '08:00', closeTime: '17:00' },
-      saturday: { isOpen: false },
-      sunday: { isOpen: false }
-    },
-    photos: [
-      'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=800'
-    ],
-    rating: 4.9,
-    reviewCount: 76,
-    createdAt: new Date('2017-05-30'),
-    updatedAt: new Date('2024-01-22')
-  },
-  {
-    id: 'clinic-6',
-    name: 'Sunset Animal Clinic',
-    address: '789 Judah Street',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94122',
-    phone: '(415) 555-0654',
-    email: 'care@sunsetanimal.com',
-    website: 'https://sunsetanimal.com',
-    coordinates: {
-      latitude: 37.7633,
-      longitude: -122.4644
-    },
-    services: [
-      'Family Pet Care',
-      'Wellness Exams',
-      'Vaccinations',
-      'Dental Care',
-      'Laboratory Services',
-      'Radiology',
-      'Pharmacy',
-      'Nutrition Counseling'
-    ],
-    openingHours: standardHours,
-    photos: [
-      'https://images.unsplash.com/photo-1551601651-2a8555f1a136?w=800'
-    ],
-    rating: 4.5,
-    reviewCount: 98,
-    createdAt: new Date('2020-09-12'),
-    updatedAt: new Date('2024-01-05')
-  },
-  {
-    id: 'clinic-7',
-    name: 'SOMA Pet Emergency Center',
-    address: '234 Folsom Street',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94105',
-    phone: '(415) 555-0234',
-    email: 'emergency@somapet.com',
-    website: 'https://somapet.com',
-    coordinates: {
-      latitude: 37.7875,
-      longitude: -122.3971
-    },
-    services: [
-      '24/7 Emergency Care',
-      'Urgent Care',
-      'Emergency Surgery',
-      'Critical Care',
-      'Toxicology',
-      'Trauma Care',
-      'Pain Management',
-      'After-hours Care'
-    ],
-    openingHours: emergencyHours,
-    photos: [
-      'https://images.unsplash.com/photo-1638202993928-7267aad84c31?w=800'
-    ],
-    rating: 4.7,
-    reviewCount: 134,
-    createdAt: new Date('2019-12-03'),
-    updatedAt: new Date('2024-01-25')
-  },
-  {
-    id: 'clinic-8',
-    name: 'Presidio Heights Veterinary Care',
-    address: '567 Fillmore Street',
-    city: 'San Francisco',
-    state: 'CA',
-    zip_code: '94115',
-    phone: '(415) 555-0876',
-    email: 'info@presidiovet.com',
-    website: 'https://presidiovet.com',
-    coordinates: {
-      latitude: 37.7915,
-      longitude: -122.4327
-    },
-    services: [
-      'Comprehensive Care',
-      'Preventive Medicine',
-      'Surgical Services',
-      'Dental Care',
-      'Geriatric Care',
-      'Behavioral Medicine',
-      'Alternative Medicine',
-      'House Calls'
-    ],
-    openingHours: extendedHours,
-    photos: [
-      'https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def?w=800'
-    ],
-    rating: 4.8,
-    reviewCount: 167,
-    createdAt: new Date('2016-07-18'),
-    updatedAt: new Date('2024-01-12')
-  }
+// The Clinic type declares `hours`, but the screens read `openingHours`
+// (VetProfileScreen, accessibilityUtils). Carry both so neither path breaks.
+export type ClinicWithHours = Clinic & { openingHours: OpeningHours };
+
+const clinic = (
+  id: string,
+  name: string,
+  address: string,
+  city: string,
+  state: string,
+  zip_code: string,
+  phone: string,
+  email: string,
+  latitude: number,
+  longitude: number,
+  services: string[],
+  rating: number,
+  reviewCount: number,
+  description: string,
+  hours: OpeningHours = nepalHours
+): ClinicWithHours => ({
+  id,
+  name,
+  address,
+  city,
+  state,
+  zip_code,
+  phone,
+  email,
+  description,
+  coordinates: { latitude, longitude },
+  latitude,
+  longitude,
+  services,
+  insuranceAccepted: [],
+  paymentMethods: payments,
+  hours,
+  openingHours: hours,
+  photos: [],
+  rating,
+  reviewCount,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z'
+});
+
+export const mockClinics: ClinicWithHours[] = [
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000001', 'Bharatpur Pashu Aspatal',
+    'Bharatpur-10, Narayangadh', 'Bharatpur', 'Bagmati', '44200',
+    '+977 56 520 101', 'bharatpur@vetlink-seed.test', 27.6833, 84.4333,
+    ['General Practice', 'Large Animals', 'Vaccinations'], 4.7, 148,
+    'Livestock and pet clinic in central Bharatpur.'
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000002', 'Chitwan Livestock Service Centre',
+    'Bharatpur-11, Narayangadh', 'Bharatpur', 'Bagmati', '44200',
+    '+977 56 520 202', 'livestock.chitwan@vetlink-seed.test', 27.6760, 84.4290,
+    ['Large Animals', 'Reproduction', 'Nutrition'], 4.5, 96,
+    'Cooperative-backed livestock service centre for dairy and buffalo farms.'
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000003', 'Narayangadh Animal Health Clinic',
+    'Narayangadh-5, Lions Chowk', 'Bharatpur', 'Bagmati', '44200',
+    '+977 56 520 303', 'narayangadh@vetlink-seed.test', 27.6900, 84.4400,
+    ['Emergency Care', 'Surgery', 'General Practice'], 4.6, 112,
+    'Walk-in clinic with emergency cover during market hours.',
+    nepalEmergencyHours
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000004', 'Ratnanagar Pashu Sewa Kendra',
+    'Tandi, Ratnanagar-6', 'Ratnanagar', 'Bagmati', '44204',
+    '+977 56 520 404', 'ratnanagar@vetlink-seed.test', 27.6130, 84.5010,
+    ['Vaccinations', 'Deworming', 'Poultry'], 4.4, 71,
+    'Field service point for Tandi and the eastern poultry belt.'
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000005', 'Khairahani Veterinary Clinic',
+    'Khairahani-4, Chitwan', 'Khairahani', 'Bagmati', '44206',
+    '+977 56 520 505', 'khairahani@vetlink-seed.test', 27.6500, 84.4500,
+    ['Large Animals', 'Reproduction', 'Dairy'], 4.5, 83,
+    'Dairy-focused clinic serving Khairahani and Chainpur.'
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000006', 'Meghauli Livestock Cooperative',
+    'Meghauli-5, Chitwan', 'Meghauli', 'Bagmati', '44207',
+    '+977 56 520 606', 'meghauli@vetlink-seed.test', 27.5830, 84.4160,
+    ['Vaccinations', 'Deworming', 'Large Animals'], 4.3, 44,
+    'Cooperative clinic; the closest option for western Chitwan.'
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000007', 'Gaindakot Animal Hospital',
+    'Gaindakot-4, Nawalpur', 'Gaindakot', 'Gandaki', '33000',
+    '+977 78 590 707', 'gaindakot@vetlink-seed.test', 27.7000, 84.4160,
+    ['Emergency Care', 'Surgery', 'Pet Care'], 4.6, 129,
+    'Hospital across the bridge from Narayangadh, open late.',
+    nepalEmergencyHours
+  ),
+  clinic(
+    'c4e0a000-0000-4000-8000-000000000008', 'Kawasoti Veterinary Clinic',
+    'Kawasoti-3, Nawalpur', 'Kawasoti', 'Gandaki', '33000',
+    '+977 78 590 808', 'kawasoti@vetlink-seed.test', 27.6500, 84.1330,
+    ['General Practice', 'Dairy', 'Poultry'], 4.2, 58,
+    'Western edge of the trial area.'
+  )
 ];
 
-// Helper function to get clinic by ID
+// ---------------------------------------------------------------------------
+// Lookups (same API as before the Nepal rewrite)
+// ---------------------------------------------------------------------------
+
 export const getClinicById = (clinicId: string): Clinic | undefined => {
   return mockClinics.find(clinic => clinic.id === clinicId);
 };
 
-// Helper function to get clinics by service
 export const getClinicsByService = (service: string): Clinic[] => {
-  return mockClinics.filter(clinic => 
+  return mockClinics.filter(clinic =>
     clinic.services.some(s => s.toLowerCase().includes(service.toLowerCase()))
   );
 };
 
-// Helper function to get emergency clinics
 export const getEmergencyClinics = (): Clinic[] => {
-  return mockClinics.filter(clinic => 
-    clinic.services.some(service => 
-      service.toLowerCase().includes('emergency') || 
+  return mockClinics.filter(clinic =>
+    clinic.services.some(service =>
+      service.toLowerCase().includes('emergency') ||
       service.toLowerCase().includes('urgent')
     )
   );

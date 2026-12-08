@@ -1,5 +1,5 @@
 ## Project Summary
-VetConnect is an Expo-powered React Native app that connects pet owners and veterinarians through location-aware discovery, appointment management, and clinic tooling backed by Supabase. Screens render through React Navigation stacks/tabs under `src/navigation`, with Redux slices orchestrating data flow between UI components, Supabase services, AsyncStorage persistence, and fallback mock datasets when remote data is missing.
+VetLink is an Expo-powered React Native app that connects pet owners and veterinarians through location-aware discovery, appointment management, and clinic tooling backed by Supabase. Screens render through React Navigation stacks/tabs under `src/navigation`, with Redux slices orchestrating data flow between UI components, Supabase services, AsyncStorage persistence, and fallback mock datasets when remote data is missing.
 
 ## Tech Stack
 - React Native 0.79.5 + Expo SDK 53 with Expo Router entry but React Navigation (`@react-navigation/*` 7.x) driving stacks/tabs.

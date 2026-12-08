@@ -1,7 +1,7 @@
 # Quick Filters Analysis
 
 ## Overview
-This document analyzes how quick filters work in the VetConnect app and identifies where mock data is being used.
+This document analyzes how quick filters work in the VetLink app and identifies where mock data is being used.
 
 ## Quick Filters Implementation
 

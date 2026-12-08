@@ -1,4 +1,4 @@
--- VetConnect Sample Data Migration Script
+-- VetLink Sample Data Migration Script
 -- Run this in your Supabase SQL Editor
 
 -- First, let's insert some sample clinics

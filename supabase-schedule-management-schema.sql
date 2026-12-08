@@ -1,4 +1,4 @@
--- VetConnect Schedule Management Database Schema
+-- VetLink Schedule Management Database Schema
 -- Run this SQL to create schedule management tables
 
 -- Veterinarian schedules table - stores weekly recurring schedules

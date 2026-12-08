@@ -27,7 +27,7 @@ export const MOCK_USERS: MockUser[] = [
   },
   {
     id: '3',
-    email: 'admin@vetconnect.com',
+    email: 'admin@vetlink.com',
     name: 'Admin User',
     phone: '+1 (555) 111-2222',
     userType: 'pet-owner',

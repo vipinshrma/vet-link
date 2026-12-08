@@ -21,6 +21,7 @@ import { Database } from '../services/supabaseTypes';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { RootStackParamList, Veterinarian } from '../types';
 import { fetchPostalCode } from '../utils/accessibilityUtils';
+import { Coordinates, resolveClinicCoordinates } from '../utils/geocoding';
 
 type ClinicUpdate = Database['public']['Tables']['clinics']['Update'];
 
@@ -57,6 +58,8 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
   const [clinicState, setClinicState] = useState('');
   const [clinicZipCode, setClinicZipCode] = useState('');
   const [clinicPhone, setClinicPhone] = useState('');
+  // Point from the address search result the vet picked; null means look up the typed address on save.
+  const [pickedCoordinates, setPickedCoordinates] = useState<Coordinates | null>(null);
   const [clinic, setClinic] = useState<{
     id: string;
     name?: string;
@@ -176,6 +179,19 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
     try {
       setSaving(true);
 
+      const coordinates = await resolveClinicCoordinates(pickedCoordinates, {
+        address: clinicAddress.trim(),
+        city: clinicCity.trim(),
+        state: clinicState.trim(),
+      });
+      if (!coordinates) {
+        Alert.alert(
+          'Address not found',
+          'We could not find this clinic address on the map. Check the address, city and state, then try again.'
+        );
+        return;
+      }
+
       // Update clinic information
       if (clinic) {
         // Update existing clinic
@@ -186,6 +202,8 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
           state: clinicState.trim(),
           zip_code: clinicZipCode.trim() || undefined,
           phone: clinicPhone.trim() || undefined,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
         };
         const { error: clinicError } = await supabase
           .from('clinics')
@@ -221,8 +239,8 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
           phone: clinicPhone.trim() || '(555) 000-0000',
           email: null,
           website: null,
-          latitude: 40.7128,
-          longitude: -74.0060,
+          latitude: coordinates.latitude,
+          longitude: coordinates.longitude,
           services: selectedSpecialties,
           // photos: [],
           rating: 0,
@@ -827,6 +845,7 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
                   onSelect={async (location) => {
                     const [longitude, latitude] = location.geometry.coordinates;
                     const zipCode = await fetchPostalCode(latitude, longitude);
+                    setPickedCoordinates({ latitude, longitude });
 
                     setClinicAddress(location.place_name);
                     setClinicCity(location.context?.find((ctx: { id: string; text: string }) => ctx.id.startsWith('place'))?.text || '');
@@ -849,7 +868,7 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
                   </Text>
                   <TextInput
                     value={clinicCity}
-                    onChangeText={setClinicCity}
+                    onChangeText={(text) => { setClinicCity(text); setPickedCoordinates(null); }}
                     placeholder="New York"
                     className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
                     placeholderTextColor="#9ca3af"
@@ -868,7 +887,7 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
                   </Text>
                   <TextInput
                     value={clinicState}
-                    onChangeText={setClinicState}
+                    onChangeText={(text) => { setClinicState(text); setPickedCoordinates(null); }}
                     placeholder="NY"
                     className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
                     placeholderTextColor="#9ca3af"

@@ -2,15 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
-import { Platform } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { RootState } from '../store';
 import { TabParamList, UserType } from '../types';
 import { supabase } from '../config/supabase';
 
 import HomeScreen from '../screens/main/HomeScreen';
 import SearchScreen from '../screens/main/SearchScreen';
-import MapScreen from '../screens/MapScreen';
 import AppointmentsScreen from '../screens/main/AppointmentsScreen';
 import PetsScreen from '../screens/main/PetsScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
@@ -22,7 +19,6 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const MainNavigator: React.FC = () => {
   const [userType, setUserType] = useState<UserType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const insets = useSafeAreaInsets();
   
   // Get user from Redux
   const reduxUser = useSelector((state: RootState) => state.auth.user);
@@ -90,9 +86,6 @@ const MainNavigator: React.FC = () => {
                 iconName = focused ? 'search' : 'search-outline'; // Find vets for pet owners
               }
               break;
-            case 'Map':
-              iconName = focused ? 'map' : 'map-outline';
-              break;
             case 'Appointments':
               iconName = focused ? 'calendar' : 'calendar-outline';
               break;
@@ -112,31 +105,28 @@ const MainNavigator: React.FC = () => {
 
           return <Ionicons name={iconName} size={size} color={color} />;
         },
-        tabBarActiveTintColor: userType === 'veterinarian' ? '#059669' : '#3B82F6', // Green for vets, blue for pet owners
-        tabBarInactiveTintColor: '#6B7280',
-        tabBarShowLabel: false,
+        // Brand colours: sky (primary-600) for pet owners, emerald for vets.
+        tabBarActiveTintColor: userType === 'veterinarian' ? '#059669' : '#0284c7',
+        tabBarInactiveTintColor: '#64748b', // secondary-500
+        // Icon + label: icon-only tabs are hard to discover.
+        tabBarShowLabel: true,
+        tabBarLabelStyle: { fontFamily: 'Inter-Medium', fontSize: 11 },
         tabBarStyle: {
           backgroundColor: '#ffffff',
           borderTopWidth: 1,
-          borderTopColor: '#E5E7EB',
-          height: Platform.OS === 'ios' ? 50 + insets.bottom : 60,
-          paddingBottom: Platform.OS === 'ios' ? insets.bottom : 8,
-          paddingTop: 8,
+          borderTopColor: '#e2e8f0', // secondary-200
         },
-        headerStyle: {
-          backgroundColor: userType === 'veterinarian' ? '#059669' : '#3B82F6', // Green for vets, blue for pet owners
-        },
-        headerTintColor: '#ffffff',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-        },
+        // Every tab screen renders its own large title and handles the top
+        // safe area, so the native header would duplicate the title and
+        // double the status-bar inset.
+        headerShown: false,
       })}
     >
       {/* Common tabs for all users */}
       <Tab.Screen
         name="Home"
         component={HomeScreen}
-        options={{ title: 'VetConnect' }}
+        options={{ title: 'VetLink', tabBarLabel: 'Home' }}
       />
       
       {/* Veterinarian-specific tabs */}
@@ -145,17 +135,17 @@ const MainNavigator: React.FC = () => {
           <Tab.Screen
             name="Appointments"
             component={AppointmentsScreen}
-            options={{ title: 'My Schedule' }}
+            options={{ title: 'My Schedule', tabBarLabel: 'Schedule' }}
           />
           <Tab.Screen
             name="Search"
             component={VeterinarianPatientsScreen}
-            options={{ title: 'Patients' }}
+            options={{ title: 'Patients', tabBarLabel: 'Patients' }}
           />
           <Tab.Screen
             name="Profile"
             component={ProfileScreen}
-            options={{ title: 'My Practice' }}
+            options={{ title: 'My Practice', tabBarLabel: 'Practice' }}
           />
         </>
       ) : (
@@ -164,27 +154,22 @@ const MainNavigator: React.FC = () => {
           <Tab.Screen
             name="Search"
             component={SearchScreen}
-            options={{ title: 'Find Vets' }}
+            options={{ title: 'Find Vets', tabBarLabel: 'Search' }}
           />
           <Tab.Screen
             name="Pets"
             component={PetsScreen}
-            options={{ title: 'My Pets' }}
-          />
-          <Tab.Screen
-            name="Map"
-            component={MapScreen}
-            options={{ title: 'Map View' }}
+            options={{ title: 'My Pets', tabBarLabel: 'Pets' }}
           />
           <Tab.Screen
             name="Appointments"
             component={AppointmentsScreen}
-            options={{ title: 'My Appointments' }}
+            options={{ title: 'My Appointments', tabBarLabel: 'Bookings' }}
           />
           <Tab.Screen
             name="Profile"
             component={ProfileScreen}
-            options={{ title: 'Profile' }}
+            options={{ title: 'Profile', tabBarLabel: 'Profile' }}
           />
         </>
       )}

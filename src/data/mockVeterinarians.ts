@@ -1,6 +1,17 @@
 import { Veterinarian, TimeSlot } from '../types';
 
-// Common time slots for veterinarians
+// ---------------------------------------------------------------------------
+// Fallback provider data for the Nepal pilot (Bharatpur / Chitwan).
+//
+// The IDs and clinic_id values match scripts/seed/nepal-seed-2-providers.sql
+// and nepal-seed-1-clinics.sql, so a fallback render still joins to the right
+// clinic and never points at a placeholder like 'clinic-1'.
+//
+// Used only when the Supabase query throws (see VetListScreen). The live list
+// comes from the database; keep this file in step with the seed, or delete it
+// once every screen reads from the API.
+// ---------------------------------------------------------------------------
+
 const generateTimeSlots = (start: number, end: number, prefix: string, interval: number = 30): TimeSlot[] => {
   const slots: TimeSlot[] = [];
   let slotId = 1;
@@ -12,12 +23,12 @@ const generateTimeSlots = (start: number, end: number, prefix: string, interval:
       const endHour = endMinute >= 60 ? hour + 1 : hour;
       const adjustedEndMinute = endMinute >= 60 ? 0 : endMinute;
       const endTime = `${endHour.toString().padStart(2, '0')}:${adjustedEndMinute.toString().padStart(2, '0')}`;
-      
+
       slots.push({
-        id: `${prefix}-${startTime.replace(':', '')}-${endTime.replace(':', '')}`,
+        id: `${prefix}-${slotId++}-${startTime.replace(':', '')}`,
         startTime,
         endTime,
-        isAvailable: Math.random() > 0.3 // 70% chance of being available
+        isAvailable: true
       });
     }
   }
@@ -25,258 +36,83 @@ const generateTimeSlots = (start: number, end: number, prefix: string, interval:
   return slots;
 };
 
-const morningSlots = generateTimeSlots(8, 12, 'morning');
-const afternoonSlots = generateTimeSlots(13, 18, 'afternoon');
-const extendedSlots = generateTimeSlots(7, 20, 'extended');
-const emergencySlots = generateTimeSlots(0, 24, 'emergency', 60); // Hourly slots for emergency
+const fieldSlots = generateTimeSlots(8, 17, 'field');
+const emergencySlots = generateTimeSlots(0, 24, 'emergency', 60);
 
-export const mockVeterinarians: Veterinarian[] = [
-  {
-    id: 'vet-1',
-    name: 'Dr. Sarah Johnson',
-    email: 'sarah.johnson@happypaws.com',
-    phone: '(415) 555-0123',
-    photoURL: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=face',
-    specialties: ['General Practice', 'Internal Medicine', 'Preventive Care'],
-    experience: 8,
-    rating: 4.8,
-    reviewCount: 127,
-    clinic_id: 'clinic-1',
-    availableSlots: [...morningSlots, ...afternoonSlots],
-    createdAt: new Date('2020-03-15'),
-    updatedAt: new Date('2024-01-15')
-  },
-  {
-    id: 'vet-2',
-    name: 'Dr. Michael Chen',
-    email: 'michael.chen@petcare.com',
-    phone: '(415) 555-0456',
-    photoURL: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Emergency Medicine', 'Critical Care', 'Trauma Surgery'],
-    experience: 12,
-    rating: 4.9,
-    reviewCount: 89,
-    clinic_id: 'clinic-2',
-    availableSlots: emergencySlots,
-    createdAt: new Date('2019-08-22'),
-    updatedAt: new Date('2024-01-20')
-  },
-  {
-    id: 'vet-3',
-    name: 'Dr. Emily Rodriguez',
-    email: 'emily.rodriguez@gganimalhospital.com',
-    phone: '(415) 555-0789',
-    photoURL: 'https://images.unsplash.com/photo-1594824389199-e48b8b40b2d4?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Cardiology', 'Internal Medicine', 'Geriatric Care'],
-    experience: 15,
-    rating: 4.9,
-    reviewCount: 203,
-    clinic_id: 'clinic-3',
-    availableSlots: extendedSlots,
-    createdAt: new Date('2018-11-10'),
-    updatedAt: new Date('2024-01-18')
-  },
-  {
-    id: 'vet-4',
-    name: 'Dr. James Park',
-    email: 'james.park@missionvet.com',
-    phone: '(415) 555-0345',
-    photoURL: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Surgery', 'Orthopedics', 'Sports Medicine'],
-    experience: 10,
-    rating: 4.7,
-    reviewCount: 142,
-    clinic_id: 'clinic-4',
-    availableSlots: [...morningSlots, ...afternoonSlots],
-    createdAt: new Date('2021-01-20'),
-    updatedAt: new Date('2024-01-10')
-  },
-  {
-    id: 'vet-5',
-    name: 'Dr. Lisa Thompson',
-    email: 'lisa.thompson@richmondvet.com',
-    phone: '(415) 555-0987',
-    photoURL: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Dermatology', 'Allergology', 'Exotic Animals'],
-    experience: 9,
-    rating: 4.8,
-    reviewCount: 76,
-    clinic_id: 'clinic-5',
-    availableSlots: morningSlots,
-    createdAt: new Date('2017-05-30'),
-    updatedAt: new Date('2024-01-22')
-  },
-  {
-    id: 'vet-6',
-    name: 'Dr. Robert Kim',
-    email: 'robert.kim@sunsetanimal.com',
-    phone: '(415) 555-0654',
-    photoURL: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=face',
-    specialties: ['General Practice', 'Dental Care', 'Wellness Programs'],
-    experience: 6,
-    rating: 4.5,
-    reviewCount: 98,
-    clinic_id: 'clinic-6',
-    availableSlots: [...morningSlots, ...afternoonSlots],
-    createdAt: new Date('2020-09-12'),
-    updatedAt: new Date('2024-01-05')
-  },
-  {
-    id: 'vet-7',
-    name: 'Dr. Amanda Foster',
-    email: 'amanda.foster@somapet.com',
-    phone: '(415) 555-0234',
-    photoURL: 'https://images.unsplash.com/photo-1594824389199-e48b8b40b2d4?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Emergency Medicine', 'Urgent Care', 'Toxicology'],
-    experience: 11,
-    rating: 4.7,
-    reviewCount: 134,
-    clinic_id: 'clinic-7',
-    availableSlots: emergencySlots,
-    createdAt: new Date('2019-12-03'),
-    updatedAt: new Date('2024-01-25')
-  },
-  {
-    id: 'vet-8',
-    name: 'Dr. David Martinez',
-    email: 'david.martinez@presidiovet.com',
-    phone: '(415) 555-0876',
-    photoURL: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Behavioral Medicine', 'Alternative Medicine', 'Holistic Care'],
-    experience: 13,
-    rating: 4.8,
-    reviewCount: 167,
-    clinic_id: 'clinic-8',
-    availableSlots: extendedSlots,
-    createdAt: new Date('2016-07-18'),
-    updatedAt: new Date('2024-01-12')
-  },
-  {
-    id: 'vet-9',
-    name: 'Dr. Jennifer Lee',
-    email: 'jennifer.lee@happypaws.com',
-    phone: '(415) 555-0135',
-    photoURL: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Pediatric Care', 'Vaccinations', 'Nutrition'],
-    experience: 7,
-    rating: 4.6,
-    reviewCount: 92,
-    clinic_id: 'clinic-1',
-    availableSlots: afternoonSlots,
-    createdAt: new Date('2021-06-10'),
-    updatedAt: new Date('2024-01-08')
-  },
-  {
-    id: 'vet-10',
-    name: 'Dr. Christopher Brown',
-    email: 'chris.brown@gganimalhospital.com',
-    phone: '(415) 555-0791',
-    photoURL: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Oncology', 'Chemotherapy', 'Pain Management'],
-    experience: 16,
-    rating: 4.9,
-    reviewCount: 145,
-    clinic_id: 'clinic-3',
-    availableSlots: morningSlots,
-    createdAt: new Date('2017-02-14'),
-    updatedAt: new Date('2024-01-28')
-  },
-  {
-    id: 'vet-11',
-    name: 'Dr. Maria Gonzalez',
-    email: 'maria.gonzalez@richmondvet.com',
-    phone: '(415) 555-0988',
-    photoURL: 'https://images.unsplash.com/photo-1594824389199-e48b8b40b2d4?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Ophthalmology', 'Vision Care', 'Eye Surgery'],
-    experience: 14,
-    rating: 4.8,
-    reviewCount: 118,
-    clinic_id: 'clinic-5',
-    availableSlots: afternoonSlots,
-    createdAt: new Date('2018-09-20'),
-    updatedAt: new Date('2024-01-16')
-  },
-  {
-    id: 'vet-12',
-    name: 'Dr. Kevin Zhang',
-    email: 'kevin.zhang@petcare.com',
-    phone: '(415) 555-0457',
-    photoURL: 'https://images.unsplash.com/photo-1582750433449-648ed127bb54?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Emergency Surgery', 'Trauma Care', 'Intensive Care'],
-    experience: 9,
-    rating: 4.7,
-    reviewCount: 156,
-    clinic_id: 'clinic-2',
-    availableSlots: emergencySlots,
-    createdAt: new Date('2020-11-05'),
-    updatedAt: new Date('2024-01-30')
-  },
-  {
-    id: 'vet-13',
-    name: 'Dr. Rachel White',
-    email: 'rachel.white@missionvet.com',
-    phone: '(415) 555-0346',
-    photoURL: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Reproductive Medicine', 'Breeding Consulting', 'Neonatal Care'],
-    experience: 8,
-    rating: 4.6,
-    reviewCount: 87,
-    clinic_id: 'clinic-4',
-    availableSlots: morningSlots,
-    createdAt: new Date('2022-03-12'),
-    updatedAt: new Date('2024-01-14')
-  },
-  {
-    id: 'vet-14',
-    name: 'Dr. Thomas Wilson',
-    email: 'thomas.wilson@sunsetanimal.com',
-    phone: '(415) 555-0655',
-    photoURL: 'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Exotic Animals', 'Avian Medicine', 'Reptile Care'],
-    experience: 12,
-    rating: 4.9,
-    reviewCount: 94,
-    clinic_id: 'clinic-6',
-    availableSlots: [...morningSlots, ...afternoonSlots],
-    createdAt: new Date('2019-07-08'),
-    updatedAt: new Date('2024-01-19')
-  },
-  {
-    id: 'vet-15',
-    name: 'Dr. Nicole Davis',
-    email: 'nicole.davis@presidiovet.com',
-    phone: '(415) 555-0877',
-    photoURL: 'https://images.unsplash.com/photo-1594824389199-e48b8b40b2d4?w=400&h=400&fit=crop&crop=face',
-    specialties: ['Physical Therapy', 'Rehabilitation', 'Sports Medicine'],
-    experience: 10,
-    rating: 4.7,
-    reviewCount: 123,
-    clinic_id: 'clinic-8',
-    availableSlots: extendedSlots,
-    createdAt: new Date('2020-04-25'),
-    updatedAt: new Date('2024-01-21')
-  }
+type ProviderSeed = {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  specialties: string[];
+  experience: number;
+  rating: number;
+  reviewCount: number;
+  clinic_id: string;
+  emergency?: boolean;
+};
+
+// 10 veterinarians and 8 technicians, mirroring the seed file.
+const providers: ProviderSeed[] = [
+  { id: '7e7e0000-0000-4000-8000-000000000001', name: 'Dr. Suman Adhikari',        email: 'seed-provider-01@vetlink-seed.test', phone: '+977 9851010101', specialties: ['Large Animals', 'Dairy', 'General Practice'],                  experience: 12, rating: 4.8, reviewCount: 104, clinic_id: 'c4e0a000-0000-4000-8000-000000000001' },
+  { id: '7e7e0000-0000-4000-8000-000000000002', name: 'Dr. Bimala Gurung',         email: 'seed-provider-02@vetlink-seed.test', phone: '+977 9851010102', specialties: ['Reproduction', 'Artificial Insemination', 'Dairy'],           experience:  9, rating: 4.7, reviewCount:  87, clinic_id: 'c4e0a000-0000-4000-8000-000000000001' },
+  { id: '7e7e0000-0000-4000-8000-000000000003', name: 'Dr. Prakash Shrestha',      email: 'seed-provider-03@vetlink-seed.test', phone: '+977 9851010103', specialties: ['General Practice', 'Vaccinations', 'Poultry'],                experience: 15, rating: 4.9, reviewCount: 163, clinic_id: 'c4e0a000-0000-4000-8000-000000000002' },
+  { id: '7e7e0000-0000-4000-8000-000000000004', name: 'Dr. Sabina Maharjan',       email: 'seed-provider-04@vetlink-seed.test', phone: '+977 9851010104', specialties: ['Poultry', 'General Practice'],                                experience:  7, rating: 4.5, reviewCount:  62, clinic_id: 'c4e0a000-0000-4000-8000-000000000002' },
+  { id: '7e7e0000-0000-4000-8000-000000000005', name: 'Dr. Rajesh Thapa',          email: 'seed-provider-05@vetlink-seed.test', phone: '+977 9851010105', specialties: ['Surgery', 'Emergency Care', 'General Practice'],              experience: 11, rating: 4.6, reviewCount: 118, clinic_id: 'c4e0a000-0000-4000-8000-000000000003', emergency: true },
+  { id: '7e7e0000-0000-4000-8000-000000000006', name: 'Dr. Nirmala Tamang',        email: 'seed-provider-06@vetlink-seed.test', phone: '+977 9851010106', specialties: ['Dairy', 'Nutrition', 'Large Animals'],                        experience:  8, rating: 4.4, reviewCount:  71, clinic_id: 'c4e0a000-0000-4000-8000-000000000004' },
+  { id: '7e7e0000-0000-4000-8000-000000000007', name: 'Dr. Dipak Karki',           email: 'seed-provider-07@vetlink-seed.test', phone: '+977 9851010107', specialties: ['Large Animals', 'Reproduction', 'Dairy'],                     experience: 14, rating: 4.8, reviewCount: 132, clinic_id: 'c4e0a000-0000-4000-8000-000000000005' },
+  { id: '7e7e0000-0000-4000-8000-000000000008', name: 'Dr. Sarita Poudel',         email: 'seed-provider-08@vetlink-seed.test', phone: '+977 9851010108', specialties: ['Pet Care', 'Vaccinations', 'General Practice'],               experience:  6, rating: 4.6, reviewCount:  54, clinic_id: 'c4e0a000-0000-4000-8000-000000000006' },
+  { id: '7e7e0000-0000-4000-8000-000000000009', name: 'Dr. Hari Bahadur KC',       email: 'seed-provider-09@vetlink-seed.test', phone: '+977 9851010109', specialties: ['Emergency Care', 'Surgery', 'Large Animals'],                 experience: 18, rating: 4.9, reviewCount: 176, clinic_id: 'c4e0a000-0000-4000-8000-000000000007', emergency: true },
+  { id: '7e7e0000-0000-4000-8000-000000000010', name: 'Dr. Anjali Bhattarai',      email: 'seed-provider-10@vetlink-seed.test', phone: '+977 9851010110', specialties: ['General Practice', 'Dairy'],                                  experience:  5, rating: 4.3, reviewCount:  41, clinic_id: 'c4e0a000-0000-4000-8000-000000000008' },
+  { id: '7e7e0000-0000-4000-8000-000000000011', name: 'Ram Bahadur Yadav',         email: 'seed-provider-11@vetlink-seed.test', phone: '+977 9851010111', specialties: ['Vaccinations', 'Deworming', 'Large Animals'],                 experience: 10, rating: 4.6, reviewCount:  95, clinic_id: 'c4e0a000-0000-4000-8000-000000000001' },
+  { id: '7e7e0000-0000-4000-8000-000000000012', name: 'Sita Kumari Chaudhary',     email: 'seed-provider-12@vetlink-seed.test', phone: '+977 9851010112', specialties: ['Artificial Insemination', 'Reproduction'],                    experience:  8, rating: 4.7, reviewCount:  88, clinic_id: 'c4e0a000-0000-4000-8000-000000000003' },
+  { id: '7e7e0000-0000-4000-8000-000000000013', name: 'Bishnu Prasad Ghimire',     email: 'seed-provider-13@vetlink-seed.test', phone: '+977 9851010113', specialties: ['Large Animals', 'Deworming', 'Nutrition'],                    experience: 12, rating: 4.5, reviewCount:  79, clinic_id: 'c4e0a000-0000-4000-8000-000000000004' },
+  { id: '7e7e0000-0000-4000-8000-000000000014', name: 'Kamala Tharu',              email: 'seed-provider-14@vetlink-seed.test', phone: '+977 9851010114', specialties: ['Vaccinations', 'Poultry'],                                    experience:  6, rating: 4.4, reviewCount:  37, clinic_id: 'c4e0a000-0000-4000-8000-000000000005' },
+  { id: '7e7e0000-0000-4000-8000-000000000015', name: 'Mina Kumari Mahato',        email: 'seed-provider-15@vetlink-seed.test', phone: '+977 9851010115', specialties: ['General Practice', 'Vaccinations', 'Pet Care'],               experience:  4, rating: 4.3, reviewCount:  29, clinic_id: 'c4e0a000-0000-4000-8000-000000000006' },
+  { id: '7e7e0000-0000-4000-8000-000000000016', name: 'Tek Bahadur Praja',         email: 'seed-provider-16@vetlink-seed.test', phone: '+977 9851010116', specialties: ['Artificial Insemination', 'Large Animals'],                   experience:  9, rating: 4.6, reviewCount:  84, clinic_id: 'c4e0a000-0000-4000-8000-000000000002' },
+  { id: '7e7e0000-0000-4000-8000-000000000017', name: 'Sanjaya Chaudhary',         email: 'seed-provider-17@vetlink-seed.test', phone: '+977 9851010117', specialties: ['Deworming', 'Nutrition', 'Dairy'],                            experience:  7, rating: 4.4, reviewCount:  48, clinic_id: 'c4e0a000-0000-4000-8000-000000000007' },
+  { id: '7e7e0000-0000-4000-8000-000000000018', name: 'Rita Kumari Bhandari',      email: 'seed-provider-18@vetlink-seed.test', phone: '+977 9851010118', specialties: ['Pet Care', 'Vaccinations'],                                   experience:  3, rating: 4.2, reviewCount:  18, clinic_id: 'c4e0a000-0000-4000-8000-000000000008' }
 ];
 
-// Helper functions for veterinarian data
+export const mockVeterinarians: Veterinarian[] = providers.map((p): Veterinarian => ({
+  id: p.id,
+  name: p.name,
+  email: p.email,
+  phone: p.phone,
+  specialties: p.specialties,
+  experience: p.experience,
+  rating: p.rating,
+  reviewCount: p.reviewCount,
+  clinic_id: p.clinic_id,
+  availableSlots: p.emergency ? emergencySlots : fieldSlots,
+  createdAt: '2024-01-01T00:00:00.000Z',
+  updatedAt: '2026-12-01T00:00:00.000Z'
+}));
+
+// ---------------------------------------------------------------------------
+// Lookups (same API as before the Nepal rewrite)
+// ---------------------------------------------------------------------------
+
 export const getVeterinarianById = (vetId: string): Veterinarian | undefined => {
   return mockVeterinarians.find(vet => vet.id === vetId);
 };
 
+// Was filtering on `vet.clinicId`, which the Veterinarian type does not have,
+// so it always returned []. Filter on clinic_id instead.
 export const getVeterinariansByClinic = (clinicId: string): Veterinarian[] => {
-  return mockVeterinarians.filter(vet => vet.clinicId === clinicId);
+  return mockVeterinarians.filter(vet => vet.clinic_id === clinicId);
 };
 
 export const getVeterinariansBySpecialty = (specialty: string): Veterinarian[] => {
-  return mockVeterinarians.filter(vet => 
+  return mockVeterinarians.filter(vet =>
     vet.specialties.some(s => s.toLowerCase().includes(specialty.toLowerCase()))
   );
 };
 
 export const getEmergencyVeterinarians = (): Veterinarian[] => {
-  return mockVeterinarians.filter(vet => 
-    vet.specialties.some(specialty => 
-      specialty.toLowerCase().includes('emergency') || 
+  return mockVeterinarians.filter(vet =>
+    vet.specialties.some(specialty =>
+      specialty.toLowerCase().includes('emergency') ||
       specialty.toLowerCase().includes('urgent') ||
       specialty.toLowerCase().includes('critical') ||
       specialty.toLowerCase().includes('trauma')
@@ -292,14 +128,14 @@ export const getTopRatedVeterinarians = (limit: number = 5): Veterinarian[] => {
 
 export const getAvailableVeterinarians = (timeSlot?: string): Veterinarian[] => {
   if (!timeSlot) {
-    return mockVeterinarians.filter(vet => 
+    return mockVeterinarians.filter(vet =>
       vet.availableSlots.some(slot => slot.isAvailable)
     );
   }
 
-  return mockVeterinarians.filter(vet => 
-    vet.availableSlots.some(slot => 
-      slot.isAvailable && 
+  return mockVeterinarians.filter(vet =>
+    vet.availableSlots.some(slot =>
+      slot.isAvailable &&
       (slot.startTime === timeSlot || slot.startTime <= timeSlot)
     )
   );

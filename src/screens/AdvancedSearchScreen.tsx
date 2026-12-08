@@ -17,9 +17,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 // import Slider from '@react-native-community/slider';
 
 import VetCard from '../components/VetCard';
-import { mockClinics } from '../data/mockClinics';
+import { supabaseClinicService } from '../services/supabaseClinicService';
+import { locationService } from '../services/locationService';
 import { SearchFilters, supabaseSearchService } from '../services/supabaseSearchService';
-import { RootStackParamList, Veterinarian } from '../types';
+import { Clinic, RootStackParamList, UserLocation, Veterinarian } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -43,6 +44,49 @@ const AdvancedSearchScreen: React.FC = () => {
   const [showResults, setShowResults] = useState(false);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+
+  // Clinics come from the database, keyed by id, so a vet's clinic_id resolves
+  // to a real row instead of a hardcoded mock.
+  const [clinics, setClinics] = useState<{ [id: string]: Clinic }>({});
+  const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
+
+  useEffect(() => {
+    loadClinics();
+    loadUserLocation();
+  }, []);
+
+  const loadClinics = async () => {
+    try {
+      const allClinics = await supabaseClinicService.getAllClinics();
+      setClinics(
+        allClinics.reduce((acc, clinic) => {
+          acc[clinic.id] = clinic;
+          return acc;
+        }, {} as { [id: string]: Clinic })
+      );
+    } catch (error) {
+      console.error('Error loading clinics:', error);
+    }
+  };
+
+  const loadUserLocation = async () => {
+    try {
+      setUserLocation(await locationService.getCurrentLocation());
+    } catch {
+      // Distance stays hidden when there is no fix; it is never invented.
+      console.log('Location unavailable, distances hidden');
+    }
+  };
+
+  /** Straight-line distance in km, or undefined when either end is unknown. */
+  const distanceTo = (clinic?: Clinic): number | undefined => {
+    if (!userLocation || !clinic?.coordinates) return undefined;
+    try {
+      return locationService.calculateDistance(userLocation.coordinates, clinic.coordinates);
+    } catch {
+      return undefined;
+    }
+  };
 
   // Available specialties for selection
   const availableSpecialties = [
@@ -135,14 +179,9 @@ const AdvancedSearchScreen: React.FC = () => {
     setShowSuggestions(false);
   };
 
-  const calculateDistance = (vetId: string): number => {
-    // Mock distance calculation
-    return Math.random() * 20 + 0.5;
-  };
-
   const renderSearchResult = ({ item }: { item: Veterinarian }) => {
-    const clinic = mockClinics.find(c => c.id === item.clinic_id);
-    const distance = calculateDistance(item.id);
+    const clinic = clinics[item.clinic_id];
+    const distance = distanceTo(clinic);
 
     return (
       <VetCard

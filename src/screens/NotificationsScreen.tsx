@@ -144,7 +144,7 @@ const NotificationsScreen: React.FC = () => {
             Manage your notification preferences
           </Text>
 
-          <View className="space-y-4">
+          <View className="gap-4">
             <View className="flex-row items-center justify-between py-3 border-b border-gray-100">
               <View className="flex-1">
                 <Text className="text-base font-medium text-gray-900">Push Notifications</Text>

@@ -12,7 +12,7 @@ export const testAuthFlow = async () => {
     // Test Sign Up
     console.log('📝 Testing Sign Up...');
     const signUpResult = await signUpWithEmail({
-      email: 'test@vetconnect.com',
+      email: 'test@vetlink.com',
       password: 'testpassword123',
       name: 'Test User',
       phone: '+1234567890',
@@ -37,7 +37,7 @@ export const testAuthFlow = async () => {
     // Test Sign In
     console.log('🔑 Testing Sign In...');
     const signInResult = await signInWithEmail({
-      email: 'test@vetconnect.com',
+      email: 'test@vetlink.com',
       password: 'testpassword123'
     });
 

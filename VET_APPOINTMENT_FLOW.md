@@ -756,5 +756,5 @@ CREATE POLICY "Vets can add notes" ON appointments
 
 **Document Version:** 1.1  
 **Last Updated:** January 2025  
-**Author:** VetConnect Development Team
+**Author:** VetLink Development Team
 

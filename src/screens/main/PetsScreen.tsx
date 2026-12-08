@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -135,9 +136,10 @@ const PetsScreen: React.FC = () => {
   }
 
   return (
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
     <View className="flex-1 bg-gray-50">
       {/* Header */}
-      <View className="bg-white px-6 pt-12 pb-6 border-b border-gray-100">
+      <View className="bg-white px-4 pt-4 pb-6 border-b border-gray-100">
         <View className="flex-row items-center justify-between">
           <View>
             <Text className="text-2xl font-bold text-gray-900">My Pets</Text>
@@ -186,7 +188,7 @@ const PetsScreen: React.FC = () => {
           </View>
         ) : (
           // Pet List
-          <View className="px-6 py-6">
+          <View className="px-4 py-6">
             {pets.map((pet) => (
               <PetCard
                 key={pet.id}
@@ -216,8 +218,8 @@ const PetsScreen: React.FC = () => {
 
       {/* Quick Actions Footer (if pets exist) */}
       {pets.length > 0 && (
-        <View className="bg-white px-6 py-4 border-t border-gray-100">
-          <View className="flex-row space-x-4">
+        <View className="bg-white px-4 py-4 border-t border-gray-100">
+          <View className="flex-row gap-4">
             <TouchableOpacity
               className="flex-1 bg-blue-50 py-3 rounded-lg flex-row items-center justify-center"
               activeOpacity={0.7}
@@ -275,6 +277,7 @@ const PetsScreen: React.FC = () => {
         </View>
       </Modal>
     </View>
+    </SafeAreaView>
   );
 };
 

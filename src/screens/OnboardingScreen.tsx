@@ -8,6 +8,7 @@ import {
   ScrollView 
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
@@ -52,6 +53,7 @@ const onboardingData: OnboardingSlide[] = [
 
 const OnboardingScreen: React.FC = () => {
   const navigation = useNavigation<OnboardingNavigationProp>();
+  const insets = useSafeAreaInsets();
   const dispatch = useDispatch<AppDispatch>();
   const [currentSlide, setCurrentSlide] = useState(0);
 
@@ -110,9 +112,16 @@ const OnboardingScreen: React.FC = () => {
   return (
     <View className="flex-1 bg-white">
       {/* Skip Button */}
-      <View className="absolute top-12 right-6 z-10">
-        <TouchableOpacity onPress={skipOnboarding}>
-          <Text className="text-gray-500 font-medium">Skip</Text>
+      <View className="absolute right-4 z-10" style={{ top: insets.top + 8 }}>
+        <TouchableOpacity
+          onPress={skipOnboarding}
+          className="px-3 items-center justify-center"
+          style={{ minHeight: 44, minWidth: 44 }}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel="Skip onboarding"
+        >
+          <Text className="text-secondary-600 font-inter-medium text-base">Skip</Text>
         </TouchableOpacity>
       </View>
 

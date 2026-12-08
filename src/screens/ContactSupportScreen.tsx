@@ -40,7 +40,7 @@ const ContactSupportScreen: React.FC = () => {
   };
 
   const handleEmail = () => {
-    Linking.openURL('mailto:support@vetconnect.com');
+    Linking.openURL('mailto:support@vetlink.com');
   };
 
   return (
@@ -76,7 +76,7 @@ const ContactSupportScreen: React.FC = () => {
               <Ionicons name="mail" size={20} color="#3b82f6" />
               <Text className="text-base font-medium text-gray-900 ml-3">Email Us</Text>
             </View>
-            <Text className="text-sm text-gray-600">support@vetconnect.com</Text>
+            <Text className="text-sm text-gray-600">support@vetlink.com</Text>
           </TouchableOpacity>
         </View>
 

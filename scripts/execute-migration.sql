@@ -1,4 +1,4 @@
--- VetConnect Database Population Script
+-- VetLink Database Population Script
 -- Execute this step by step in your Supabase SQL Editor
 
 -- Step 1: Clear existing data (optional - uncomment if needed)

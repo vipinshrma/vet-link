@@ -4,9 +4,9 @@ import { supabase } from '../config/supabase';
 import { getCurrentUser } from '../services/supabaseAuthService';
 
 // Storage keys
-const AUTH_USER_KEY = '@VetConnect:auth_user';
-const AUTH_TOKEN_KEY = '@VetConnect:auth_token';
-const ONBOARDING_KEY = '@VetConnect:onboarding_completed';
+const AUTH_USER_KEY = '@VetLink:auth_user';
+const AUTH_TOKEN_KEY = '@VetLink:auth_token';
+const ONBOARDING_KEY = '@VetLink:onboarding_completed';
 
 export interface StoredAuthData {
   user: User;

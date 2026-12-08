@@ -345,7 +345,7 @@ const TimelineEntry: React.FC<TimelineEntryProps> = ({ entry, isLast }) => {
       </View>
       <View className="flex-1 bg-gray-50 rounded-2xl p-4">
         <View className="flex-row items-center justify-between mb-1">
-          <View className="flex-row items-center space-x-2">
+          <View className="flex-row items-center gap-2">
             <Ionicons name={iconName} size={18} color="#2563EB" />
             <Text className="text-base font-semibold text-gray-900">{entry.title}</Text>
           </View>

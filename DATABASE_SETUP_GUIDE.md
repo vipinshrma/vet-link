@@ -1,4 +1,4 @@
-# VetConnect Database Setup Guide
+# VetLink Database Setup Guide
 
 ## 🚀 Complete Database Setup Process
 
@@ -8,7 +8,7 @@ Follow these steps to set up your Supabase database with schema and sample data:
 
 1. **Open Supabase Dashboard**
    - Go to https://supabase.com/dashboard
-   - Select your VetConnect project
+   - Select your VetLink project
 
 2. **Open SQL Editor**
    - Click on "SQL Editor" in the left sidebar

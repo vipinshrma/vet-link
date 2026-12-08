@@ -28,6 +28,7 @@ import {
 } from '../../store/slices/appointmentSlice';
 import { Appointment, Pet, RootStackParamList, Veterinarian } from '../../types';
 import { isNewAppointment } from '../../utils/dateSerialization';
+import { formatTimeLabel } from '../../utils/timeFormat';
 
 interface AppointmentWithDetails extends Appointment {
   veterinarian?: Veterinarian;
@@ -312,7 +313,7 @@ const AppointmentsScreen: React.FC = () => {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-50" edges={['top']}>
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       {/* Header */}
       <View className="bg-white px-4 py-4 border-b border-gray-200">
         <Text className="text-2xl font-bold text-gray-900" accessibilityRole="header">
@@ -366,7 +367,7 @@ const AppointmentsScreen: React.FC = () => {
 
       {/* Content */}
       {error ? (
-        <View className="flex-1 justify-center items-center px-4">
+        <View className="flex-1 justify-center items-center px-4 bg-gray-50">
           <Ionicons name="alert-circle" size={48} color="#ef4444" />
           <Text className="text-red-600 text-lg font-semibold mt-2 text-center">
             Failed to load appointments
@@ -380,7 +381,7 @@ const AppointmentsScreen: React.FC = () => {
           </TouchableOpacity>
         </View>
       ) : filteredAppointments.length === 0 && !isLoadingDetails ? (
-        <View className="flex-1 justify-center items-center px-4">
+        <View className="flex-1 justify-center items-center px-4 bg-gray-50">
           <Ionicons name="calendar-outline" size={64} color="#9ca3af" />
           <Text className="text-gray-500 text-lg font-medium mt-4 text-center">
             {filter === 'pending' ? 'No pending appointments' :
@@ -400,7 +401,7 @@ const AppointmentsScreen: React.FC = () => {
         </View>
       ) : (
         <ScrollView
-          className="flex-1 px-4"
+          className="flex-1 px-4 bg-gray-50"
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -480,7 +481,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({
       month: 'short',
       day: 'numeric',
     });
-    return `${dateStr} • ${timeSlot.startTime} - ${timeSlot.endTime}`;
+    return `${dateStr} • ${formatTimeLabel(timeSlot.startTime)} – ${formatTimeLabel(timeSlot.endTime)}`;
   };
 
   return (
@@ -497,30 +498,28 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({
         <View className="mr-3">
           {isVeterinarian && appointment.pet ? (
             <View className="w-12 h-12 rounded-xl bg-blue-50 items-center justify-center overflow-hidden">
-              {appointment.pet.photoURL && !petImageError ? (
+              <Ionicons name="paw" size={24} color="#3B82F6" />
+              {appointment.pet.photoURL && !petImageError && (
                 <Image
                   source={{ uri: appointment.pet.photoURL }}
-                  className="w-12 h-12 rounded-xl"
+                  style={{ position: 'absolute', top: 0, left: 0, width: 48, height: 48 }}
                   resizeMode="cover"
                   onError={() => setPetImageError(true)}
                   accessibilityLabel={`Photo of ${appointment.pet.name}`}
                 />
-              ) : (
-                <Ionicons name="paw" size={24} color="#3B82F6" />
               )}
             </View>
           ) : (!isVeterinarian && appointment.veterinarian) ? (
             <View className="w-12 h-12 rounded-xl bg-blue-50 items-center justify-center overflow-hidden">
-              {appointment.veterinarian.photoURL && !vetImageError ? (
+              <Ionicons name="medical" size={24} color="#3B82F6" />
+              {appointment.veterinarian.photoURL && !vetImageError && (
                 <Image
                   source={{ uri: appointment.veterinarian.photoURL }}
-                  className="w-12 h-12 rounded-xl"
+                  style={{ position: 'absolute', top: 0, left: 0, width: 48, height: 48 }}
                   resizeMode="cover"
                   onError={() => setVetImageError(true)}
                   accessibilityLabel={`Photo of Dr. ${appointment.veterinarian.name}`}
                 />
-              ) : (
-                <Ionicons name="medical" size={24} color="#3B82F6" />
               )}
             </View>
           ) : (

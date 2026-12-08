@@ -7,6 +7,8 @@ import {
   TextInput,
   Alert,
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -14,6 +16,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { supabaseVetService } from '../services/supabaseVetService';
+import { resolveClinicCoordinates } from '../utils/geocoding';
 import { supabase } from '../config/supabase';
 
 type VetProfileSetupScreenProps = NativeStackScreenProps<RootStackParamList, 'VetProfileSetup'>;
@@ -133,7 +136,20 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
 
     try {
       setLoading(true);
-      
+
+      const coordinates = await resolveClinicCoordinates(null, {
+        address: clinicAddress.trim(),
+        city: clinicCity.trim(),
+        state: clinicState.trim(),
+      });
+      if (!coordinates) {
+        Alert.alert(
+          'Address not found',
+          'We could not find this clinic address on the map. Check the address, city and state, then try again.'
+        );
+        return;
+      }
+
       // First create/update the clinic in Supabase
       const clinicData = {
         name: clinicName.trim(),
@@ -144,8 +160,8 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
         phone: clinicPhone.trim() || '(555) 000-0000',
         email: null,
         website: null,
-        latitude: 40.7128,
-        longitude: -74.0060,
+        latitude: coordinates.latitude,
+        longitude: coordinates.longitude,
         services: selectedSpecialties,
         // photos: [],
         rating: 0,
@@ -358,7 +374,7 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
                 fontWeight: 'bold',
                 fontSize: 18
               }}>
-                Welcome to VetConnect
+                Welcome to VetLink
               </Text>
               <Text style={{
                 color: '#dbeafe',

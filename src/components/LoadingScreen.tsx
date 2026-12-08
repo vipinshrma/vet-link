@@ -16,7 +16,7 @@ const LoadingScreen: React.FC = () => {
           className="text-2xl font-inter-bold text-primary-700 text-center mb-3"
           accessibilityRole="header"
         >
-          VetConnect
+          VetLink
         </Text>
         
         {/* Tagline */}

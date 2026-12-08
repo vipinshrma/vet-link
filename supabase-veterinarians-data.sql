@@ -1,4 +1,4 @@
--- Populate VetConnect Database with Sample Veterinarian Data
+-- Populate VetLink Database with Sample Veterinarian Data
 -- Run this SQL script after running supabase-setup.sql
 
 -- First, let's insert some sample clinics

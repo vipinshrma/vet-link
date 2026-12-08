@@ -407,14 +407,14 @@ const MyClinicProfileScreen: React.FC = () => {
   );
 
   const renderInfoTab = () => (
-    <View className="space-y-6">
+    <View className="gap-6">
       {/* Basic Information */}
       <View className="bg-white rounded-xl p-4">
         <Text className="text-lg font-inter-semibold text-gray-900 mb-4">
           Basic Information
         </Text>
 
-        <View className="space-y-4">
+        <View className="gap-4">
           <View>
             <Text className="text-sm font-inter-medium text-gray-700 mb-2">
               Clinic Name *
@@ -464,7 +464,7 @@ const MyClinicProfileScreen: React.FC = () => {
           Contact Information
         </Text>
 
-        <View className="space-y-4">
+        <View className="gap-4">
           <View>
             <Text className="text-sm font-inter-medium text-gray-700 mb-2">
               Address *
@@ -534,7 +534,7 @@ const MyClinicProfileScreen: React.FC = () => {
             <Text className="text-sm font-inter-medium text-gray-700 mb-2">
               Coordinates
             </Text>
-            <View className="flex-row space-x-3 gap-2">
+            <View className="flex-row gap-3 gap-2">
               <View className="flex-1">
                 <TextInput
                   className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
@@ -621,7 +621,7 @@ const MyClinicProfileScreen: React.FC = () => {
           Payment & Insurance
         </Text>
 
-        <View className="space-y-4">
+        <View className="gap-4">
           <View>
             <Text className="text-sm font-inter-medium text-gray-700 mb-3">
               Payment Methods Accepted
@@ -749,7 +749,7 @@ const MyClinicProfileScreen: React.FC = () => {
   );
 
   const renderServicesTab = () => (
-    <View className="space-y-6">
+    <View className="gap-6">
       {/* Services */}
       <View className="bg-white rounded-xl p-4">
         <Text className="text-lg font-inter-semibold text-gray-900 mb-4">

@@ -146,7 +146,7 @@ const PrivacyScreen: React.FC = () => {
         <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
           <Text className="text-lg font-semibold text-gray-900 mb-4">Privacy Settings</Text>
 
-          <View className="space-y-4">
+          <View className="gap-4">
             <View className="flex-row items-center justify-between py-3 border-b border-gray-100">
               <View className="flex-1">
                 <Text className="text-base font-medium text-gray-900">Profile Visibility</Text>

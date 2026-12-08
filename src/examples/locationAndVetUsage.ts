@@ -318,7 +318,7 @@ export const dataValidationExample = () => {
  * Run all examples
  */
 export const runAllExamples = async () => {
-  console.log('🚀 Running VetConnect Location & Vet Data Examples\n');
+  console.log('🚀 Running VetLink Location & Vet Data Examples\n');
   console.log('=' * 50);
   
   try {

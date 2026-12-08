@@ -338,6 +338,7 @@ export type RootStackParamList = {
   VetProfileSetup: { userId: string };
   VetProfileEdit: { veterinarianId: string };
   VetList: { bookingMode?: boolean } | undefined;
+  ClinicMap: undefined;
   AdvancedSearch: undefined;
   MyClinicProfile: undefined;
   ScheduleManagement: undefined;
@@ -356,12 +357,15 @@ export type RootStackParamList = {
   DeleteAccount: undefined;
   HelpCenter: undefined;
   ContactSupport: undefined;
+  RequestService: undefined;
+  RequestDetails: { serviceCode: string };
+  RequestStatus: { requestId: string };
+  MyRequests: undefined;
 };
 
 export type TabParamList = {
   Home: undefined;
   Search: undefined;
-  Map: undefined;
   Appointments: undefined;
   Pets: undefined;
   Profile: undefined;

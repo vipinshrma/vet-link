@@ -360,5 +360,5 @@ export const calculateDistance = (
 ---
 
 *Created: January 2025*  
-*VetConnect Emergency Veterinary Care Network Specification*  
+*VetLink Emergency Veterinary Care Network Specification*  
 *Comprehensive system design for real-time emergency vet matching and response*

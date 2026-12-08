@@ -1,3 +1,4 @@
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -131,22 +132,28 @@ const ProfileScreen: React.FC = () => {
     : 100;
 
   return (
-    <ScrollView className="flex-1 bg-gray-50">
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
+    <ScrollView className="flex-1 bg-gray-50" contentContainerStyle={{ paddingBottom: 24 }}>
       {/* Header */}
-      <View className="bg-white px-6 pt-12 pb-6 border-b border-gray-100">
+      <View className="bg-white px-6 pt-4 pb-6 border-b border-gray-100">
         <View className="items-center">
-          <View className="w-20 h-20 bg-blue-100 rounded-full items-center justify-center mb-4">
-          {userProfile?.photo_url ? (
-            <Image
-              source={{ uri: userProfile.photo_url }}
-              className="w-20 h-20 rounded-full"
-              accessibilityLabel="User profile photo"
-            />
-          ) : (
-            <View className="w-20 h-20 rounded-full bg-blue-100 items-center justify-center">
-              <Ionicons name="person" size={32} color="#3b82f6" accessibilityLabel="Default user icon" />
-            </View>
-          )}
+          <View className="w-20 h-20 bg-primary-100 rounded-full items-center justify-center mb-4 overflow-hidden">
+            {/* Initials stay underneath so a slow or broken photo never leaves an empty circle */}
+            <Text className="text-2xl font-inter-semibold text-primary-700">
+              {(userProfile?.name || user?.email || 'U')
+                .split(/\s+/)
+                .map((part: string) => part[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </Text>
+            {userProfile?.photo_url ? (
+              <Image
+                source={{ uri: userProfile.photo_url }}
+                className="w-20 h-20 rounded-full absolute"
+                accessibilityLabel="User profile photo"
+              />
+            ) : null}
           </View>
           <Text className="text-xl font-bold text-gray-900 mb-1">
             {userProfile?.name || 'User'}
@@ -179,7 +186,7 @@ const ProfileScreen: React.FC = () => {
               />
             </View>
           </View>
-          <View className="space-y-2">
+          <View className="gap-2">
             <TouchableOpacity
               onPress={hasVetProfile ? handleVetProfileEdit : handleVetProfileSetup}
               className="flex-row items-center justify-between p-3 bg-gray-50 rounded-lg"
@@ -249,7 +256,7 @@ const ProfileScreen: React.FC = () => {
             <Text className="text-lg font-semibold text-gray-900 ml-2">My Practice</Text>
           </View>
 
-          <View className="space-y-3">
+          <View className="gap-3">
             <TouchableOpacity
               onPress={() => navigation.navigate('MyClinicProfile')}
               className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
@@ -335,7 +342,7 @@ const ProfileScreen: React.FC = () => {
           <Text className="text-lg font-semibold text-gray-900 ml-2">Account Settings</Text>
         </View>
 
-        <View className="space-y-2">
+        <View className="gap-2">
           {!isVeterinarian && (
             <TouchableOpacity
               onPress={() => navigation.navigate('EditUserProfile')}
@@ -380,7 +387,7 @@ const ProfileScreen: React.FC = () => {
           <Text className="text-lg font-semibold text-gray-900 ml-2">Support</Text>
         </View>
 
-        <View className="space-y-2">
+        <View className="gap-2">
           <TouchableOpacity
             onPress={() => navigation.navigate('HelpCenter')}
             className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
@@ -416,6 +423,7 @@ const ProfileScreen: React.FC = () => {
         </TouchableOpacity>
       </View>
     </ScrollView>
+    </SafeAreaView>
   );
 };
 

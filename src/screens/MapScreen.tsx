@@ -13,8 +13,8 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import VetMapView from '../components/MapView';
 import { supabase } from '../config/supabase';
-import { getEmergencyClinics, mockClinics } from '../data/mockClinics';
-import { getVeterinariansByClinic } from '../data/mockVeterinarians';
+import { supabaseClinicService } from '../services/supabaseClinicService';
+import { supabaseVetService } from '../services/supabaseVetService';
 import { Clinic } from '../types';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
 
@@ -26,12 +26,66 @@ type RootStackParamList = {
 
 type MapScreenNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+const isEmergencyClinic = (clinic: Clinic) =>
+  clinic.services?.some((service) => {
+    const s = service.toLowerCase();
+    return s.includes('emergency') || s.includes('urgent');
+  }) ?? false;
+
+const isSpecialtyClinic = (clinic: Clinic) =>
+  clinic.services?.some((service) => {
+    const s = service.toLowerCase();
+    return ['specialty', 'surgery', 'cardiology', 'oncology'].some((k) => s.includes(k));
+  }) ?? false;
+
+// Clinics without a real location (missing, or stored as 0,0) can't be placed on the map.
+const hasLocation = (clinic: Clinic) => {
+  const lat = clinic.coordinates?.latitude ?? clinic.latitude;
+  const lng = clinic.coordinates?.longitude ?? clinic.longitude;
+  return typeof lat === 'number' && typeof lng === 'number' && !(lat === 0 && lng === 0);
+};
+
 const MapScreen: React.FC = () => {
   const navigation = useNavigation<MapScreenNavigationProp>();
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [selectedClinic, setSelectedClinic] = useState<Clinic | null>(null);
   const [filterType, setFilterType] = useState<'all' | 'emergency' | 'specialty'>('all');
+  const [clinics, setClinics] = useState<Clinic[]>([]);
+  const [clinicsLoading, setClinicsLoading] = useState(true);
+  const [clinicsError, setClinicsError] = useState<string | null>(null);
+  const [selectedVetCount, setSelectedVetCount] = useState<number | null>(null);
+
+  const loadClinics = async () => {
+    setClinicsLoading(true);
+    setClinicsError(null);
+    try {
+      const all = await supabaseClinicService.getAllClinics();      setClinics(all.filter(hasLocation));
+    } catch (error) {
+      console.error('Error loading clinics:', error);
+      setClinicsError('Could not load clinics. Check your connection and try again.');
+    } finally {
+      setClinicsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadClinics();
+  }, []);
+
+  // Vet count for the selected clinic's card
+  useEffect(() => {
+    if (!selectedClinic) return;
+    let cancelled = false;
+    setSelectedVetCount(null);
+    supabaseVetService
+      .getVeterinariansByClinic(selectedClinic.id)
+      .then((vets) => !cancelled && setSelectedVetCount(vets.length))
+      .catch(() => !cancelled && setSelectedVetCount(null));
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedClinic]);
 
   useEffect(() => {
     checkAuth();
@@ -59,51 +113,19 @@ const MapScreen: React.FC = () => {
     }
   };
 
-  // Calculate emergency clinic count safely
-  const emergencyClinicCount = useMemo(() => {
-    try {
-      return getEmergencyClinics().length;
-    } catch (error) {
-      console.error('Error getting emergency clinic count:', error);
-      return 0;
-    }
-  }, []);
+  const emergencyClinicCount = useMemo(() => clinics.filter(isEmergencyClinic).length, [clinics]);
+  const specialtyClinicCount = useMemo(() => clinics.filter(isSpecialtyClinic).length, [clinics]);
 
   const filteredClinics = useMemo(() => {
-    console.log('Filter type changed to:', filterType);
-    
-    try {
-      let result: Clinic[] = [];
-      
-      switch (filterType) {
-        case 'emergency':
-          console.log('Calling getEmergencyClinics...');
-          result = getEmergencyClinics();
-          console.log('Emergency clinics found:', result.length);
-          console.log('Emergency clinics:', result.map(c => c.name));
-          break;
-        case 'specialty':
-          result = mockClinics.filter(clinic =>
-            clinic.services?.some(service =>
-              service.toLowerCase().includes('specialty') ||
-              service.toLowerCase().includes('surgery') ||
-              service.toLowerCase().includes('cardiology') ||
-              service.toLowerCase().includes('oncology')
-            )
-          );
-          console.log('Specialty clinics found:', result.length);
-          break;
-        default:
-          result = mockClinics;
-          console.log('All clinics:', result.length);
-      }
-      
-      return result;
-    } catch (error) {
-      console.error('Error filtering clinics:', error);
-      return mockClinics; // Fallback to all clinics
+    switch (filterType) {
+      case 'emergency':
+        return clinics.filter(isEmergencyClinic);
+      case 'specialty':
+        return clinics.filter(isSpecialtyClinic);
+      default:
+        return clinics;
     }
-  }, [filterType]);
+  }, [filterType, clinics]);
 
   // Reset selected clinic when filter changes
   useEffect(() => {
@@ -150,7 +172,7 @@ const MapScreen: React.FC = () => {
               filterType === 'all' && styles.filterButtonTextActive,
             ]}
           >
-            All Clinics ({mockClinics.length})
+            All Clinics ({clinics.length})
           </Text>
         </TouchableOpacity>
 
@@ -184,7 +206,7 @@ const MapScreen: React.FC = () => {
               filterType === 'specialty' && styles.filterButtonTextActive,
             ]}
           >
-            Specialty
+            Specialty ({specialtyClinicCount})
           </Text>
         </TouchableOpacity>
       </ScrollView>
@@ -199,10 +221,7 @@ const MapScreen: React.FC = () => {
 
     try {
       console.log('Rendering clinic card for:', selectedClinic.name);
-      const veterinarians = getVeterinariansByClinic(selectedClinic.id) || [];
-      const isEmergency = selectedClinic.services?.some(service =>
-        service.toLowerCase().includes('emergency')
-      ) || false;
+      const isEmergency = isEmergencyClinic(selectedClinic);
 
       return (
         <View style={styles.clinicCard}>
@@ -234,7 +253,9 @@ const MapScreen: React.FC = () => {
             </View>
 
             <Text style={styles.vetCount}>
-              {veterinarians.length} veterinarian{veterinarians.length !== 1 ? 's' : ''}
+              {selectedVetCount === null
+                ? 'Loading veterinarians…'
+                : `${selectedVetCount} veterinarian${selectedVetCount !== 1 ? 's' : ''}`}
             </Text>
 
             {/* Map Actions */}
@@ -312,15 +333,28 @@ const MapScreen: React.FC = () => {
     );
   }
 
-  console.log('MapScreen rendering with', filteredClinics.length, 'clinics');
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Find Veterinarians</Text>
-        <Text style={styles.subtitle}>
-          {filteredClinics.length} clinic{filteredClinics.length !== 1 ? 's' : ''} nearby
-        </Text>
+    <SafeAreaView style={styles.container} edges={["top"]}>
+      <View style={[styles.header, { flexDirection: 'row', alignItems: 'center' }]}>
+        {navigation.canGoBack() && (
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={{ width: 44, height: 44, marginLeft: -10, marginRight: 2, alignItems: 'center', justifyContent: 'center' }}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="chevron-back" size={26} color="#0284c7" />
+          </TouchableOpacity>
+        )}
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Clinics map</Text>
+          <Text style={styles.subtitle}>
+            {clinicsLoading
+              ? 'Loading clinics…'
+              : `${filteredClinics.length} clinic${filteredClinics.length !== 1 ? 's' : ''}`}
+          </Text>
+        </View>
       </View>
 
       {renderFilterButtons()}
@@ -328,17 +362,34 @@ const MapScreen: React.FC = () => {
       <View style={styles.mapContainer}>
         {filteredClinics.length > 0 ? (
           <>
-            {console.log('Rendering VetMapView with clinics:', filteredClinics.map(c => c.name))}
             <VetMapView
               clinics={filteredClinics}
               onMarkerPress={handleMarkerPress}
               showUserLocation={true}
+              fitToClinics
               style={styles.map}
             />
           </>
         ) : (
           <View style={styles.noResults}>
-            <Text style={styles.noResultsText}>No clinics found for this filter</Text>
+            {clinicsLoading ? (
+              <ActivityIndicator size="large" color="#0284c7" />
+            ) : clinicsError ? (
+              <>
+                <Text style={styles.noResultsText}>{clinicsError}</Text>
+                <TouchableOpacity
+                  onPress={loadClinics}
+                  style={{ marginTop: 12, minHeight: 44, paddingHorizontal: 20, borderRadius: 10, backgroundColor: '#0284c7', justifyContent: 'center' }}
+                  accessibilityRole="button"
+                >
+                  <Text style={{ color: '#ffffff', fontWeight: '600' }}>Try again</Text>
+                </TouchableOpacity>
+              </>
+            ) : (
+              <Text style={styles.noResultsText}>
+                {clinics.length === 0 ? 'No clinics with a location yet' : 'No clinics found for this filter'}
+              </Text>
+            )}
           </View>
         )}
 
@@ -437,6 +488,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 8,
+    paddingRight: 40, // room for the absolute close button
   },
   clinicName: {
     fontSize: 18,

@@ -8,7 +8,7 @@ export default function HomeScreen() {
       <ScrollView 
         className="flex-1" 
         contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 32 }}
-        accessibilityLabel="VetConnect home screen"
+        accessibilityLabel="VetLink home screen"
       >
         {/* Header Section */}
         <View className="mb-8">
@@ -16,7 +16,7 @@ export default function HomeScreen() {
             className="text-2xl font-inter-bold text-primary-700 mb-3"
             accessibilityRole="header"
           >
-            Welcome to VetConnect
+            Welcome to VetLink
           </Text>
           <Text 
             className="text-base font-inter text-secondary-600 leading-6"
@@ -37,7 +37,7 @@ export default function HomeScreen() {
           >
             Phase 1 Complete
           </Text>
-          <View className="space-y-3">
+          <View className="gap-3">
             <Text 
               className="text-sm font-inter text-primary-600 leading-5"
             >

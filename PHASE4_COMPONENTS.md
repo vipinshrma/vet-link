@@ -1,7 +1,7 @@
-# VetConnect Phase 4 - Vet Discovery UI Components
+# VetLink Phase 4 - Vet Discovery UI Components
 
 ## Overview
-This document outlines the complete vet discovery UI components created for VetConnect Phase 4, including detailed features, navigation integration, and component specifications.
+This document outlines the complete vet discovery UI components created for VetLink Phase 4, including detailed features, navigation integration, and component specifications.
 
 ## Created Components
 

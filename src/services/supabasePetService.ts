@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../config/supabase';
+import { removePhoto, uploadPhoto } from './photoUpload';
 import { Pet, PetForm, Vaccination } from '../types';
 
 export interface PetInsertData {
@@ -196,55 +197,8 @@ class SupabasePetService {
   }
 
   async uploadPetPhoto(petId: string, photoUri: string): Promise<string> {
-    console.log('🔧 [DEBUG] Uploading photo for pet:', petId, 'URI:', photoUri);
-    
     try {
-      // Create a unique filename
-      const fileExt = photoUri.split('.').pop() || 'jpg';
-      const fileName = `pet-${petId}-${Date.now()}.${fileExt}`;
-      const filePath = fileName;
-
-      console.log('🔧 [DEBUG] File details:', { fileName, filePath, fileExt });
-
-      // Read the file as ArrayBuffer for React Native
-      const response = await fetch(photoUri);
-      console.log('🔧 [DEBUG] Fetch response status:', response.status);
-      
-      if (!response.ok) {
-        throw new Error(`Failed to read file: ${response.statusText}`);
-      }
-
-      const arrayBuffer = await response.arrayBuffer();
-      console.log('🔧 [DEBUG] File size in bytes:', arrayBuffer.byteLength);
-
-      if (arrayBuffer.byteLength === 0) {
-        throw new Error('Image file is empty or corrupted');
-      }
-
-      console.log('🔧 [DEBUG] Uploading to Supabase Storage...');
-
-      // Upload to Supabase Storage using ArrayBuffer
-      const bucket = (Constants.expoConfig?.extra as any)?.SUPABASE_STORAGE_BUCKET || 'vet-connect-media';
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from(bucket)
-        .upload(filePath, arrayBuffer, {
-          contentType: `image/${fileExt}`,
-          upsert: true,
-        });
-
-      if (uploadError) {
-        console.error('🔧 [DEBUG] Error uploading photo:', uploadError);
-        throw new Error(`Failed to upload photo: ${uploadError.message}`);
-      }
-
-      console.log('🔧 [DEBUG] Photo uploaded:', uploadData);
-
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from(bucket)
-        .getPublicUrl(filePath);
-
-      console.log('🔧 [DEBUG] Public URL:', publicUrl);
+      const { publicUrl, path } = await uploadPhoto(`pet-${petId}`, photoUri);
 
       // Get current user to ensure ownership
       const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -265,10 +219,8 @@ class SupabasePetService {
       if (updateError) {
         console.error('🔧 [DEBUG] Error updating pet with photo URL:', updateError);
         // Clean up uploaded file if pet update failed
-        await supabase.storage
-          .from(bucket)
-          .remove([filePath]);
-        
+        await removePhoto(path);
+
         throw new Error(`Failed to update pet record: ${updateError.message}`);
       }
 

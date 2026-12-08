@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, Image, TouchableOpacity } from 'react-native';
+import { View, Text, TouchableOpacity } from 'react-native';
+import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { Pet } from '../types';
 
@@ -48,20 +49,19 @@ const PetCard: React.FC<PetCardProps> = ({ pet, onPress, onEdit }) => {
         <View className="flex-row items-start flex-1">
           {/* Pet Photo or Icon */}
           <View className="w-16 h-16 rounded-full bg-blue-50 items-center justify-center mr-4 overflow-hidden">
+            {/* Icon stays underneath so a slow or broken photo never leaves an empty circle */}
+            <Ionicons name="paw" size={24} color="#0284c7" />
             {pet.photoURL && !imageError ? (
               <Image
                 source={{ uri: pet.photoURL }}
-                className="w-16 h-16 rounded-full"
-                resizeMode="cover"
+                style={{ position: 'absolute', width: 64, height: 64, borderRadius: 32 }}
+                contentFit="cover"
+                cachePolicy="disk"
+                transition={150}
                 onError={() => setImageError(true)}
+                accessibilityIgnoresInvertColors
               />
-            ) : (
-              <Ionicons
-                name="paw"
-                size={24}
-                color="#3B82F6"
-              />
-            )}
+            ) : null}
           </View>
 
           {/* Pet Info */}

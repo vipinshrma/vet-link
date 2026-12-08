@@ -1,9 +1,9 @@
+import { Ionicons } from '@expo/vector-icons';
 import MapboxGL from '@rnmapbox/maps';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, StyleSheet, View } from 'react-native';
-import { mockClinics } from '../data/mockClinics';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { Clinic } from '../types';
 
 type MapRegion = {
@@ -18,6 +18,8 @@ interface VetMapViewProps {
   onMarkerPress?: (clinic: Clinic) => void;
   showUserLocation?: boolean;
   initialRegion?: MapRegion;
+  /** Frame every clinic on load instead of following the user's location. */
+  fitToClinics?: boolean;
   style?: any;
 }
 
@@ -48,10 +50,13 @@ const calculateZoomFromDelta = (latitudeDelta?: number): number => {
 };
 
 const VetMapView: React.FC<VetMapViewProps> = ({
-  clinics = mockClinics,
+  // No default clinics: callers pass what they loaded from the database, so the
+  // map never invents pins of its own.
+  clinics = [],
   onMarkerPress,
   showUserLocation = true,
   initialRegion = DEFAULT_REGION,
+  fitToClinics = false,
   style,
 }) => {
   const [locationPermission, setLocationPermission] = useState<boolean>(false);
@@ -104,7 +109,7 @@ console.log("status",status)
       const coordinate: [number, number] = [location.coords.longitude, location.coords.latitude];
       setInitialCameraCenter(coordinate);
       setInitialZoomLevel(13);
-      animateCameraTo(coordinate, 13);
+      if (!fitToClinics) animateCameraTo(coordinate, 13);
     } catch (error) {
       console.error('Error getting current location:', error);
       Alert.alert('Location Error', 'Unable to get your current location.');
@@ -123,6 +128,31 @@ console.log("status",status)
   useEffect(() => {
     requestLocationPermission();
   }, [showUserLocation]);
+
+  // Frame all clinics once the camera exists (and again when the list changes,
+  // e.g. after a filter). Runs after the location effect, so it wins.
+  useEffect(() => {
+    if (!fitToClinics || !initialCameraCenter || clinics.length === 0) return;
+    const points = clinics.map((c): [number, number] => [
+      c.coordinates?.longitude ?? c.longitude,
+      c.coordinates?.latitude ?? c.latitude,
+    ]);
+    const timer = setTimeout(() => {
+      if (points.length === 1) {
+        animateCameraTo(points[0], 13);
+        return;
+      }
+      const lngs = points.map((p) => p[0]);
+      const lats = points.map((p) => p[1]);
+      cameraRef.current?.fitBounds(
+        [Math.max(...lngs), Math.max(...lats)],
+        [Math.min(...lngs), Math.min(...lats)],
+        [80, 60, 80, 60],
+        1000
+      );
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [fitToClinics, clinics, initialCameraCenter]);
 
   const handleMarkerPress = (clinic: Clinic) => {
     if (onMarkerPress) {
@@ -188,7 +218,7 @@ console.log("status",status)
           }}
           maxZoomLevel={18}
           minZoomLevel={3}
-          followUserLocation={locationPermission && showUserLocation}
+          followUserLocation={!fitToClinics && locationPermission && showUserLocation}
           followZoomLevel={13}
           animationMode="flyTo"
           animationDuration={1000}
@@ -205,16 +235,25 @@ console.log("status",status)
           ];
 
           return (
-            <MapboxGL.PointAnnotation
+            // MarkerView renders live React views, so the icon font draws and
+            // presses work (PointAnnotation snapshots to an image and drops icons).
+            <MapboxGL.MarkerView
               key={clinic.id}
               id={clinic.id}
               coordinate={coordinate}
-              onSelected={() => handleMarkerPress(clinic)}
+              anchor={{ x: 0.5, y: 0.5 }}
+              allowOverlap
             >
-              <View style={[styles.marker, { backgroundColor: getMarkerColor(clinic) }]}>
-                <View style={styles.markerInner} />
-              </View>
-            </MapboxGL.PointAnnotation>
+              <Pressable
+                onPress={() => handleMarkerPress(clinic)}
+                hitSlop={6}
+                style={[styles.marker, { backgroundColor: getMarkerColor(clinic) }]}
+                accessibilityRole="button"
+                accessibilityLabel={`${clinic.name} clinic`}
+              >
+                <Ionicons name="medkit" size={18} color="#ffffff" />
+              </Pressable>
+            </MapboxGL.MarkerView>
           );
         })}
       </MapboxGL.MapView>
@@ -234,20 +273,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  // Clinic pin: rounded square with a medkit icon; colour = clinic type
+  // (red emergency, blue specialty, green general).
   marker: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 10,
     borderWidth: 2,
     borderColor: '#fff',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  markerInner: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: '#fff',
+    shadowColor: '#000',
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 3,
   },
 });
 

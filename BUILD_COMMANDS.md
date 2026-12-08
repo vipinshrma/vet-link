@@ -1,4 +1,4 @@
-# 🚀 VetConnect Build Commands Reference
+# 🚀 VetLink Build Commands Reference
 
 This file contains all build commands for Android and iOS development and deployment.
 
@@ -172,12 +172,12 @@ cd ios && pod install --repo-update && cd ..
 #### **Build iOS App (Xcode)**
 ```bash
 # Open Xcode project
-open ios/VetConnect.xcworkspace
+open ios/VetLink.xcworkspace
 
 # Or using xcodebuild command line
 cd ios
-xcodebuild -workspace VetConnect.xcworkspace \
-  -scheme VetConnect \
+xcodebuild -workspace VetLink.xcworkspace \
+  -scheme VetLink \
   -configuration Debug \
   -sdk iphonesimulator \
   -derivedDataPath build
@@ -186,8 +186,8 @@ xcodebuild -workspace VetConnect.xcworkspace \
 #### **Build for Simulator**
 ```bash
 cd ios
-xcodebuild -workspace VetConnect.xcworkspace \
-  -scheme VetConnect \
+xcodebuild -workspace VetLink.xcworkspace \
+  -scheme VetLink \
   -configuration Debug \
   -sdk iphonesimulator \
   -derivedDataPath build \
@@ -197,8 +197,8 @@ xcodebuild -workspace VetConnect.xcworkspace \
 #### **Build for Device**
 ```bash
 cd ios
-xcodebuild -workspace VetConnect.xcworkspace \
-  -scheme VetConnect \
+xcodebuild -workspace VetLink.xcworkspace \
+  -scheme VetLink \
   -configuration Release \
   -sdk iphoneos \
   -derivedDataPath build
@@ -207,10 +207,10 @@ xcodebuild -workspace VetConnect.xcworkspace \
 #### **Archive for App Store**
 ```bash
 cd ios
-xcodebuild -workspace VetConnect.xcworkspace \
-  -scheme VetConnect \
+xcodebuild -workspace VetLink.xcworkspace \
+  -scheme VetLink \
   -configuration Release \
-  -archivePath build/VetConnect.xcarchive \
+  -archivePath build/VetLink.xcarchive \
   archive
 ```
 
@@ -219,7 +219,7 @@ xcodebuild -workspace VetConnect.xcworkspace \
 # Use Xcode Organizer (Window > Organizer) or:
 cd ios
 xcodebuild -exportArchive \
-  -archivePath build/VetConnect.xcarchive \
+  -archivePath build/VetLink.xcarchive \
   -exportPath build/ipa \
   -exportOptionsPlist ExportOptions.plist
 ```
@@ -432,7 +432,7 @@ adb logcat
 adb logcat *:S ReactNative:V ReactNativeJS:V
 
 # View specific app logs
-adb logcat | grep VetConnect
+adb logcat | grep VetLink
 
 # Clear logs
 adb logcat -c

@@ -1,5 +1,5 @@
 /**
- * Accessibility utilities for VetConnect app
+ * Accessibility utilities for VetLink app
  */
 
 import Constants from 'expo-constants';

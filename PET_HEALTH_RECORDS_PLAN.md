@@ -8,7 +8,7 @@ This document captures the product/technical plan for delivering the Pet Health 
 
 ## 1. Purpose & Scope
 
-**Goal:** Give pet owners a trusted place inside VetConnect to review each pet’s medical history (treatments, vaccinations, prescriptions, vitals, documents) and to stay on top of upcoming care.
+**Goal:** Give pet owners a trusted place inside VetLink to review each pet’s medical history (treatments, vaccinations, prescriptions, vitals, documents) and to stay on top of upcoming care.
 
 **In scope**
 - Read-only surfaces for pet owners covering historical records created by veterinarians.
