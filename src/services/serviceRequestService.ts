@@ -75,6 +75,24 @@ export interface AvailableRequest {
   animal_species: string | null;
 }
 
+export type ProviderRole = 'vet' | 'technician';
+
+export interface RequestContacts {
+  farmerName: string | null;
+  farmerPhone: string | null;
+  technicianName: string | null;
+  technicianPhone: string | null;
+  technicianPhotoUrl: string | null;
+  technicianRole: ProviderRole | null;
+}
+
+export interface ProviderStatus {
+  userId: string;
+  role: ProviderRole;
+  isVerified: boolean;
+  isOnline: boolean;
+}
+
 export interface NewServiceRequest {
   serviceCode: string;
   urgency: Urgency;
@@ -155,18 +173,44 @@ export const serviceRequestService = {
     return data as unknown as ServiceRequest;
   },
 
-  /** Name, phone and photo of the technician on a request (vet profiles are public). */
-  async getTechnicianContact(
-    technicianId: string
-  ): Promise<{ name: string; phone: string | null; photoUrl: string | null }> {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('name, phone, photo_url')
-      .eq('id', technicianId)
-      .single();
+  /**
+   * Names and phones of the two people on a request. Only the farmer and the
+   * assigned technician get a row; the farmer's phone appears once a technician
+   * is assigned (scripts/db/request-contacts.sql).
+   */
+  async getContacts(requestId: string): Promise<RequestContacts | null> {
+    const { data, error } = await (supabase.rpc as any)('service_request_contacts', { p_request_id: requestId });
     if (error) fail(error);
+    const row = (data as any[])?.[0];
+    if (!row) return null;
+    return {
+      farmerName: row.farmer_name,
+      farmerPhone: row.farmer_phone,
+      technicianName: row.technician_name,
+      technicianPhone: row.technician_phone,
+      technicianPhotoUrl: row.technician_photo_url,
+      technicianRole: row.technician_role,
+    };
+  },
+
+  /** The signed-in provider's own matching settings (veterinarians rows are public). */
+  async getMyProviderStatus(): Promise<ProviderStatus | null> {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) return null;
+    const { data, error } = await supabase
+      .from('veterinarians')
+      .select('provider_role, is_verified, is_online')
+      .eq('id', auth.user.id)
+      .maybeSingle();
+    if (error) fail(error);
+    if (!data) return null;
     const row = data as any;
-    return { name: row.name, phone: row.phone, photoUrl: row.photo_url };
+    return {
+      userId: auth.user.id,
+      role: row.provider_role ?? 'vet',
+      isVerified: !!row.is_verified,
+      isOnline: !!row.is_online,
+    };
   },
 
   async setOnline(online: boolean, position?: { latitude: number; longitude: number }): Promise<void> {

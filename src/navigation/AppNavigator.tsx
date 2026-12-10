@@ -36,6 +36,7 @@ import RequestServiceScreen from '../screens/request/RequestServiceScreen';
 import RequestDetailsScreen from '../screens/request/RequestDetailsScreen';
 import RequestStatusScreen from '../screens/request/RequestStatusScreen';
 import MyRequestsScreen from '../screens/request/MyRequestsScreen';
+import TechnicianJobScreen from '../screens/technician/TechnicianJobScreen';
 import LoadingScreen from '../components/LoadingScreen';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -189,6 +190,7 @@ const AppNavigator: React.FC = () => {
           <Stack.Screen name="RequestDetails" component={RequestDetailsScreen} />
           <Stack.Screen name="RequestStatus" component={RequestStatusScreen} />
           <Stack.Screen name="MyRequests" component={MyRequestsScreen} />
+          <Stack.Screen name="TechnicianJob" component={TechnicianJobScreen} />
         </>
       )}
     </Stack.Navigator>

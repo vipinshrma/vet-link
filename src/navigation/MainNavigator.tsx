@@ -12,6 +12,7 @@ import AppointmentsScreen from '../screens/main/AppointmentsScreen';
 import PetsScreen from '../screens/main/PetsScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
 import VeterinarianPatientsScreen from '../screens/vet/VeterinarianPatientsScreen';
+import TechnicianJobsScreen from '../screens/technician/TechnicianJobsScreen';
 import LoadingScreen from '../components/LoadingScreen';
 
 const Tab = createBottomTabNavigator<TabParamList>();
@@ -86,6 +87,9 @@ const MainNavigator: React.FC = () => {
                 iconName = focused ? 'search' : 'search-outline'; // Find vets for pet owners
               }
               break;
+            case 'Jobs':
+              iconName = focused ? 'briefcase' : 'briefcase-outline';
+              break;
             case 'Appointments':
               iconName = focused ? 'calendar' : 'calendar-outline';
               break;
@@ -132,6 +136,11 @@ const MainNavigator: React.FC = () => {
       {/* Veterinarian-specific tabs */}
       {userType === 'veterinarian' ? (
         <>
+          <Tab.Screen
+            name="Jobs"
+            component={TechnicianJobsScreen}
+            options={{ title: 'Jobs', tabBarLabel: 'Jobs' }}
+          />
           <Tab.Screen
             name="Appointments"
             component={AppointmentsScreen}

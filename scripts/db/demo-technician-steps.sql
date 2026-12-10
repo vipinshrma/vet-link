@@ -1,7 +1,7 @@
 -- Demo only: play the technician side of a TEST request until step 3 builds those screens.
 -- Run PART 1, watch the app, then run PART 2. Each part is its own run in the Supabase SQL editor.
 -- It acts on the newest request whose note starts with 'TEST:' and calls the same functions
--- the technician app will call, as a seeded technician (ids 7e700000-0000-4000-8000-...).
+-- the technician app will call, as the nearest verified, online provider who can see the request.
 
 -- ============================== PART 1: accept ==============================
 CREATE TEMP TABLE IF NOT EXISTS _demo (step text, request_id uuid, technician text, km numeric, status text);
@@ -25,7 +25,7 @@ BEGIN
     SELECT v.id, p.name,
            round(distance_km(v.last_latitude, v.last_longitude, req.latitude, req.longitude)::numeric, 1) AS km
     FROM veterinarians v JOIN profiles p ON p.id = v.id
-    WHERE v.id::text LIKE '7e700000-0000-4000-8000-%' AND v.last_latitude IS NOT NULL
+    WHERE v.is_verified AND v.is_online AND v.last_latitude IS NOT NULL
     ORDER BY 3
   LOOP
     PERFORM set_config('request.jwt.claims', json_build_object('sub', t.id, 'role', 'authenticated')::text, true);
@@ -35,10 +35,12 @@ BEGIN
       RETURN;
     END IF;
   END LOOP;
-  RAISE EXCEPTION 'No seeded technician is in range of this request.';
+  RAISE EXCEPTION 'No online provider is in range of this request. Is the simulator set to Bharatpur (27.6833,84.4333)?';
 END $$;
 
-SELECT * FROM _demo;
+-- photos = how many photos the app uploaded with the request (expect 1)
+SELECT d.*, coalesce(array_length(s.photo_urls, 1), 0) AS photos, s.photo_urls[1] AS first_photo
+FROM _demo d JOIN service_requests s ON s.id = d.request_id;
 
 -- ============================ PART 2: on the way ============================
 -- CREATE TEMP TABLE IF NOT EXISTS _demo (step text, request_id uuid, technician text, km numeric, status text);

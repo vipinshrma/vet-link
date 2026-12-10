@@ -361,10 +361,12 @@ export type RootStackParamList = {
   RequestDetails: { serviceCode: string };
   RequestStatus: { requestId: string };
   MyRequests: undefined;
+  TechnicianJob: { requestId: string };
 };
 
 export type TabParamList = {
   Home: undefined;
+  Jobs: undefined;
   Search: undefined;
   Appointments: undefined;
   Pets: undefined;

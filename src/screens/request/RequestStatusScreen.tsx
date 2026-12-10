@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
-import { serviceRequestService, ServiceRequest, ServiceType } from '../../services/serviceRequestService';
+import { serviceRequestService, ServiceRequest, ServiceType, RequestContacts } from '../../services/serviceRequestService';
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr, STATUS_DISPLAY, TONE_CLASSES, isOpenStatus } from '../../components/serviceRequest/requestUi';
 
@@ -37,19 +37,29 @@ const RequestStatusScreen: React.FC = () => {
 
   const [request, setRequest] = useState<ServiceRequest | null>(null);
   const [service, setService] = useState<ServiceType | null>(null);
-  const [technician, setTechnician] = useState<{ name: string; phone: string | null; photoUrl: string | null } | null>(null);
+  const [contacts, setContacts] = useState<RequestContacts | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      const mine = await serviceRequestService.listMine(); // also marks stale requests unmatched
-      const found = mine.find((r) => r.id === requestId) ?? (await serviceRequestService.get(requestId));
-      setRequest(found);
+      setRequest(await serviceRequestService.get(requestId));
       setLoadError(null);
     } catch (e: any) {
       setLoadError(e?.message ?? 'Could not load the request');
+    }
+  }, [requestId]);
+
+  // listMine() also marks requests older than 10 minutes unmatched, so the
+  // waiting screen uses it; every other read is a single-row get().
+  const sweepAndRefresh = useCallback(async () => {
+    try {
+      const mine = await serviceRequestService.listMine();
+      const found = mine.find((r) => r.id === requestId);
+      if (found) setRequest(found);
+    } catch {
+      // The next poll tries again.
     }
   }, [requestId]);
 
@@ -68,17 +78,17 @@ const RequestStatusScreen: React.FC = () => {
 
   useEffect(() => {
     if (request?.status !== 'matching') return;
-    const timer = setInterval(refresh, MATCHING_POLL_MS);
+    const timer = setInterval(sweepAndRefresh, MATCHING_POLL_MS);
     return () => clearInterval(timer);
-  }, [request?.status, refresh]);
+  }, [request?.status, sweepAndRefresh]);
 
   useEffect(() => {
     if (!request?.technician_id) {
-      setTechnician(null);
+      setContacts(null);
       return;
     }
-    serviceRequestService.getTechnicianContact(request.technician_id).then(setTechnician).catch(() => setTechnician(null));
-  }, [request?.technician_id]);
+    serviceRequestService.getContacts(requestId).then(setContacts).catch(() => setContacts(null));
+  }, [requestId, request?.technician_id]);
 
   const cancel = async (reason: string) => {
     setCancelling(true);
@@ -114,6 +124,14 @@ const RequestStatusScreen: React.FC = () => {
     );
   }
 
+  const technician = contacts?.technicianName
+    ? {
+        name: contacts.technicianName,
+        phone: contacts.technicianPhone,
+        photoUrl: contacts.technicianPhotoUrl,
+        role: contacts.technicianRole === 'vet' ? 'Verified vet' : 'Verified technician',
+      }
+    : null;
   const display = STATUS_DISPLAY[request.status];
   const tone = TONE_CLASSES[display.tone];
   const stepIndex = STEPS.findIndex((s) => s.status === request.status);
@@ -168,7 +186,7 @@ const RequestStatusScreen: React.FC = () => {
             )}
             <View className="flex-1 ml-3">
               <Text className="text-base font-inter-semibold text-secondary-800">{technician.name}</Text>
-              <Text className="text-sm font-inter text-secondary-500">Verified technician</Text>
+              <Text className="text-sm font-inter text-secondary-500">{technician.role}</Text>
             </View>
             {technician.phone ? (
               <TouchableOpacity
@@ -247,10 +265,23 @@ const RequestStatusScreen: React.FC = () => {
           </View>
         ) : null}
 
-        {request.description ? (
+        {request.description || request.photo_urls.length > 0 ? (
           <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4">
             <Text className="text-sm font-inter-semibold text-secondary-500 mb-1">Your note</Text>
-            <Text className="text-base font-inter text-secondary-800">{request.description}</Text>
+            {request.description ? <Text className="text-base font-inter text-secondary-800">{request.description}</Text> : null}
+            {request.photo_urls.length > 0 && (
+              <View className="flex-row flex-wrap mt-3" style={{ gap: 8 }}>
+                {request.photo_urls.map((uri) => (
+                  <Image
+                    key={uri}
+                    source={{ uri }}
+                    style={{ width: 72, height: 72, borderRadius: 10, backgroundColor: '#e2e8f0' }}
+                    contentFit="cover"
+                    accessibilityLabel="Photo you sent"
+                  />
+                ))}
+              </View>
+            )}
           </View>
         ) : null}
 

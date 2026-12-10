@@ -43,8 +43,9 @@ provider, so nothing will ever match. Pin it to Bharatpur first:
 xcrun simctl location <udid> set 27.6833,84.4333
 ```
 
-Then a request from the app should reach "Technician assigned" on its own,
-because the seeded providers are already online. Reset it afterwards with
+Then a request from the app is visible to the seeded providers, because they
+are already verified and online. Nothing accepts it automatically: until the
+technician screens exist, accept it with `scripts/db/demo-technician-steps.sql`. Reset it afterwards with
 `xcrun simctl location <udid> clear`.
 
 ## Undo
