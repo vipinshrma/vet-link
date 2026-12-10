@@ -31,6 +31,8 @@ const JOB_STATUS_LABEL: Partial<Record<ServiceRequest['status'], string>> = {
   accepted: 'Accepted, start your trip',
   en_route: 'On the way',
   in_service: 'Treating the animal',
+  completed: 'Collect cash',
+  disputed: 'Confirm cash received',
 };
 
 /** Technician home: go online, see open requests nearby, accept one, return to current jobs. */
@@ -58,7 +60,10 @@ const TechnicianJobsScreen: React.FC = () => {
         serviceRequestService.listMine(),
         me.isOnline && me.isVerified ? serviceRequestService.listAvailable() : Promise.resolve([]),
       ]);
-      setJobs(mine.filter((r) => r.technician_id === me.userId && isOpenStatus(r.status)));
+      // Finished visits stay listed until the technician confirms the cash.
+      const needsCash = (r: ServiceRequest) =>
+        ['completed', 'paid', 'rated', 'disputed'].includes(r.status) && !r.technician_paid_at;
+      setJobs(mine.filter((r) => r.technician_id === me.userId && (isOpenStatus(r.status) || needsCash(r))));
       setOpen(available);
       setListError(null);
     } catch (e: any) {

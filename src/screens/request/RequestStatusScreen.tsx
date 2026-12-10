@@ -9,6 +9,7 @@ import { RootStackParamList } from '../../types';
 import { serviceRequestService, ServiceRequest, ServiceType, RequestContacts } from '../../services/serviceRequestService';
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr, STATUS_DISPLAY, TONE_CLASSES, isOpenStatus } from '../../components/serviceRequest/requestUi';
+import VisitCloseout from '../../components/serviceRequest/VisitCloseout';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Route = RouteProp<RootStackParamList, 'RequestStatus'>;
@@ -135,7 +136,8 @@ const RequestStatusScreen: React.FC = () => {
   const display = STATUS_DISPLAY[request.status];
   const tone = TONE_CLASSES[display.tone];
   const stepIndex = STEPS.findIndex((s) => s.status === request.status);
-  const finishedFlow = ['completed', 'paid', 'rated'].includes(request.status);
+  // 'disputed' is only reachable after the visit was completed.
+  const finishedFlow = ['completed', 'paid', 'rated', 'disputed'].includes(request.status);
   const canCancel = ['matching', 'accepted', 'en_route', 'unmatched'].includes(request.status);
 
   return (
@@ -188,7 +190,7 @@ const RequestStatusScreen: React.FC = () => {
 
         {/* Technician */}
         {/* Kept after the visit so the farmer can call about follow-up care. */}
-        {technician && (isOpenStatus(request.status) || finishedFlow || request.status === 'disputed') && (
+        {technician && (isOpenStatus(request.status) || finishedFlow) && (
           <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4 flex-row items-center">
             {technician.photoUrl ? (
               <Image source={{ uri: technician.photoUrl }} style={{ width: 52, height: 52, borderRadius: 26 }} />
@@ -270,6 +272,8 @@ const RequestStatusScreen: React.FC = () => {
             </View>
           )}
         </View>
+
+        {finishedFlow && <VisitCloseout request={request} onChange={setRequest} />}
 
         {request.visit_notes ? (
           <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4">

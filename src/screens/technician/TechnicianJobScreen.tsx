@@ -45,9 +45,9 @@ const BANNER: Partial<Record<ServiceRequest['status'], { title: string; text: st
   accepted: { title: 'Job accepted', text: 'Call the farmer if you need directions, then start your trip.' },
   en_route: { title: 'On the way', text: 'The farmer can see that you are coming.' },
   in_service: { title: 'Treating the animal', text: 'When you finish, add your notes and the medicine cost.' },
-  completed: { title: 'Visit completed', text: 'Collect the total from the farmer.' },
-  paid: { title: 'Paid', text: 'The farmer has paid for this visit.' },
-  rated: { title: 'Done', text: 'This job is closed.' },
+  completed: { title: 'Visit completed', text: 'Collect the total in cash, then tap Cash received.' },
+  paid: { title: 'Paid', text: 'You and the farmer both confirmed the cash payment.' },
+  rated: { title: 'Done', text: 'Paid and rated. This job is closed.' },
   cancelled: { title: 'Cancelled by the farmer', text: 'You do not need to go.' },
   disputed: { title: 'Issue reported', text: 'Our team will contact you about this visit.' },
 };
@@ -123,6 +123,25 @@ const TechnicianJobScreen: React.FC = () => {
     }
   };
 
+  const confirmCash = (amount: number) =>
+    Alert.alert('Cash received?', `Confirm the farmer paid you ${formatNpr(amount)}.`, [
+      { text: 'Not yet', style: 'cancel' },
+      {
+        text: 'Yes, received',
+        onPress: async () => {
+          setWorking(true);
+          try {
+            setJob(await serviceRequestService.confirmCashPayment(requestId));
+          } catch (e: any) {
+            Alert.alert('Could not save', e?.message ?? 'Please try again.');
+            refresh();
+          } finally {
+            setWorking(false);
+          }
+        },
+      },
+    ]);
+
   const backOut = async (reason: string) => {
     setWorking(true);
     try {
@@ -162,6 +181,8 @@ const TechnicianJobScreen: React.FC = () => {
   const cancelled = job.status === 'cancelled';
   const canBackOut = job.status === 'accepted' || job.status === 'en_route';
   const total = job.fee_npr + (job.medicine_cost_npr ?? 0);
+  const visitDone = ['completed', 'paid', 'rated', 'disputed'].includes(job.status);
+  const awaitingCash = visitDone && !job.technician_paid_at;
 
   return (
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top', 'bottom']}>
@@ -278,6 +299,45 @@ const TechnicianJobScreen: React.FC = () => {
           </View>
         ) : null}
 
+        {visitDone && (
+          <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4">
+            <Text className="text-sm font-inter-semibold text-secondary-500 mb-2">Payment</Text>
+            <View className="flex-row items-center">
+              <Ionicons
+                name={job.technician_paid_at ? 'checkmark-circle' : 'time'}
+                size={20}
+                color={job.technician_paid_at ? '#15803d' : '#b45309'}
+              />
+              <Text className="flex-1 text-base font-inter text-secondary-800 ml-2">
+                {job.technician_paid_at
+                  ? `You received ${formatNpr(total)} in cash at ${time(job.technician_paid_at)}`
+                  : `Waiting for you to confirm ${formatNpr(total)} in cash`}
+              </Text>
+            </View>
+            <View className="flex-row items-center mt-2">
+              <Ionicons
+                name={job.farmer_paid_at ? 'checkmark-circle' : 'time'}
+                size={20}
+                color={job.farmer_paid_at ? '#15803d' : '#94a3b8'}
+              />
+              <Text className="flex-1 text-base font-inter text-secondary-800 ml-2">
+                {job.farmer_paid_at ? `Farmer marked it paid at ${time(job.farmer_paid_at)}` : 'Farmer has not marked it paid yet'}
+              </Text>
+            </View>
+            {job.rating != null && (
+              <View className="border-t border-secondary-100 mt-3 pt-3">
+                <Text className="text-sm font-inter-semibold text-secondary-500 mb-1">Farmer's rating</Text>
+                <View className="flex-row" style={{ gap: 2 }} accessibilityLabel={`${job.rating} out of 5 stars`}>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Ionicons key={n} name={n <= job.rating! ? 'star' : 'star-outline'} size={20} color="#f59e0b" />
+                  ))}
+                </View>
+                {job.rating_comment ? <Text className="text-base font-inter text-secondary-800 mt-1">{job.rating_comment}</Text> : null}
+              </View>
+            )}
+          </View>
+        )}
+
         {canBackOut && (
           <TouchableOpacity
             onPress={() => setBackOutOpen(true)}
@@ -289,6 +349,27 @@ const TechnicianJobScreen: React.FC = () => {
           </TouchableOpacity>
         )}
       </ScrollView>
+
+      {!next && awaitingCash && (
+        <View className="px-4 pt-3 pb-2 bg-white border-t border-secondary-100">
+          <TouchableOpacity
+            onPress={() => confirmCash(total)}
+            disabled={working}
+            className={`rounded-xl flex-row items-center justify-center ${working ? 'bg-emerald-400' : 'bg-emerald-600'}`}
+            style={{ minHeight: 52 }}
+            accessibilityRole="button"
+          >
+            {working ? (
+              <ActivityIndicator color="#ffffff" />
+            ) : (
+              <>
+                <Ionicons name="cash-outline" size={20} color="#ffffff" />
+                <Text className="text-base font-inter-semibold text-white ml-2">Cash received · {formatNpr(total)}</Text>
+              </>
+            )}
+          </TouchableOpacity>
+        </View>
+      )}
 
       {next && (
         <View className="px-4 pt-3 pb-2 bg-white border-t border-secondary-100">

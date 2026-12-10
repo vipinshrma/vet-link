@@ -56,6 +56,14 @@ export interface ServiceRequest {
   completed_at: string | null;
   closed_at: string | null;
   updated_at: string;
+  /** Cash confirmations: the request moves to 'paid' once both are set. */
+  farmer_paid_at: string | null;
+  technician_paid_at: string | null;
+  rating: number | null;
+  rating_comment: string | null;
+  rated_at: string | null;
+  dispute_reason: string | null;
+  disputed_at: string | null;
 }
 
 /** An open request as a technician sees it, nearest first. */
@@ -115,7 +123,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   not_available: 'This request is no longer open to you.',
   wrong_state: 'This request has already moved on. Pull to refresh.',
   bad_status: 'That step is not allowed.',
-  reason_required: 'Please give a reason for cancelling.',
+  reason_required: 'Please give a reason.',
+  bad_rating: 'Pick between 1 and 5 stars.',
+  not_found: 'This request could not be found.',
 };
 
 export class ServiceRequestError extends Error {
@@ -254,6 +264,34 @@ export const serviceRequestService = {
 
   async cancel(requestId: string, reason: string): Promise<ServiceRequest> {
     const { data, error } = await (supabase.rpc as any)('cancel_service_request', {
+      p_request_id: requestId,
+      p_reason: reason,
+    });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  /** The farmer says they paid, or the technician says cash was received. */
+  async confirmCashPayment(requestId: string): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('confirm_cash_payment', { p_request_id: requestId });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  /** The farmer rates a finished visit, once. */
+  async rate(requestId: string, rating: number, comment?: string): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('rate_service_request', {
+      p_request_id: requestId,
+      p_rating: rating,
+      p_comment: comment ?? null,
+    });
+    if (error) fail(error);
+    return data as ServiceRequest;
+  },
+
+  /** The farmer reports a problem, up to 7 days after the visit. */
+  async reportProblem(requestId: string, reason: string): Promise<ServiceRequest> {
+    const { data, error } = await (supabase.rpc as any)('report_service_problem', {
       p_request_id: requestId,
       p_reason: reason,
     });
