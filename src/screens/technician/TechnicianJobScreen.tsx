@@ -167,7 +167,13 @@ const TechnicianJobScreen: React.FC = () => {
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top', 'bottom']}>
       <ScreenHeader
         title={service?.name ?? 'Job'}
-        subtitle={job.accepted_at ? `Accepted at ${time(job.accepted_at)}` : undefined}
+        subtitle={
+          job.completed_at
+            ? `Completed at ${time(job.completed_at)}`
+            : job.accepted_at
+            ? `Accepted at ${time(job.accepted_at)}`
+            : undefined
+        }
         onBack={back}
       />
 

@@ -150,7 +150,19 @@ const RequestStatusScreen: React.FC = () => {
               <ActivityIndicator color="#0369a1" />
             ) : (
               <Ionicons
-                name={display.tone === 'success' ? 'checkmark-circle' : display.tone === 'warning' ? 'time' : display.tone === 'neutral' ? 'close-circle' : 'navigate-circle'}
+                name={
+                  display.tone === 'success'
+                    ? 'checkmark-circle'
+                    : display.tone === 'warning'
+                    ? 'time'
+                    : display.tone === 'neutral'
+                    ? 'close-circle'
+                    : request.status === 'in_service'
+                    ? 'medkit'
+                    : request.status === 'accepted'
+                    ? 'person-circle'
+                    : 'navigate-circle'
+                }
                 size={26}
                 color={display.tone === 'success' ? '#15803d' : display.tone === 'warning' ? '#b45309' : display.tone === 'neutral' ? '#64748b' : '#0369a1'}
               />
@@ -175,7 +187,8 @@ const RequestStatusScreen: React.FC = () => {
         </View>
 
         {/* Technician */}
-        {technician && isOpenStatus(request.status) && (
+        {/* Kept after the visit so the farmer can call about follow-up care. */}
+        {technician && (isOpenStatus(request.status) || finishedFlow || request.status === 'disputed') && (
           <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4 flex-row items-center">
             {technician.photoUrl ? (
               <Image source={{ uri: technician.photoUrl }} style={{ width: 52, height: 52, borderRadius: 26 }} />
