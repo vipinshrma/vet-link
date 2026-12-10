@@ -179,6 +179,7 @@ const TechnicianJobScreen: React.FC = () => {
   const next = NEXT_STEP[job.status];
   const banner = BANNER[job.status];
   const cancelled = job.status === 'cancelled';
+  const disputed = job.status === 'disputed';
   const canBackOut = job.status === 'accepted' || job.status === 'en_route';
   const total = job.fee_npr + (job.medicine_cost_npr ?? 0);
   const visitDone = ['completed', 'paid', 'rated', 'disputed'].includes(job.status);
@@ -200,12 +201,17 @@ const TechnicianJobScreen: React.FC = () => {
 
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         {banner && (
-          <View className={`rounded-2xl p-5 mb-4 ${cancelled ? 'bg-secondary-100' : 'bg-emerald-50'}`} accessibilityLiveRegion="polite">
-            <Text className={`text-xl font-inter-bold ${cancelled ? 'text-secondary-700' : 'text-emerald-800'}`}>{banner.title}</Text>
+          <View
+            className={`rounded-2xl p-5 mb-4 ${cancelled ? 'bg-secondary-100' : disputed ? 'bg-amber-50' : 'bg-emerald-50'}`}
+            accessibilityLiveRegion="polite"
+          >
+            <Text className={`text-xl font-inter-bold ${cancelled ? 'text-secondary-700' : disputed ? 'text-amber-800' : 'text-emerald-800'}`}>
+              {banner.title}
+            </Text>
             <Text className="text-sm font-inter text-secondary-600 mt-1">
               {cancelled && job.cancel_reason ? `Reason: ${job.cancel_reason}. ${banner.text}` : banner.text}
             </Text>
-            {job.urgency === 'emergency' && !cancelled && (
+            {job.urgency === 'emergency' && !cancelled && !visitDone && (
               <View className="self-start bg-red-100 rounded-full px-2.5 py-1 mt-3">
                 <Text className="text-xs font-inter-semibold text-red-700">Urgent</Text>
               </View>
@@ -242,7 +248,7 @@ const TechnicianJobScreen: React.FC = () => {
           <Text className="text-xs font-inter text-secondary-400 mt-0.5">
             {job.latitude.toFixed(4)}, {job.longitude.toFixed(4)}
           </Text>
-          {!cancelled && (
+          {!cancelled && !visitDone && (
             <TouchableOpacity
               onPress={() => openDirections(job.latitude, job.longitude)}
               className="flex-row items-center justify-center rounded-xl border border-emerald-600 mt-3"

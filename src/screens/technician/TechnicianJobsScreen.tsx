@@ -217,7 +217,7 @@ const TechnicianJobsScreen: React.FC = () => {
                     {JOB_STATUS_LABEL[job.status] ?? STATUS_DISPLAY[job.status].label}
                   </Text>
                   <Text className="text-sm font-inter text-secondary-500" numberOfLines={1}>
-                    {job.address ?? 'Farmer location'} · {formatNpr(job.fee_npr)}
+                    {job.address ?? 'Farmer location'} · {formatNpr(job.fee_npr + (job.medicine_cost_npr ?? 0))}
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
