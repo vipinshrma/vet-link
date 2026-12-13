@@ -16,8 +16,15 @@ import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp, NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../types';
 import { supabaseVetService } from '../services/supabaseVetService';
-import { resolveClinicCoordinates } from '../utils/geocoding';
-import { supabase } from '../config/supabase';
+import {
+  PracticeForm,
+  PracticeSaveError,
+  emptyPractice,
+  loadPractice,
+  practiceProblem,
+  savePractice,
+} from '../services/vetPracticeService';
+import PracticeSection from '../components/vetProfile/PracticeSection';
 
 type VetProfileSetupScreenProps = NativeStackScreenProps<RootStackParamList, 'VetProfileSetup'>;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -45,12 +52,8 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
   const navigation = useNavigation<NavigationProp>();
   const [selectedSpecialties, setSelectedSpecialties] = useState<string[]>([]);
   const [experience, setExperience] = useState('');
-  const [clinicName, setClinicName] = useState('');
-  const [clinicAddress, setClinicAddress] = useState('');
-  const [clinicCity, setClinicCity] = useState('');
-  const [clinicState, setClinicState] = useState('');
-  const [clinicZipCode, setClinicZipCode] = useState('');
-  const [clinicPhone, setClinicPhone] = useState('');
+  const [practice, setPractice] = useState<PracticeForm>(emptyPractice);
+  const [verified, setVerified] = useState(false);
   const [loading, setLoading] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
 
@@ -61,31 +64,16 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
   const loadExistingData = async () => {
     try {
       setInitialLoading(true);
-      const existingVet = await supabaseVetService.getVeterinarianById(userId);
-      
+      const [existingVet, saved] = await Promise.all([
+        supabaseVetService.getVeterinarianById(userId),
+        loadPractice(userId),
+      ]);
       if (existingVet) {
-        // Load existing veterinarian data
         setSelectedSpecialties(existingVet.specialties);
-        setExperience(existingVet.experience.toString());
-        
-        // Load clinic data if exists
-        if (existingVet.clinic_id) {
-          const { data: clinicData, error } = await supabase
-            .from('clinics')
-            .select('*')
-            .eq('id', existingVet.clinic_id)
-            .single();
-
-          if (!error && clinicData) {
-            setClinicName(clinicData.name || '');
-            setClinicAddress(clinicData.address || '');
-            setClinicCity(clinicData.city || '');
-            setClinicState(clinicData.state || '');
-            setClinicZipCode(clinicData.zip_code || '');
-            setClinicPhone(clinicData.phone || '');
-          }
-        }
+        setExperience(existingVet.experience ? existingVet.experience.toString() : '');
       }
+      setPractice(saved.form);
+      setVerified(saved.isVerified);
     } catch (error) {
       console.error('Error loading existing data:', error);
       // Don't show error alert - this is expected for new users
@@ -103,7 +91,6 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
   };
 
   const handleSave = async () => {
-    // Validation
     if (selectedSpecialties.length === 0) {
       Alert.alert('Error', 'Please select at least one specialty');
       return;
@@ -114,142 +101,30 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
       return;
     }
 
-    if (!clinicName.trim()) {
-      Alert.alert('Error', 'Please enter clinic name');
-      return;
-    }
-
-    if (!clinicAddress.trim()) {
-      Alert.alert('Error', 'Please enter clinic address');
-      return;
-    }
-
-    if (!clinicCity.trim()) {
-      Alert.alert('Error', 'Please enter clinic city');
-      return;
-    }
-
-    if (!clinicState.trim()) {
-      Alert.alert('Error', 'Please enter clinic state');
+    const problem = practiceProblem(practice);
+    if (problem) {
+      Alert.alert('Almost done', problem);
       return;
     }
 
     try {
       setLoading(true);
-
-      const coordinates = await resolveClinicCoordinates(null, {
-        address: clinicAddress.trim(),
-        city: clinicCity.trim(),
-        state: clinicState.trim(),
+      await savePractice(userId, practice, {
+        specialties: selectedSpecialties,
+        experience: parseInt(experience),
       });
-      if (!coordinates) {
-        Alert.alert(
-          'Address not found',
-          'We could not find this clinic address on the map. Check the address, city and state, then try again.'
-        );
-        return;
-      }
-
-      // First create/update the clinic in Supabase
-      const clinicData = {
-        name: clinicName.trim(),
-        address: clinicAddress.trim(),
-        city: clinicCity.trim(),
-        state: clinicState.trim(),
-        zip_code: clinicZipCode.trim() || '00000',
-        phone: clinicPhone.trim() || '(555) 000-0000',
-        email: null,
-        website: null,
-        latitude: coordinates.latitude,
-        longitude: coordinates.longitude,
-        services: selectedSpecialties,
-        // photos: [],
-        rating: 0,
-        review_count: 0,
-        hours: {
-          friday: { is_open: true, open_time: '08:00', close_time: '18:00' },
-          monday: { is_open: true, open_time: '08:00', close_time: '18:00' },
-          sunday: { is_open: false },
-          tuesday: { is_open: true, open_time: '08:00', close_time: '18:00' },
-          saturday: { is_open: true, open_time: '09:00', close_time: '17:00' },
-          thursday: { is_open: true, open_time: '08:00', close_time: '18:00' },
-          wednesday: { is_open: true, open_time: '08:00', close_time: '18:00' }
-        },
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      };
-
-      // Check if veterinarian profile already exists first
-      const existingVet = await supabaseVetService.getVeterinarianById(userId);
-      let clinicId: string;
-      
-      if (existingVet && existingVet.clinic_id) {
-        // Update existing clinic
-        const { error: clinicUpdateError } = await supabase
-          .from('clinics')
-          .update(clinicData)
-          .eq('id', existingVet.clinic_id);
-
-        if (clinicUpdateError) {
-          throw new Error(`Failed to update clinic: ${clinicUpdateError.message}`);
-        }
-        clinicId = existingVet.clinic_id;
-      } else {
-        // Create new clinic
-        const { data: clinic, error: clinicError } = await supabase
-          .from('clinics')
-          .insert(clinicData)
-          .select('id')
-          .single();
-
-        if (clinicError) {
-          throw new Error(`Failed to create clinic: ${clinicError.message}`);
-        }
-        clinicId = clinic.id;
-      }
-      
-      if (existingVet) {
-        // Update existing veterinarian profile
-        await supabaseVetService.updateVeterinarianProfile(userId, {
-          specialties: selectedSpecialties,
-          experience: parseInt(experience),
-          clinic_id: clinicId,
-        });
-
-        Alert.alert(
-          'Success',
-          'Veterinarian profile updated successfully!',
-          [
-            {
-              text: 'OK',
-              onPress: () => navigation.goBack(),
-            },
-          ]
-        );
-      } else {
-        // Create new veterinarian profile
-        await supabaseVetService.createVeterinarianProfile(userId, {
-          specialties: selectedSpecialties,
-          experience: parseInt(experience),
-          clinic_id: clinicId,
-        });
-
-        Alert.alert(
-          'Success',
-          'Veterinarian profile created successfully!',
-          [
-            {
-              text: 'OK',
-              onPress: () => navigation.goBack(),
-            },
-          ]
-        );
-      }
-    } catch (error) {
-      console.error('Error creating veterinarian profile:', error);
       Alert.alert(
-        'Error',
-        error instanceof Error ? error.message : 'Failed to create profile. Please try again.'
+        'Profile saved',
+        verified
+          ? 'Your veterinarian profile is updated.'
+          : 'Our team will check your registration. You can go online for farmer requests once you are verified.',
+        [{ text: 'OK', onPress: () => navigation.goBack() }]
+      );
+    } catch (error) {
+      console.error('Error saving veterinarian profile:', error);
+      Alert.alert(
+        error instanceof PracticeSaveError ? 'Place not found' : 'Error',
+        error instanceof Error ? error.message : 'Failed to save profile. Please try again.'
       );
     } finally {
       setLoading(false);
@@ -567,235 +442,7 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
           </View>
         </View>
 
-        {/* Clinic Information Section */}
-        <View style={{
-          backgroundColor: '#ffffff',
-          borderRadius: 12,
-          shadowColor: '#000',
-          shadowOffset: { width: 0, height: 2 },
-          shadowOpacity: 0.1,
-          shadowRadius: 8,
-          elevation: 4,
-          marginBottom: 32
-        }}>
-          <View style={{ padding: 24, paddingBottom: 16 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 16 }}>
-              <View style={{
-                width: 48,
-                height: 48,
-                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                borderRadius: 24,
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: 16
-              }}>
-                <Ionicons name="business" size={20} color="#f59e0b" />
-              </View>
-              <View style={{ flex: 1 }}>
-                <Text style={{
-                  fontSize: 20,
-                  fontWeight: 'bold',
-                  color: '#111827'
-                }}>
-                  Clinic Information
-                </Text>
-                <Text style={{
-                  color: '#f59e0b',
-                  fontSize: 14,
-                  fontWeight: '600'
-                }}>
-                  Required • Where you practice
-                </Text>
-              </View>
-            </View>
-            <Text style={{
-              color: '#6b7280',
-              fontSize: 14,
-              lineHeight: 20,
-              marginBottom: 32
-            }}>
-              Provide details about your clinic or practice location. This information helps pet owners find and contact you easily.
-            </Text>
-            
-            <View style={{ gap: 24 }}>
-              {/* Clinic Name */}
-              <View>
-                <Text style={{
-                  color: '#111827',
-                  fontWeight: '600',
-                  marginBottom: 12,
-                  fontSize: 16
-                }}>
-                  Clinic Name *
-                </Text>
-                <TextInput
-                  value={clinicName}
-                  onChangeText={setClinicName}
-                  placeholder="e.g., Happy Paws Veterinary Clinic"
-                  style={{
-                    height: 56,
-                    paddingHorizontal: 16,
-                    backgroundColor: '#f9fafb',
-                    borderWidth: 2,
-                    borderColor: '#e5e7eb',
-                    borderRadius: 12,
-                    color: '#111827',
-                    fontSize: 16
-                  }}
-                  placeholderTextColor="#9ca3af"
-                  accessibilityLabel="Clinic name"
-                />
-              </View>
-
-              {/* Street Address */}
-              <View>
-                <Text style={{
-                  color: '#111827',
-                  fontWeight: '600',
-                  marginBottom: 12,
-                  fontSize: 16
-                }}>
-                  Street Address *
-                </Text>
-                <TextInput
-                  value={clinicAddress}
-                  onChangeText={setClinicAddress}
-                  placeholder="123 Main Street, Suite 100"
-                  style={{
-                    height: 56,
-                    paddingHorizontal: 16,
-                    backgroundColor: '#f9fafb',
-                    borderWidth: 2,
-                    borderColor: '#e5e7eb',
-                    borderRadius: 12,
-                    color: '#111827',
-                    fontSize: 16
-                  }}
-                  placeholderTextColor="#9ca3af"
-                  accessibilityLabel="Street address"
-                />
-              </View>
-
-              {/* City and State Row */}
-              <View style={{ flexDirection: 'row', gap: 16 }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{
-                    color: '#111827',
-                    fontWeight: '600',
-                    marginBottom: 12,
-                    fontSize: 16
-                  }}>
-                    City *
-                  </Text>
-                  <TextInput
-                    value={clinicCity}
-                    onChangeText={setClinicCity}
-                    placeholder="New York"
-                    style={{
-                      height: 56,
-                      paddingHorizontal: 16,
-                      backgroundColor: '#f9fafb',
-                      borderWidth: 2,
-                      borderColor: '#e5e7eb',
-                      borderRadius: 12,
-                      color: '#111827',
-                      fontSize: 16
-                    }}
-                    placeholderTextColor="#9ca3af"
-                    accessibilityLabel="City"
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{
-                    color: '#111827',
-                    fontWeight: '600',
-                    marginBottom: 12,
-                    fontSize: 16
-                  }}>
-                    State *
-                  </Text>
-                  <TextInput
-                    value={clinicState}
-                    onChangeText={setClinicState}
-                    placeholder="NY"
-                    style={{
-                      height: 56,
-                      paddingHorizontal: 16,
-                      backgroundColor: '#f9fafb',
-                      borderWidth: 2,
-                      borderColor: '#e5e7eb',
-                      borderRadius: 12,
-                      color: '#111827',
-                      fontSize: 16
-                    }}
-                    placeholderTextColor="#9ca3af"
-                    accessibilityLabel="State"
-                  />
-                </View>
-              </View>
-
-              {/* ZIP Code and Phone Row */}
-              <View style={{ flexDirection: 'row', gap: 16 }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{
-                    color: '#111827',
-                    fontWeight: '600',
-                    marginBottom: 12,
-                    fontSize: 16
-                  }}>
-                    ZIP Code
-                  </Text>
-                  <TextInput
-                    value={clinicZipCode}
-                    onChangeText={setClinicZipCode}
-                    placeholder="10001"
-                    keyboardType="numeric"
-                    style={{
-                      height: 56,
-                      paddingHorizontal: 16,
-                      backgroundColor: '#f9fafb',
-                      borderWidth: 2,
-                      borderColor: '#e5e7eb',
-                      borderRadius: 12,
-                      color: '#111827',
-                      fontSize: 16
-                    }}
-                    placeholderTextColor="#9ca3af"
-                    accessibilityLabel="ZIP code"
-                  />
-                </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{
-                    color: '#111827',
-                    fontWeight: '600',
-                    marginBottom: 12,
-                    fontSize: 16
-                  }}>
-                    Phone Number
-                  </Text>
-                  <TextInput
-                    value={clinicPhone}
-                    onChangeText={setClinicPhone}
-                    placeholder="(555) 123-4567"
-                    keyboardType="phone-pad"
-                    style={{
-                      height: 56,
-                      paddingHorizontal: 16,
-                      backgroundColor: '#f9fafb',
-                      borderWidth: 2,
-                      borderColor: '#e5e7eb',
-                      borderRadius: 12,
-                      color: '#111827',
-                      fontSize: 16
-                    }}
-                    placeholderTextColor="#9ca3af"
-                    accessibilityLabel="Phone number"
-                  />
-                </View>
-              </View>
-            </View>
-          </View>
-        </View>
+        <PracticeSection value={practice} onChange={setPractice} verified={verified} />
 
         {/* Create Profile Button */}
         <TouchableOpacity

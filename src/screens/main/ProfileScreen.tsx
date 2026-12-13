@@ -6,8 +6,8 @@ import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, Image, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { useDispatch } from 'react-redux';
 import { supabase } from '../../config/supabase';
+import { loadPractice } from '../../services/vetPracticeService';
 import { supabaseVetService } from '../../services/supabaseVetService';
-import { supabaseClinicService } from '../../services/supabaseClinicService';
 import { supabaseScheduleService } from '../../services/supabaseScheduleService';
 import { AppDispatch } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
@@ -23,6 +23,7 @@ const ProfileScreen: React.FC = () => {
   const [userProfile, setUserProfile] = useState<any>(null);
   const [hasVetProfile, setHasVetProfile] = useState(false);
   const [hasClinicProfile, setHasClinicProfile] = useState(false);
+  const [farmVisitsOnly, setFarmVisitsOnly] = useState(false);
   const [hasSchedule, setHasSchedule] = useState(false);
   
   useEffect(() => {
@@ -54,18 +55,13 @@ const ProfileScreen: React.FC = () => {
             const vetProfile = await supabaseVetService.getVeterinarianById(user.id);
             setHasVetProfile(!!vetProfile);
             
-            // Check if veterinarian has clinic profile
-            if (vetProfile?.clinic_id) {
-              try {
-                const clinic = await supabaseClinicService.getClinicById(vetProfile.clinic_id);
-                setHasClinicProfile(!!clinic);
-              } catch (clinicError) {
-                setHasClinicProfile(false);
-              }
-            } else {
-              setHasClinicProfile(false);
-            }
-            
+            // Done once the vet has a clinic, or a base area if they only visit farms
+            const { form: practice } = await loadPractice(user.id);
+            setFarmVisitsOnly(practice.workType === 'farm_visits');
+            setHasClinicProfile(
+              practice.workType === 'clinic' ? !!practice.clinicName : !!practice.pickedCoordinates
+            );
+
             // Check if veterinarian has schedule setup
             if (vetProfile) {
               try {
@@ -207,7 +203,11 @@ const ProfileScreen: React.FC = () => {
             </TouchableOpacity>
             
             <TouchableOpacity
-              onPress={() => navigation.navigate('MyClinicProfile')}
+              onPress={() =>
+                farmVisitsOnly && user?.id
+                  ? navigation.navigate('VetProfileEdit', { veterinarianId: user.id })
+                  : navigation.navigate('MyClinicProfile')
+              }
               className="flex-row items-center justify-between p-3 bg-gray-50 rounded-lg"
             >
               <View className="flex-row items-center flex-1">
@@ -217,7 +217,7 @@ const ProfileScreen: React.FC = () => {
                   color={hasClinicProfile ? '#10b981' : '#9ca3af'}
                 />
                 <Text className={`ml-3 font-medium ${hasClinicProfile ? 'text-gray-900' : 'text-gray-600'}`}>
-                  Clinic Profile
+                  {farmVisitsOnly ? 'Base area' : 'Clinic Profile'}
                 </Text>
               </View>
               {!hasClinicProfile && (
@@ -258,7 +258,11 @@ const ProfileScreen: React.FC = () => {
 
           <View className="gap-3">
             <TouchableOpacity
-              onPress={() => navigation.navigate('MyClinicProfile')}
+              onPress={() =>
+                farmVisitsOnly && user?.id
+                  ? navigation.navigate('VetProfileEdit', { veterinarianId: user.id })
+                  : navigation.navigate('MyClinicProfile')
+              }
               className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
             >
               <View className="flex-row items-center">

@@ -13,7 +13,7 @@ const MAPBOX_TOKEN: string | undefined =
  * Returns null when the token is missing, the request fails, or nothing matches,
  * so callers can stop a save instead of storing a made-up location.
  */
-export async function geocodeAddress(query: string): Promise<Coordinates | null> {
+export async function geocodeAddress(query: string, options?: { country?: string }): Promise<Coordinates | null> {
   const text = query.trim();
   if (!MAPBOX_TOKEN || !text) return null;
 
@@ -22,6 +22,7 @@ export async function geocodeAddress(query: string): Promise<Coordinates | null>
     limit: '1',
     types: 'address,poi,neighborhood,locality,place,postcode',
   });
+  if (options?.country) params.set('country', options.country);
   try {
     const res = await fetch(
       `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(text)}.json?${params}`
