@@ -184,15 +184,15 @@ const RegisterScreen: React.FC = () => {
             <Text className="text-sm font-inter-medium text-secondary-700 mb-2">I am a</Text>
             <View className="gap-3">
               <UserTypeOption
-                label="Pet owner"
-                description="Looking for care for my pets"
+                label="Farmer or animal owner"
+                description="I need a vet or technician for my animals"
                 icon="paw-outline"
                 selected={formData.userType === 'pet-owner'}
                 onSelect={() => setFormData(prev => ({ ...prev, userType: 'pet-owner' }))}
               />
               <UserTypeOption
-                label="Veterinarian"
-                description="Providing veterinary services"
+                label="Vet or animal health technician"
+                description="I visit farms and treat animals. You choose vet or technician in your profile."
                 icon="medkit-outline"
                 selected={formData.userType === 'veterinarian'}
                 onSelect={() => setFormData(prev => ({ ...prev, userType: 'veterinarian' }))}

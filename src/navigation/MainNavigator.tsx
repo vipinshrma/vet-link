@@ -14,7 +14,6 @@ import SearchScreen from '../screens/main/SearchScreen';
 import AppointmentsScreen from '../screens/main/AppointmentsScreen';
 import PetsScreen from '../screens/main/PetsScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
-import VeterinarianPatientsScreen from '../screens/vet/VeterinarianPatientsScreen';
 import TechnicianJobsScreen from '../screens/technician/TechnicianJobsScreen';
 import LoadingScreen from '../components/LoadingScreen';
 
@@ -172,16 +171,15 @@ const MainNavigator: React.FC = () => {
             component={TechnicianJobsScreen}
             options={{ title: 'Jobs', tabBarLabel: 'Jobs' }}
           />
-          <Tab.Screen
-            name="Appointments"
-            component={AppointmentsScreen}
-            options={{ title: 'My Schedule', tabBarLabel: 'Schedule' }}
-          />
-          <Tab.Screen
-            name="Search"
-            component={VeterinarianPatientsScreen}
-            options={{ title: 'Patients', tabBarLabel: 'Patients' }}
-          />
+          {/* Clinic appointments only exist with booking on. Farm visits live in Jobs.
+              The Patients tab was a "coming soon" page, so it is not shown. */}
+          {FEATURES.clinicBooking && (
+            <Tab.Screen
+              name="Appointments"
+              component={AppointmentsScreen}
+              options={{ title: 'My Schedule', tabBarLabel: 'Schedule' }}
+            />
+          )}
           <Tab.Screen
             name="Profile"
             component={ProfileScreen}

@@ -11,6 +11,7 @@ import { supabaseVetService } from '../../services/supabaseVetService';
 import { supabaseScheduleService } from '../../services/supabaseScheduleService';
 import { AppDispatch } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
+import { FEATURES } from '../../config/features';
 import { RootStackParamList } from '../../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -25,6 +26,7 @@ const ProfileScreen: React.FC = () => {
   const [hasClinicProfile, setHasClinicProfile] = useState(false);
   const [farmVisitsOnly, setFarmVisitsOnly] = useState(false);
   const [hasSchedule, setHasSchedule] = useState(false);
+  const [providerRole, setProviderRole] = useState<'vet' | 'technician'>('vet');
   
   useEffect(() => {
     checkAuth();
@@ -58,6 +60,7 @@ const ProfileScreen: React.FC = () => {
             // Done once the vet has a clinic, or a base area if they only visit farms
             const { form: practice } = await loadPractice(user.id);
             setFarmVisitsOnly(practice.workType === 'farm_visits');
+            setProviderRole(practice.role);
             setHasClinicProfile(
               practice.workType === 'clinic' ? !!practice.clinicName : !!practice.pickedCoordinates
             );
@@ -122,11 +125,18 @@ const ProfileScreen: React.FC = () => {
   const isVeterinarian = userProfile?.user_type === 'veterinarian';
   
   // Calculate completion percentage for veterinarians
+  // A schedule only matters for clinic booking; farm visits are on demand.
+  const steps = FEATURES.clinicBooking
+    ? [hasVetProfile, hasClinicProfile, hasSchedule]
+    : [hasVetProfile, hasClinicProfile];
   const completionPercentage = isVeterinarian
-    ? Math.round(
-        ((hasVetProfile ? 1 : 0) + (hasClinicProfile ? 1 : 0) + (hasSchedule ? 1 : 0)) / 3 * 100
-      )
+    ? Math.round((steps.filter(Boolean).length / steps.length) * 100)
     : 100;
+  const roleLabel = !isVeterinarian
+    ? 'Farmer'
+    : providerRole === 'technician'
+      ? 'Animal health technician'
+      : 'Veterinarian';
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
@@ -162,7 +172,7 @@ const ProfileScreen: React.FC = () => {
             <Text className={`text-sm font-medium ${
               isVeterinarian ? 'text-green-800' : 'text-blue-800'
             }`}>
-              {isVeterinarian ? 'Veterinarian' : 'Pet Owner'}
+              {roleLabel}
             </Text>
           </View>
         </View>
@@ -226,6 +236,7 @@ const ProfileScreen: React.FC = () => {
               )}
             </TouchableOpacity>
             
+            {FEATURES.clinicBooking && (
             <TouchableOpacity
               onPress={() => navigation.navigate('ScheduleManagement')}
               className="flex-row items-center justify-between p-3 bg-gray-50 rounded-lg"
@@ -244,6 +255,7 @@ const ProfileScreen: React.FC = () => {
                 <Text className="text-xs text-blue-600 font-medium">Setup</Text>
               )}
             </TouchableOpacity>
+            )}
           </View>
         </View>
       )}
@@ -267,12 +279,16 @@ const ProfileScreen: React.FC = () => {
               className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
             >
               <View className="flex-row items-center">
-                <Ionicons name="storefront" size={18} color="#6b7280" />
-                <Text className="text-gray-800 ml-3 font-medium">Clinic Profile</Text>
+                <Ionicons name={farmVisitsOnly ? 'location' : 'storefront'} size={18} color="#6b7280" />
+                <Text className="text-gray-800 ml-3 font-medium">
+                  {farmVisitsOnly ? 'Base area' : 'Clinic Profile'}
+                </Text>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#6b7280" />
             </TouchableOpacity>
 
+            {FEATURES.clinicBooking && (
+            <>
             <TouchableOpacity
               onPress={() => navigation.navigate('ServicesPricing')}
               className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
@@ -294,6 +310,8 @@ const ProfileScreen: React.FC = () => {
               </View>
               <Ionicons name="chevron-forward" size={18} color="#6b7280" />
             </TouchableOpacity>
+            </>
+            )}
           </View>
         </View>
       )}

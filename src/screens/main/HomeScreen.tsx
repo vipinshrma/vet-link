@@ -106,33 +106,35 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
     if (userType === 'veterinarian') {
       return [
         {
-          title: "My Appointments",
-          description: "View and manage your upcoming appointments",
-          iconName: "calendar-outline",
-          onPress: () => navigation?.navigate('Appointments'),
+          title: "Jobs near you",
+          description: "Go online, accept farm visits and see your current jobs",
+          iconName: "briefcase-outline",
+          onPress: () => navigation?.navigate('Jobs'),
           isComingSoon: false
         },
         {
-          title: "Patient Records",
-          description: "Access your patients' medical records",
-          iconName: "heart-outline",
-          onPress: undefined,
-          isComingSoon: true
+          title: "Earnings",
+          description: "Cash collected today, this week and this month",
+          iconName: "wallet-outline",
+          onPress: () => navigation?.navigate('TechnicianEarnings'),
+          isComingSoon: false
         },
         {
-          title: "My Clinic Profile",
-          description: "Update your professional information",
+          title: "My practice",
+          description: "Your role, registration number, clinic or base area",
           iconName: "person-outline",
-          onPress: () => navigation?.navigate('MyClinicProfile'),
+          onPress: () => navigation?.navigate('Profile'),
           isComingSoon: false
         },
-        {
-          title: "Schedule Management",
-          description: "Manage your availability and time slots",
-          iconName: "time-outline",
-          onPress: undefined,
-          isComingSoon: true
-        }
+        ...(FEATURES.clinicBooking
+          ? [{
+              title: "My Appointments",
+              description: "View and manage your upcoming appointments",
+              iconName: "calendar-outline",
+              onPress: () => navigation?.navigate('Appointments'),
+              isComingSoon: false
+            }]
+          : []),
       ];
     } else {
       // Pet owner actions
@@ -248,7 +250,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
                 Hello, {user.name || user.email}! 👋
               </Text>
               <Text className="text-sm font-inter text-secondary-600">
-                {user.email} • {user.userType === 'veterinarian' ? 'Veterinarian' : 'Pet Owner'}
+                {user.email} • {user.userType === 'veterinarian' ? 'Vet or technician' : 'Farmer'}
               </Text>
             </View>
           )}
@@ -258,8 +260,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             accessibilityRole="text"
           >
             {user?.userType === 'veterinarian' 
-              ? 'Your professional platform for managing veterinary practice and connecting with pet parents'
-              : 'Your trusted companion for finding quality veterinary care'
+              ? 'Accept farm visits near you and keep track of your earnings.'
+              : 'Get a verified vet or technician to your farm when an animal needs help.'
             }
           </Text>
         </View>
@@ -367,15 +369,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           </TouchableOpacity>
           )}
 
-          <TouchableOpacity
-            className="bg-error rounded-xl py-3 px-6 items-center"
-            onPress={handleLogout}
-            accessibilityRole="button"
-            accessibilityLabel="Logout"
-            style={{ minHeight: 48 }}
-          >
-            <Text className="text-white font-inter-semibold">Logout</Text>
-          </TouchableOpacity>
+          {/* Logout lives in the Profile / Practice tab. */}
         </View>
       </ScrollView>
     </SafeAreaView>
