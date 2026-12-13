@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import LoadingScreen from '../../components/LoadingScreen';
+import { FEATURES } from '../../config/features';
 import PetCard from '../../components/PetCard';
 import { supabase } from '../../config/supabase';
 import { AppDispatch, RootState } from '../../store';
@@ -106,6 +107,9 @@ const PetsScreen: React.FC = () => {
   }, [navigation]);
 
   const handleHealthRecords = useCallback(() => {
+    if (!FEATURES.petHealthRecords) {
+      return;
+    }
     if (pets.length === 0) {
       Alert.alert('Add a pet first', 'Once you register a pet, you can view their health records here.');
       return;
@@ -121,6 +125,9 @@ const PetsScreen: React.FC = () => {
 
   const handleSelectHealthPet = useCallback((petId: string) => {
     setHealthPickerVisible(false);
+    if (!FEATURES.petHealthRecords) {
+      return;
+    }
     navigation.navigate('PetHealth' as any, { petId });
   }, [navigation]);
 
@@ -229,12 +236,22 @@ const PetsScreen: React.FC = () => {
               <Text className="text-blue-600 font-medium ml-2">Book Appointment</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 bg-green-50 py-3 rounded-lg flex-row items-center justify-center ml-2"
+              className={`flex-1 bg-green-50 py-3 rounded-lg flex-row items-center justify-center ml-2 ${
+                FEATURES.petHealthRecords ? '' : 'opacity-60'
+              }`}
               activeOpacity={0.7}
-              onPress={handleHealthRecords}
+              onPress={FEATURES.petHealthRecords ? handleHealthRecords : undefined}
+              disabled={!FEATURES.petHealthRecords}
+              accessibilityRole="button"
+              accessibilityLabel={`Health Records${FEATURES.petHealthRecords ? '' : ' coming soon'}`}
             >
               <Ionicons name="medical-outline" size={18} color="#10B981" />
               <Text className="text-green-600 font-medium ml-2">Health Records</Text>
+              {!FEATURES.petHealthRecords && (
+                <View className="bg-warning px-2 py-0.5 rounded-full ml-2">
+                  <Text className="text-xs font-medium text-white">Soon</Text>
+                </View>
+              )}
             </TouchableOpacity>
           </View>
         </View>

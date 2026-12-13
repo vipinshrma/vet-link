@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { useDispatch, useSelector } from 'react-redux';
 import LoadingScreen from '../components/LoadingScreen';
+import { FEATURES } from '../config/features';
 import { AppDispatch, RootState } from '../store';
 import { fetchPetHealthData } from '../store/slices/petHealthSlice';
 import { PetTimelineEntry, RootStackParamList } from '../types';
@@ -52,10 +53,17 @@ const PetHealthScreen: React.FC<Props> = ({ route }) => {
   }, [navigation, pet]);
 
   useEffect(() => {
+    // Health tables are not live yet; skip the fetch so it can't error.
+    if (!FEATURES.petHealthRecords) {
+      return;
+    }
     dispatch(fetchPetHealthData(petId));
   }, [dispatch, petId]);
 
   const handleRefresh = useCallback(async () => {
+    if (!FEATURES.petHealthRecords) {
+      return;
+    }
     setIsRefreshing(true);
     try {
       await dispatch(fetchPetHealthData(petId)).unwrap();
@@ -94,6 +102,18 @@ const PetHealthScreen: React.FC<Props> = ({ route }) => {
         <Text className="mt-3 text-lg font-semibold text-gray-800">Pet not found</Text>
         <Text className="mt-1 text-center text-gray-500">
           The selected pet is no longer available. Please go back and choose a different pet.
+        </Text>
+      </View>
+    );
+  }
+
+  if (!FEATURES.petHealthRecords) {
+    return (
+      <View className="flex-1 items-center justify-center bg-gray-50 px-6">
+        <Ionicons name="medical-outline" size={36} color="#9CA3AF" />
+        <Text className="mt-3 text-lg font-semibold text-gray-800">Health records coming soon</Text>
+        <Text className="mt-1 text-center text-gray-500">
+          Vaccinations, prescriptions and notes will be available in a future update.
         </Text>
       </View>
     );

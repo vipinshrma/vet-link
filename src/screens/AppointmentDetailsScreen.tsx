@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Animated, Easing, Image, Linking, Modal, ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDispatch, useSelector } from 'react-redux';
+import { FEATURES } from '../config/features';
 import { supabase } from '../config/supabase';
 import { supabaseAppointmentService } from '../services/supabaseAppointmentService';
 import { supabaseClinicService } from '../services/supabaseClinicService';
@@ -329,7 +330,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
   };
 
   const handleViewPetHealth = () => {
-    if (appointment?.petId) {
+    if (FEATURES.petHealthRecords && appointment?.petId) {
       navigation.navigate('PetHealth', { petId: appointment.petId });
     }
   };
@@ -683,13 +684,21 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
             )}
             {appointment.petId && (
               <TouchableOpacity
-                onPress={handleViewPetHealth}
-                className="flex-1 bg-purple-600 px-4 py-2.5 rounded-lg flex-row items-center justify-center"
+                onPress={FEATURES.petHealthRecords ? handleViewPetHealth : undefined}
+                disabled={!FEATURES.petHealthRecords}
+                className={`flex-1 bg-purple-600 px-4 py-2.5 rounded-lg flex-row items-center justify-center ${
+                  FEATURES.petHealthRecords ? '' : 'opacity-60'
+                }`}
                 accessibilityRole="button"
-                accessibilityLabel="View pet health records"
+                accessibilityLabel={`View pet health records${FEATURES.petHealthRecords ? '' : ' coming soon'}`}
               >
                 <Ionicons name="medical" size={16} color="white" />
                 <Text className="text-white text-sm font-medium ml-1">Health Records</Text>
+                {!FEATURES.petHealthRecords && (
+                  <View className="bg-warning px-2 py-0.5 rounded-full ml-1">
+                    <Text className="text-xs font-medium text-white">Soon</Text>
+                  </View>
+                )}
               </TouchableOpacity>
             )}
           </View>

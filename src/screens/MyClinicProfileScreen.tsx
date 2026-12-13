@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
 
 import LocationSearch from '../components/LocationSearch';
+import { FEATURES } from '../config/features';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { RootState } from '../store';
@@ -288,8 +289,8 @@ const MyClinicProfileScreen: React.FC = () => {
         });
       }
 
-      // Add clinic manager permission
-      if (user?.id) {
+      // Add clinic manager permission (skipped until clinic_managers table exists)
+      if (FEATURES.clinicManagers && user?.id) {
         try {
           await supabaseClinicService.addClinicManager(newClinic.id, user.id, 'owner');
         } catch (managerError) {
