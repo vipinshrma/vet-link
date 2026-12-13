@@ -28,6 +28,7 @@ import {
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr } from '../../components/serviceRequest/requestUi';
 import { openDirections } from '../../utils/mapsUtils';
+import { callPhone } from '../../utils/phone';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Route = RouteProp<RootStackParamList, 'TechnicianJob'>;
@@ -230,7 +231,7 @@ const TechnicianJobScreen: React.FC = () => {
           </View>
           {contacts?.farmerPhone && !cancelled ? (
             <TouchableOpacity
-              onPress={() => Linking.openURL(`tel:${contacts.farmerPhone}`)}
+              onPress={() => callPhone(contacts.farmerPhone)}
               className="bg-green-600 rounded-full items-center justify-center"
               style={{ width: 48, height: 48 }}
               accessibilityRole="button"

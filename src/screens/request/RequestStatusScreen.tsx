@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Linking, Modal, Pressable } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, Alert, Modal, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -10,6 +10,7 @@ import { serviceRequestService, ServiceRequest, ServiceType, RequestContacts } f
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr, STATUS_DISPLAY, TONE_CLASSES, isOpenStatus } from '../../components/serviceRequest/requestUi';
 import VisitCloseout from '../../components/serviceRequest/VisitCloseout';
+import { callPhone } from '../../utils/phone';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 type Route = RouteProp<RootStackParamList, 'RequestStatus'>;
@@ -205,7 +206,7 @@ const RequestStatusScreen: React.FC = () => {
             </View>
             {technician.phone ? (
               <TouchableOpacity
-                onPress={() => Linking.openURL(`tel:${technician.phone}`)}
+                onPress={() => callPhone(technician.phone)}
                 className="bg-green-600 rounded-full items-center justify-center"
                 style={{ width: 48, height: 48 }}
                 accessibilityRole="button"

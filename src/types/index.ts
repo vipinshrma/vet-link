@@ -362,6 +362,7 @@ export type RootStackParamList = {
   RequestStatus: { requestId: string };
   MyRequests: undefined;
   TechnicianJob: { requestId: string };
+  TechnicianEarnings: undefined;
 };
 
 export type TabParamList = {

@@ -6,7 +6,6 @@ import {
   Dimensions,
   FlatList,
   Image,
-  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -17,6 +16,7 @@ import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { Clinic, Review, RootStackParamList, Veterinarian } from '../types';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
+import { callPhone } from '../utils/phone';
 
 type VetProfileScreenProps = NativeStackScreenProps<RootStackParamList, 'VetProfile'>;
 
@@ -97,8 +97,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
 
   const handleCall = () => {
     if (veterinarian && veterinarian.phone) {
-      const phoneNumber = veterinarian.phone.replace(/[^0-9]/g, '');
-      Linking.openURL(`tel:${phoneNumber}`);
+      callPhone(veterinarian.phone);
     }
   };
 

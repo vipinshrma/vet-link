@@ -5,7 +5,6 @@ import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
-  Linking,
   ScrollView,
   StyleSheet,
   Text,
@@ -19,6 +18,7 @@ import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { Clinic, RootStackParamList, UserLocation, Veterinarian } from '../types';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
+import { callPhone } from '../utils/phone';
 
 type EmergencyCareNavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -154,10 +154,7 @@ const EmergencyCareScreen: React.FC = () => {
         {
           text: 'Call Now',
           style: 'destructive',
-          onPress: () => {
-            const cleanPhone = phoneNumber.replace(/[^0-9]/g, '');
-            Linking.openURL(`tel:${cleanPhone}`);
-          },
+          onPress: () => callPhone(phoneNumber),
         },
       ]
     );

@@ -14,6 +14,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { serviceRequestService, ServiceRequest } from '../../services/serviceRequestService';
 import { formatNpr } from './requestUi';
+import { visitCash } from './earnings';
 
 // Mirrors the 7-day limit in report_service_problem (scripts/db/request-closeout.sql).
 const REPORT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -27,8 +28,6 @@ const PROBLEM_REASONS = [
 
 const time = (iso: string | null) =>
   iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-
-export const visitTotal = (request: ServiceRequest) => request.fee_npr + (request.medicine_cost_npr ?? 0);
 
 const Stars: React.FC<{ value: number; size: number; onPick?: (n: number) => void }> = ({ value, size, onPick }) => (
   <View className="flex-row" style={{ gap: 4 }}>
@@ -68,7 +67,7 @@ const VisitCloseout: React.FC<Props> = ({ request, onChange }) => {
   const [otherReason, setOtherReason] = useState('');
   const [reporting, setReporting] = useState(false);
 
-  const total = visitTotal(request);
+  const total = visitCash(request);
   const bothPaid = !!request.farmer_paid_at && !!request.technician_paid_at;
   const disputed = request.status === 'disputed';
   const canRate = request.rating == null && (request.status === 'completed' || request.status === 'paid');

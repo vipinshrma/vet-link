@@ -14,6 +14,7 @@ import { Appointment, Clinic, RootStackParamList } from '../types';
 import { isNewAppointment } from '../utils/dateSerialization';
 import { openLocationInMaps } from '../utils/mapsUtils';
 import { formatTimeLabel } from '../utils/timeFormat';
+import { callPhone } from '../utils/phone';
 
 type AppointmentDetailsScreenRouteProp = RouteProp<RootStackParamList, 'AppointmentDetails'>;
 type AppointmentDetailsNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -281,7 +282,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
 
   const handleCallOwner = () => {
     if (owner?.phone) {
-      Linking.openURL(`tel:${owner.phone}`);
+      callPhone(owner.phone);
     } else {
       Alert.alert('No Phone Number', 'Phone number is not available for this owner.');
     }

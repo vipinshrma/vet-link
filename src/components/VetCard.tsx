@@ -3,13 +3,13 @@ import React from 'react';
 import {
   Alert,
   Image,
-  Linking,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
 import { Clinic, Veterinarian } from '../types';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
+import { callPhone } from '../utils/phone';
 
 interface VetCardProps {
   veterinarian: Veterinarian;
@@ -34,8 +34,7 @@ const VetCard: React.FC<VetCardProps> = ({
     if (onCall) {
       onCall();
     } else {
-      const phoneNumber = veterinarian.phone.replace(/[^0-9]/g, '');
-      Linking.openURL(`tel:${phoneNumber}`);
+      callPhone(veterinarian.phone);
     }
   };
 

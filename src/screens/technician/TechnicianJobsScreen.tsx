@@ -13,6 +13,7 @@ import {
 } from '../../services/serviceRequestService';
 import { locationService } from '../../services/locationService';
 import { formatNpr, serviceIcon, STATUS_DISPLAY, isOpenStatus } from '../../components/serviceRequest/requestUi';
+import { cashSince, paidVisits, periodStarts, visitCash } from '../../components/serviceRequest/earnings';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -44,6 +45,7 @@ const TechnicianJobsScreen: React.FC = () => {
   const [switching, setSwitching] = useState(false);
   const [jobs, setJobs] = useState<ServiceRequest[]>([]);
   const [open, setOpen] = useState<AvailableRequest[]>([]);
+  const [monthCash, setMonthCash] = useState(0);
   const [listError, setListError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
@@ -65,6 +67,7 @@ const TechnicianJobsScreen: React.FC = () => {
         ['completed', 'paid', 'rated', 'disputed'].includes(r.status) && !r.technician_paid_at;
       setJobs(mine.filter((r) => r.technician_id === me.userId && (isOpenStatus(r.status) || needsCash(r))));
       setOpen(available);
+      setMonthCash(cashSince(paidVisits(mine, me.userId), periodStarts().month));
       setListError(null);
     } catch (e: any) {
       setListError(e?.message ?? 'Could not load requests');
@@ -198,6 +201,23 @@ const TechnicianJobsScreen: React.FC = () => {
           </View>
         )}
 
+        {status && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('TechnicianEarnings')}
+            className="bg-white rounded-xl border border-secondary-100 p-4 mb-4 flex-row items-center"
+            style={{ minHeight: 56 }}
+            accessibilityRole="button"
+            accessibilityLabel={`Earnings. ${formatNpr(monthCash)} collected this month`}
+          >
+            <Ionicons name="wallet-outline" size={22} color="#059669" />
+            <View className="flex-1 ml-3">
+              <Text className="text-base font-inter-semibold text-secondary-800">Earnings</Text>
+              <Text className="text-sm font-inter text-secondary-500">This month: {formatNpr(monthCash)}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
+          </TouchableOpacity>
+        )}
+
         {jobs.length > 0 && (
           <>
             <Text className="text-base font-inter-semibold text-secondary-700 mb-2">Your current jobs</Text>
@@ -217,7 +237,7 @@ const TechnicianJobsScreen: React.FC = () => {
                     {JOB_STATUS_LABEL[job.status] ?? STATUS_DISPLAY[job.status].label}
                   </Text>
                   <Text className="text-sm font-inter text-secondary-500" numberOfLines={1}>
-                    {job.address ?? 'Farmer location'} · {formatNpr(job.fee_npr + (job.medicine_cost_npr ?? 0))}
+                    {job.address ?? 'Farmer location'} · {formatNpr(visitCash(job))}
                   </Text>
                 </View>
                 <Ionicons name="chevron-forward" size={20} color="#94a3b8" />
