@@ -18,7 +18,7 @@ export class SupabaseAppointmentService {
 
     return {
       id: row.id,
-      petId: row.pet_id,
+      petId: row.pet_id == null ? '' : String(row.pet_id),
       veterinarianId: row.veterinarian_id ?? '',
       clinicId: row.clinic_id ?? '',
       ownerId: row.owner_id ?? '',
@@ -111,7 +111,7 @@ export class SupabaseAppointmentService {
   }): Promise<Appointment> {
     try {
       const insertData: AppointmentInsert = {
-        pet_id: appointmentData.pet_id,
+        pet_id: Number(appointmentData.pet_id),
         veterinarian_id: appointmentData.veterinarian_id,
         clinic_id: appointmentData.clinic_id,
         owner_id: appointmentData.owner_id,
@@ -437,7 +437,6 @@ export class SupabaseAppointmentService {
       // Update status to cancelled with reason
       const updateData: AppointmentUpdate = {
         status: 'cancelled',
-        updated_at: new Date().toISOString()
       };
 
       if (reason) {
@@ -489,16 +488,12 @@ export class SupabaseAppointmentService {
   async completeAppointment(
     appointmentId: string,
     vetId: string,
-    notes?: string,
-    prescription?: string[],
-    cost?: number
+    notes?: string
   ): Promise<Appointment> {
     try {
       const updateData: AppointmentUpdate = {
         status: 'completed',
         notes: notes || null,
-        prescription: prescription || null,
-        cost: cost || null,
       };
 
       const { data, error } = await supabase

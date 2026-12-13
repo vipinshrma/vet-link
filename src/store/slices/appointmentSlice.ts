@@ -63,11 +63,17 @@ export const bookAppointment = createAsyncThunk(
   'appointments/book',
   async (appointmentData: AppointmentForm & { veterinarianId: string; clinicId: string; userId: string }, { rejectWithValue }) => {
     try {
+      const [startTime, endTime] = appointmentData.timeSlotId.split('-');
       const appointment = await supabaseAppointmentService.createAppointment({
-        ...appointmentData,
-        ownerId: appointmentData.userId,
-        startTime: appointmentData.timeSlotId.split('-')[0] || '09:00',
-        endTime: appointmentData.timeSlotId.split('-')[1] || '09:30',
+        pet_id: appointmentData.petId,
+        appointment_date: new Date(appointmentData.date).toISOString(),
+        reason: appointmentData.reason,
+        notes: appointmentData.notes,
+        veterinarian_id: appointmentData.veterinarianId,
+        clinic_id: appointmentData.clinicId,
+        owner_id: appointmentData.userId,
+        start_time: startTime || '09:00',
+        end_time: endTime || '09:30',
       });
       // Serialize dates before returning to Redux
       return serializeAppointment(appointment);

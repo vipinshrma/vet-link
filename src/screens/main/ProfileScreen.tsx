@@ -65,8 +65,9 @@ const ProfileScreen: React.FC = () => {
             // Check if veterinarian has schedule setup
             if (vetProfile) {
               try {
-                const schedule = await supabaseScheduleService.getSchedule(user.id);
-                setHasSchedule(!!schedule && Object.keys(schedule.weeklySchedule || {}).length > 0);
+                // Every day comes back, so "set up" means at least one working day.
+                const schedule = await supabaseScheduleService.getVeterinarianSchedule(user.id);
+                setHasSchedule(Object.values(schedule).some((day) => day.isWorking));
               } catch (scheduleError) {
                 setHasSchedule(false);
               }

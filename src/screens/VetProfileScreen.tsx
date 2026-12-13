@@ -663,7 +663,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
             </TouchableOpacity>
           </View>
           
-          {Object.entries(clinic?.openingHours || {}).map(([day, schedule]) => (
+          {Object.entries(clinic?.hours || {}).map(([day, schedule]) => (
             <View key={day} className="flex-row justify-between py-2">
               <Text className="text-gray-900 font-medium capitalize">{day}</Text>
               <Text className="text-gray-600">
