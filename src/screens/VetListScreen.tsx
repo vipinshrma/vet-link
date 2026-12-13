@@ -111,7 +111,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
       // Get current location coordinates if available
       const locationParams = userLocation?.latitude && userLocation?.longitude
         ? { latitude: userLocation.latitude, longitude: userLocation.longitude }
-        : null;
+        : undefined;
 
       const allVets = await supabaseVetService.getAllVeterinarians(locationParams);
       
@@ -546,7 +546,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
             <View className="flex-row">
               {userLocation && filters.radius < 25 && (
                 <View className="bg-purple-100 px-3 py-1 rounded-full mr-2">
-                  <Text className="text-purple-800 text-sm">Within {filters.radius} mi</Text>
+                  <Text className="text-purple-800 text-sm">Within {filters.radius} km</Text>
                 </View>
               )}
               {filters.specialties.map(specialty => (
@@ -591,7 +591,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
             <View className="mx-4 mt-2 mb-1 flex-row items-start rounded-xl bg-primary-50 px-4 py-3">
               <Ionicons name="information-circle-outline" size={18} color="#0369a1" style={{ marginTop: 1 }} />
               <Text className="ml-2 flex-1 text-sm font-inter text-primary-700">
-                No vets within {filters.radius} miles. Showing the nearest ones instead.
+                No vets within {filters.radius} km. Showing the nearest ones instead.
               </Text>
             </View>
           ) : null
@@ -675,7 +675,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
                   Distance Range
                 </Text>
                 <Text className="text-sm text-gray-600 mb-3">
-                  Show vets within {filters.radius} miles
+                  Show vets within {filters.radius} km
                 </Text>
                 <View className="flex-row flex-wrap">
                   {[5, 10, 15, 25, 50].map(radius => (
@@ -701,7 +701,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
                           ? 'text-white'
                           : 'text-gray-700'
                       }`}>
-                        {radius} mi
+                        {radius} km
                       </Text>
                     </TouchableOpacity>
                   ))}

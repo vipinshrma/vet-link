@@ -19,6 +19,7 @@ import { AppDispatch } from '../../store';
 import { registerUser } from '../../store/slices/authSlice';
 import { AuthStackParamList, RegisterForm } from '../../types';
 import FormField from '../../components/forms/FormField';
+import { NEPAL_PHONE_ERROR, NEPAL_PHONE_PLACEHOLDER, normalizeNepalPhone } from '../../utils/phone';
 
 type RegisterNavigationProp = NativeStackNavigationProp<AuthStackParamList, 'Register'>;
 
@@ -60,8 +61,8 @@ const RegisterScreen: React.FC = () => {
     // Phone validation
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
-    } else if (!/^\+?[\d\s\-\(\)]+$/.test(formData.phone)) {
-      newErrors.phone = 'Phone number is invalid';
+    } else if (!normalizeNepalPhone(formData.phone)) {
+      newErrors.phone = NEPAL_PHONE_ERROR;
     }
 
     // Password validation
@@ -92,7 +93,7 @@ const RegisterScreen: React.FC = () => {
       const registerData = {
         name: formData.name,
         email: formData.email,
-        phone: formData.phone,
+        phone: normalizeNepalPhone(formData.phone) ?? formData.phone.trim(),
         password: formData.password,
         userType: formData.userType,
       };
@@ -203,7 +204,7 @@ const RegisterScreen: React.FC = () => {
           <View className="gap-5">
             <FormField
               label="Full name"
-              placeholder="Jane Doe"
+              placeholder="Ram Bahadur Thapa"
               value={formData.name}
               onChangeText={updateField('name')}
               error={errors.name}
@@ -234,7 +235,7 @@ const RegisterScreen: React.FC = () => {
             <FormField
               ref={phoneRef}
               label="Phone number"
-              placeholder="+1 555 123 4567"
+              placeholder={NEPAL_PHONE_PLACEHOLDER}
               value={formData.phone}
               onChangeText={updateField('phone')}
               error={errors.phone}

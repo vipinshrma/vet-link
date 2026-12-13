@@ -120,6 +120,9 @@ export class SupabaseScheduleService {
         .from('veterinarian_schedules')
         .upsert({
           ...updateData,
+          // Same values as in updateData; restated so the required upsert keys are typed.
+          veterinarian_id: veterinarianId,
+          day_of_week: dayOfWeek,
           updated_at: new Date().toISOString(),
         }, {
           onConflict: 'veterinarian_id,day_of_week'
@@ -156,6 +159,9 @@ export class SupabaseScheduleService {
           slotDuration: daySchedule.slotDuration,
           isActive: true,
         }),
+        // Same values as above; restated so the required upsert keys are typed.
+        veterinarian_id: veterinarianId,
+        day_of_week: daySchedule.dayOfWeek,
         updated_at: new Date().toISOString(),
       }));
 
@@ -249,14 +255,14 @@ export class SupabaseScheduleService {
         id: data.id,
         veterinarianId: data.veterinarian_id,
         exceptionDate: data.exception_date,
-        exceptionType: data.exception_type,
-        startTime: data.start_time,
-        endTime: data.end_time,
-        breakStartTime: data.break_start_time,
-        breakEndTime: data.break_end_time,
-        slotDuration: data.slot_duration,
-        notes: data.notes,
-        createdAt: data.created_at,
+        exceptionType: data.exception_type as ScheduleException['exceptionType'],
+        startTime: data.start_time ?? undefined,
+        endTime: data.end_time ?? undefined,
+        breakStartTime: data.break_start_time ?? undefined,
+        breakEndTime: data.break_end_time ?? undefined,
+        slotDuration: data.slot_duration ?? undefined,
+        notes: data.notes ?? undefined,
+        createdAt: data.created_at ?? '',
       };
     } catch (error) {
       console.error('Error in addScheduleException:', error);

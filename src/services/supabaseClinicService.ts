@@ -1,11 +1,50 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { Clinic, DatabaseHours, OpeningHours } from '../types';
-import { Database } from './supabaseTypes';
+import { Database, Json } from './supabaseTypes';
 import { supabaseVetService } from './supabaseVetService';
 
 type ClinicRow = Database['public']['Tables']['clinics']['Row'];
 type ClinicInsert = Database['public']['Tables']['clinics']['Insert'];
 type ClinicUpdate = Database['public']['Tables']['clinics']['Update'];
+
+// clinic_managers is not in the live schema (see supabaseTypes), so these calls fail at runtime
+// until it is created. This describes the shape the code expects, keeping the queries type-checked.
+type ClinicManagerRow = {
+  id: string;
+  clinic_id: string;
+  veterinarian_id: string;
+  role: 'owner' | 'manager' | 'editor';
+  permissions: Json | null;
+  created_at: string | null;
+  updated_at: string | null;
+};
+
+type ClinicManagersDatabase = {
+  __InternalSupabase: Database['__InternalSupabase'];
+  public: Omit<Database['public'], 'Tables'> & {
+    Tables: Database['public']['Tables'] & {
+      clinic_managers: {
+        Row: ClinicManagerRow;
+        Insert: Omit<ClinicManagerRow, 'id' | 'role' | 'permissions' | 'created_at' | 'updated_at'> &
+          Partial<ClinicManagerRow>;
+        Update: Partial<ClinicManagerRow>;
+        Relationships: [
+          {
+            foreignKeyName: 'clinic_managers_veterinarian_id_fkey';
+            columns: ['veterinarian_id'];
+            isOneToOne: false;
+            referencedRelation: 'veterinarians';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+    };
+  };
+};
+
+// Same client instance; only the compile-time schema differs.
+const clinicManagersClient = supabase as unknown as SupabaseClient<ClinicManagersDatabase>;
 
 export class SupabaseClinicService {
   // Convert database hours to app format
@@ -62,11 +101,11 @@ export class SupabaseClinicService {
     return {
       id: row.id,
       name: row.name,
-      address: row.address,
-      city: row.city,
-      state: row.state,
-      zip_code: row.zip_code,
-      phone: row.phone,
+      address: row.address ?? '',
+      city: row.city ?? '',
+      state: row.state ?? '',
+      zip_code: row.zip_code ?? '',
+      phone: row.phone ?? '',
       email: row.email || undefined,
       website: row.website || undefined,
       coordinates: {
@@ -78,15 +117,15 @@ export class SupabaseClinicService {
       services: row.services || [],
       hours: this.convertDatabaseToAppHours((row as any).hours || (row as any).opening_hours),
       photos: row.photos || [],
-      rating: row.rating,
-      reviewCount: row.review_count,
+      rating: row.rating ?? 0,
+      reviewCount: row.review_count ?? 0,
       description: (row as any).description || undefined,
       emergencyContact: (row as any).emergency_contact || undefined,
       licenseNumber: (row as any).license_number || undefined,
       insuranceAccepted: (row as any).insurance_accepted || [],
       paymentMethods: (row as any).payment_methods || ['cash', 'credit-card', 'debit-card'],
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
+      createdAt: row.created_at ?? '',
+      updatedAt: row.updated_at ?? '',
     };
   }
 
@@ -418,7 +457,7 @@ export class SupabaseClinicService {
         address: clinicData.address,
         city: clinicData.city,
         state: clinicData.state,
-        zip_code: clinicData.zip_code,
+        zip_code: clinicData.zip_code || null,
         phone: clinicData.phone,
         email: clinicData.email || null,
         website: clinicData.website || null,
@@ -509,7 +548,7 @@ export class SupabaseClinicService {
     permissions: any;
   }> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await clinicManagersClient
         .from('clinic_managers')
         .select('role, permissions')
         .eq('veterinarian_id', veterinarianId)
@@ -607,7 +646,7 @@ export class SupabaseClinicService {
         manage_staff: role === 'owner'
       };
 
-      const { error } = await supabase
+      const { error } = await clinicManagersClient
         .from('clinic_managers')
         .insert({
           clinic_id: clinicId,
@@ -629,7 +668,7 @@ export class SupabaseClinicService {
   // Get all managers for a clinic
   async getClinicManagers(clinicId: string): Promise<any[]> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await clinicManagersClient
         .from('clinic_managers')
         .select(`
           *,

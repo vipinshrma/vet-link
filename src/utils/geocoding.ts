@@ -47,5 +47,5 @@ export async function resolveClinicCoordinates(
   address: { address: string; city: string; state: string }
 ): Promise<Coordinates | null> {
   if (picked) return picked;
-  return geocodeAddress([address.address, address.city, address.state].filter(Boolean).join(', '));
+  return geocodeAddress([address.address, address.city, address.state].filter(Boolean).join(', '), { country: 'np' });
 }

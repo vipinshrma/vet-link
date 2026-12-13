@@ -20,7 +20,7 @@ export const getCompleteVetData = (veterinarianId: string) => {
   const veterinarian = getVeterinarianById(veterinarianId);
   if (!veterinarian) return null;
 
-  const clinic = getClinicById(veterinarian.clinicId);
+  const clinic = getClinicById(veterinarian.clinic_id);
   const reviews = getReviewsByVeterinarian(veterinarianId);
 
   return {
@@ -120,8 +120,8 @@ export const validateMockData = () => {
 
   // Check that all veterinarians have valid clinic IDs
   mockVeterinarians.forEach(vet => {
-    if (!getClinicById(vet.clinicId)) {
-      errors.push(`Veterinarian ${vet.name} (${vet.id}) has invalid clinic ID: ${vet.clinicId}`);
+    if (!getClinicById(vet.clinic_id)) {
+      errors.push(`Veterinarian ${vet.name} (${vet.id}) has invalid clinic ID: ${vet.clinic_id}`);
     }
   });
 

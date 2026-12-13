@@ -367,9 +367,7 @@ class LocationService {
   /**
    * Filter vets by those with open clinics
    */
-  filterOpenVets(
-    vets: Array<Veterinarian & { clinic: Clinic }>
-  ): Array<Veterinarian & { clinic: Clinic }> {
+  filterOpenVets<T extends Veterinarian & { clinic: Clinic }>(vets: T[]): T[] {
     return vets.filter(vet => this.isClinicOpen(vet.clinic));
   }
 

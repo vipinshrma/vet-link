@@ -1,4 +1,4 @@
-import { User, LoginForm, RegisterForm } from '../types';
+import { User, LoginForm, RegisterForm, UserType } from '../types';
 import { supabase } from '../config/supabase';
 
 class AuthService {
@@ -31,10 +31,10 @@ class AuthService {
       id: data.user.id,
       email: data.user.email!,
       name: profile.name,
-      phone: profile.phone,
-      userType: profile.user_type,
-      createdAt: new Date(data.user.created_at!),
-      updatedAt: new Date(),
+      phone: profile.phone ?? undefined,
+      userType: profile.user_type as UserType,
+      createdAt: new Date(data.user.created_at!).toISOString(),
+      updatedAt: new Date().toISOString(),
     };
   }
 
@@ -73,8 +73,8 @@ class AuthService {
       name: userData.name,
       phone: userData.phone,
       userType: userData.userType,
-      createdAt: new Date(data.user.created_at!),
-      updatedAt: new Date(),
+      createdAt: new Date(data.user.created_at!).toISOString(),
+      updatedAt: new Date().toISOString(),
     };
   }
 
@@ -107,10 +107,10 @@ class AuthService {
       id: user.id,
       email: user.email!,
       name: profile.name,
-      phone: profile.phone,
-      userType: profile.user_type,
-      createdAt: new Date(user.created_at!),
-      updatedAt: new Date(),
+      phone: profile.phone ?? undefined,
+      userType: profile.user_type as UserType,
+      createdAt: new Date(user.created_at!).toISOString(),
+      updatedAt: new Date().toISOString(),
     };
   }
 
@@ -147,10 +147,10 @@ class AuthService {
       id: user.id,
       email: user.email!,
       name: data.name,
-      phone: data.phone,
-      userType: data.user_type,
-      createdAt: new Date(user.created_at!),
-      updatedAt: new Date(),
+      phone: data.phone ?? undefined,
+      userType: data.user_type as UserType,
+      createdAt: new Date(user.created_at!).toISOString(),
+      updatedAt: new Date().toISOString(),
     };
   }
 }

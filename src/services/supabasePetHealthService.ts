@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import {
   OwnerNote,
@@ -6,6 +7,64 @@ import {
   PetPrescription,
   Vaccination,
 } from '../types';
+
+// The health tables and RPCs below are not in the live schema yet (see supabaseTypes), so every
+// call here may fail and fall back to mock data. These types describe the shapes this service
+// expects once they exist, so the queries stay type-checked without loosening the main client.
+type OptionalTable<Row extends Record<string, unknown>> = {
+  Row: Row;
+  Insert: Partial<Row>;
+  Update: Partial<Row>;
+  Relationships: [];
+};
+
+type PetHealthDatabase = {
+  __InternalSupabase: { PostgrestVersion: '12.2.12' };
+  public: {
+    Tables: {
+      vaccinations: OptionalTable<{
+        id: string;
+        pet_id: string;
+        vaccine_name: string;
+        administered_date: string;
+        next_due_date: string | null;
+        veterinarian_id: string;
+      }>;
+      prescriptions: OptionalTable<{
+        id: string;
+        pet_id: string;
+        medication_name: string;
+        dosage: string;
+        frequency: string;
+        duration_days: number | null;
+        instructions: string | null;
+        status: PetPrescription['status'];
+        prescribed_date: string;
+        veterinarian_id: string | null;
+        end_date: string | null;
+      }>;
+      owner_notes: OptionalTable<{
+        id: string;
+        pet_id: string;
+        owner_id: string;
+        note: string;
+        note_type: OwnerNote['noteType'] | null;
+        created_at: string;
+        updated_at: string;
+      }>;
+    };
+    Views: { [_ in never]: never };
+    Functions: {
+      get_pet_health_overview: { Args: { pet_id: string }; Returns: PetHealthOverview };
+      get_pet_health_timeline: { Args: { pet_id: string }; Returns: PetTimelineEntry[] };
+    };
+    Enums: { [_ in never]: never };
+    CompositeTypes: { [_ in never]: never };
+  };
+};
+
+// Same client instance; only the compile-time schema differs.
+const healthClient = supabase as unknown as SupabaseClient<PetHealthDatabase>;
 
 interface MockPetHealthData {
   overview: PetHealthOverview;
@@ -149,7 +208,7 @@ class SupabasePetHealthService {
 
   async fetchOverview(petId: string): Promise<PetHealthOverview> {
     try {
-      const { data, error } = await supabase.rpc('get_pet_health_overview', { pet_id: petId });
+      const { data, error } = await healthClient.rpc('get_pet_health_overview', { pet_id: petId });
       if (error) {
         throw error;
       }
@@ -164,7 +223,7 @@ class SupabasePetHealthService {
 
   async fetchTimeline(petId: string): Promise<PetTimelineEntry[]> {
     try {
-      const { data, error } = await supabase.rpc('get_pet_health_timeline', { pet_id: petId });
+      const { data, error } = await healthClient.rpc('get_pet_health_timeline', { pet_id: petId });
       if (error) {
         throw error;
       }
@@ -179,7 +238,7 @@ class SupabasePetHealthService {
 
   async fetchVaccinations(petId: string): Promise<Vaccination[]> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await healthClient
         .from('vaccinations')
         .select('*')
         .eq('pet_id', petId)
@@ -194,7 +253,7 @@ class SupabasePetHealthService {
           id: record.id,
           name: record.vaccine_name,
           date: record.administered_date,
-          nextDue: record.next_due_date,
+          nextDue: record.next_due_date ?? undefined,
           veterinarianId: record.veterinarian_id,
         }));
       }
@@ -206,7 +265,7 @@ class SupabasePetHealthService {
 
   async fetchPrescriptions(petId: string): Promise<PetPrescription[]> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await healthClient
         .from('prescriptions')
         .select('*')
         .eq('pet_id', petId)
@@ -222,12 +281,12 @@ class SupabasePetHealthService {
           medicationName: record.medication_name,
           dosage: record.dosage,
           frequency: record.frequency,
-          durationDays: record.duration_days,
-          instructions: record.instructions,
+          durationDays: record.duration_days ?? undefined,
+          instructions: record.instructions ?? undefined,
           status: record.status,
           prescribedDate: record.prescribed_date,
-          veterinarianId: record.veterinarian_id,
-          followUpDate: record.end_date,
+          veterinarianId: record.veterinarian_id ?? undefined,
+          followUpDate: record.end_date ?? undefined,
         }));
       }
     } catch (error) {
@@ -238,7 +297,7 @@ class SupabasePetHealthService {
 
   async fetchOwnerNotes(petId: string): Promise<OwnerNote[]> {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await healthClient
         .from('owner_notes')
         .select('*')
         .eq('pet_id', petId)

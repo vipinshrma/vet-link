@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { supabase } from '../config/supabase';
+import { Json } from './supabaseTypes';
 
 export type SecurityActivityType =
   | 'password_changed'
@@ -18,14 +19,15 @@ export type SecurityActivityType =
   | 'privacy_setting_changed'
   | 'session_terminated';
 
+// Matches the security_activity_log row shape (see supabaseTypes).
 export interface SecurityActivity {
-  id: string;
-  user_id: string;
-  activity_type: SecurityActivityType;
+  id: number;
+  user_id: string | null;
+  activity_type: SecurityActivityType | null;
   ip_address: string | null;
   user_agent: string | null;
-  device_info: any | null;
-  metadata: any | null;
+  device_info: Json | null;
+  metadata: Json | null;
   created_at: string;
 }
 

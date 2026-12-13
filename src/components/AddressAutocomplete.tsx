@@ -57,10 +57,12 @@ interface AddressAutocompleteProps {
   inputStyle?: any;
   debounceMs?: number;
   limit?: number;
-  countries?: string[]; // ISO country codes (e.g., ['us', 'ca'])
+  countries?: string[]; // ISO country codes, defaults to Nepal (['np'])
   onFocus?: () => void;
   scrollToInput?: () => void;
 }
+
+const NEPAL_ONLY = ['np'];
 
 const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   value,
@@ -72,7 +74,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   inputStyle,
   debounceMs = 300,
   limit = 5,
-  countries,
+  countries = NEPAL_ONLY,
   onFocus,
   scrollToInput,
 }) => {
@@ -80,7 +82,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   const [results, setResults] = useState<AddressResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const debounceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputRef = useRef<TextInput>(null);
   const containerRef = useRef<View>(null);
 
@@ -110,7 +112,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
       } else if (ctx.id.startsWith('region')) {
         state = ctx.short_code || ctx.text;
       } else if (ctx.id.startsWith('district')) {
-        // India uses district, state hierarchy
+        // Nepal results can come as municipality within a district
         if (!city) city = ctx.text;
       } else if (ctx.id.startsWith('postcode')) {
         zipCode = ctx.text;
@@ -119,7 +121,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
       }
     });
 
-    // For India and some other countries, context structure might be different
+    // Some results (e.g. rural Nepal) have a thin context
     // Try to parse from place_name if context doesn't have the info
     if (!street && result.place_name) {
       const parts = result.place_name.split(',');
@@ -347,7 +349,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
     
     return (
       <TouchableOpacity
-        style={[styles.resultItem, isAddress && styles.addressResultItem]}
+        style={styles.resultItem}
         onPress={() => handleSelect(item)}
         accessibilityRole="button"
         accessibilityLabel={`Select address: ${item.place_name}`}
@@ -359,12 +361,12 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
           style={styles.resultIcon} 
         />
         <View style={styles.resultContent}>
-          <Text style={[styles.resultMainText, isAddress && styles.addressResultText]} numberOfLines={2}>
+          <Text style={styles.resultMainText} numberOfLines={2}>
             {addressNumber && `${addressNumber}, `}
             {item.place_name}
           </Text>
           {isAddress && (
-            <Text style={styles.addressLabel}>Exact Address</Text>
+            <Text>Exact Address</Text>
           )}
           {!isAddress && item.properties?.accuracy && (
             <Text style={styles.resultSubText}>{item.properties.accuracy}</Text>

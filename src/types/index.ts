@@ -306,8 +306,9 @@ export interface UserLocation {
   address?: string;
   city?: string;
   state?: string;
-  latitude: number;
-  longitude: number;
+  // Not set by locationService (it fills `coordinates`); kept optional for older readers.
+  latitude?: number;
+  longitude?: number;
 }
 
 // Search Types

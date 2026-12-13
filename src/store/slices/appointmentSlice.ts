@@ -89,9 +89,13 @@ export const cancelAppointment = createAsyncThunk(
   }
 );
 
-export const rescheduleAppointment = createAsyncThunk(
+export const rescheduleAppointment = createAsyncThunk<
+  Appointment,
+  { appointmentId: string; newDate: Date; newTimeSlotId: string },
+  { rejectValue: string }
+>(
   'appointments/reschedule',
-  async (params: { appointmentId: string; newDate: Date; newTimeSlotId: string }, { rejectWithValue }) => {
+  async (params, { rejectWithValue }) => {
     try {
       // This would need to be implemented in supabaseAppointmentService
       // For now, throw an error or implement the method

@@ -1,5 +1,6 @@
 import { supabase } from '../config/supabase';
 import { Coordinates, geocodeAddress } from '../utils/geocoding';
+import { isValidNepalPhone, NEPAL_PHONE_ERROR, normalizeNepalPhone } from '../utils/phone';
 
 // How a vet works and where requests are matched from. Mirrors scripts/db/vet-practice.sql:
 // a clinic vet is matched from the clinic, a farm-visit vet from base_latitude/longitude,
@@ -98,6 +99,9 @@ export async function loadPractice(userId: string): Promise<LoadedPractice> {
 /** The first problem with the form, worded for the vet, or null when it can be saved. */
 export function practiceProblem(form: PracticeForm): string | null {
   if (form.workType === 'clinic' && !form.clinicName.trim()) return 'Please enter your clinic name.';
+  if (form.workType === 'clinic' && form.clinicPhone.trim() && !isValidNepalPhone(form.clinicPhone)) {
+    return `Clinic phone: ${NEPAL_PHONE_ERROR}.`;
+  }
   if (!form.pickedCoordinates && (!form.municipality.trim() || !form.district.trim())) {
     return form.workType === 'clinic'
       ? 'Please enter the municipality and district of your clinic, or use your current location.'
@@ -140,7 +144,7 @@ export async function savePractice(
       address: form.street.trim() || null,
       city: form.municipality.trim() || null,
       state: form.district.trim() || null,
-      phone: form.clinicPhone.trim() || null,
+      phone: normalizeNepalPhone(form.clinicPhone) ?? (form.clinicPhone.trim() || null),
       latitude: coordinates.latitude,
       longitude: coordinates.longitude,
       services: profile.specialties,

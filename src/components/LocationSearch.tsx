@@ -91,6 +91,8 @@ const LocationSearch: React.FC<LocationSearchProps> = ({ onSelect, value, onFocu
                 limit: '8', // Increased limit for better results
                 // Prioritize addresses first, then POIs, then places
                 types: 'address,poi,place,locality,neighborhood,postcode',
+                // The app serves Nepal only
+                country: 'np',
                 // Enable proximity bias for more relevant results
                 // bbox: optional bounding box can be added here
             });

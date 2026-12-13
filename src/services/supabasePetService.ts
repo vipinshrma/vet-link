@@ -145,7 +145,7 @@ class SupabasePetService {
       const { data, error } = await supabase
         .from('pets')
         .update(updateData)
-        .eq('id', petId)
+        .filter('id', 'eq', petId) // pets.id is bigint; app ids are strings (same query as .eq)
         .eq('owner_id', user.id) // Ensure user owns the pet
         .select()
         .single();
@@ -181,7 +181,7 @@ class SupabasePetService {
       const { error } = await supabase
         .from('pets')
         .delete()
-        .eq('id', petId)
+        .filter('id', 'eq', petId)
         .eq('owner_id', user.id); // Ensure user owns the pet
 
       if (error) {
@@ -213,7 +213,7 @@ class SupabasePetService {
           photo_url: publicUrl,
           updated_at: new Date().toISOString()
         })
-        .eq('id', petId)
+        .filter('id', 'eq', petId)
         .eq('owner_id', user.id); // Ensure user owns the pet
 
       if (updateError) {
@@ -301,7 +301,7 @@ class SupabasePetService {
       const { data, error } = await supabase
         .from('pets')
         .select('*')
-        .eq('id', petId)
+        .filter('id', 'eq', petId)
         .single();
 
       if (error) {

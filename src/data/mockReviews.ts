@@ -10,7 +10,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-1',
     rating: 5,
     comment: 'Dr. Johnson was absolutely wonderful with my golden retriever. She took the time to explain everything and made both me and my dog feel comfortable. The clinic is clean and well-organized.',
-    createdAt: new Date('2024-01-10')
+    createdAt: '2024-01-10'
   },
   {
     id: 'review-2',
@@ -20,7 +20,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-2',
     rating: 5,
     comment: 'Excellent care for my cat\'s annual checkup. Dr. Johnson is very knowledgeable and gentle. The staff is friendly and efficient. Highly recommend!',
-    createdAt: new Date('2024-01-08')
+    createdAt: '2024-01-08'
   },
   {
     id: 'review-3',
@@ -30,7 +30,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-3',
     rating: 4,
     comment: 'Great experience overall. Dr. Johnson was thorough in her examination. The only downside was the wait time, but the quality of care made up for it.',
-    createdAt: new Date('2024-01-05')
+    createdAt: '2024-01-05'
   },
 
   // Reviews for Dr. Michael Chen (vet-2) - Emergency vet
@@ -42,7 +42,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-4',
     rating: 5,
     comment: 'Dr. Chen saved my dog\'s life during an emergency. His quick thinking and expertise were incredible. The emergency team was professional and caring during a very stressful time.',
-    createdAt: new Date('2024-01-12')
+    createdAt: '2024-01-12'
   },
   {
     id: 'review-5',
@@ -52,7 +52,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-5',
     rating: 5,
     comment: 'Brought my cat in for emergency surgery. Dr. Chen and his team were amazing. They kept me informed throughout the procedure and provided excellent post-op care.',
-    createdAt: new Date('2024-01-09')
+    createdAt: '2024-01-09'
   },
   {
     id: 'review-6',
@@ -62,7 +62,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-6',
     rating: 4,
     comment: 'Emergency visit was handled well. Dr. Chen was knowledgeable and the facilities were top-notch. The cost was high, but expected for emergency care.',
-    createdAt: new Date('2024-01-06')
+    createdAt: '2024-01-06'
   },
 
   // Reviews for Dr. Emily Rodriguez (vet-3) - Cardiologist
@@ -74,7 +74,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-7',
     rating: 5,
     comment: 'Dr. Rodriguez is an exceptional cardiologist. She diagnosed my dog\'s heart condition and created an excellent treatment plan. Her expertise is evident.',
-    createdAt: new Date('2024-01-14')
+    createdAt: '2024-01-14'
   },
   {
     id: 'review-8',
@@ -84,7 +84,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-8',
     rating: 5,
     comment: 'Outstanding care for my senior cat. Dr. Rodriguez is patient, thorough, and genuinely cares about animals. The clinic has state-of-the-art equipment.',
-    createdAt: new Date('2024-01-11')
+    createdAt: '2024-01-11'
   },
   {
     id: 'review-9',
@@ -94,7 +94,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-9',
     rating: 5,
     comment: 'Best veterinary cardiologist in the city. Dr. Rodriguez\'s treatment saved my dog\'s life. The staff is professional and the facility is excellent.',
-    createdAt: new Date('2024-01-07')
+    createdAt: '2024-01-07'
   },
 
   // Reviews for Dr. James Park (vet-4) - Surgeon
@@ -106,7 +106,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-10',
     rating: 4,
     comment: 'Dr. Park performed surgery on my dog\'s leg. The procedure went well and recovery was smooth. He explained everything clearly and was very professional.',
-    createdAt: new Date('2024-01-13')
+    createdAt: '2024-01-13'
   },
   {
     id: 'review-11',
@@ -116,7 +116,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-11',
     rating: 5,
     comment: 'Excellent surgical skills. Dr. Park removed a tumor from my cat successfully. The follow-up care was thorough and my pet recovered perfectly.',
-    createdAt: new Date('2024-01-04')
+    createdAt: '2024-01-04'
   },
 
   // Reviews for Dr. Lisa Thompson (vet-5) - Dermatologist
@@ -128,7 +128,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-12',
     rating: 5,
     comment: 'Dr. Thompson finally solved my dog\'s chronic skin issues. Her expertise in dermatology is impressive. The treatment plan worked perfectly.',
-    createdAt: new Date('2024-01-15')
+    createdAt: '2024-01-15'
   },
   {
     id: 'review-13',
@@ -138,7 +138,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-13',
     rating: 4,
     comment: 'Good experience with my cat\'s allergy treatment. Dr. Thompson was knowledgeable, though it took a few visits to find the right solution.',
-    createdAt: new Date('2024-01-03')
+    createdAt: '2024-01-03'
   },
 
   // Reviews for Dr. Robert Kim (vet-6) - General practice
@@ -150,7 +150,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-14',
     rating: 4,
     comment: 'Dr. Kim provides solid general care. My pets always receive good treatment. The clinic is conveniently located and staff is friendly.',
-    createdAt: new Date('2024-01-16')
+    createdAt: '2024-01-16'
   },
   {
     id: 'review-15',
@@ -160,7 +160,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-15',
     rating: 4,
     comment: 'Reliable veterinary care. Dr. Kim is thorough with examinations and dental cleanings. Good value for the services provided.',
-    createdAt: new Date('2024-01-02')
+    createdAt: '2024-01-02'
   },
 
   // Reviews for Dr. Amanda Foster (vet-7) - Emergency
@@ -172,7 +172,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-16',
     rating: 5,
     comment: 'Dr. Foster handled my pet\'s poisoning emergency expertly. Quick response, excellent treatment, and compassionate care during a crisis.',
-    createdAt: new Date('2024-01-17')
+    createdAt: '2024-01-17'
   },
   {
     id: 'review-17',
@@ -182,7 +182,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-17',
     rating: 4,
     comment: 'Professional emergency care. Dr. Foster was calm and efficient during our urgent visit. The facility is well-equipped for emergencies.',
-    createdAt: new Date('2024-01-01')
+    createdAt: '2024-01-01'
   },
 
   // Reviews for Dr. David Martinez (vet-8) - Behavioral medicine
@@ -194,7 +194,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-18',
     rating: 5,
     comment: 'Dr. Martinez transformed my aggressive rescue dog through behavioral therapy. His holistic approach and patience made all the difference.',
-    createdAt: new Date('2024-01-18')
+    createdAt: '2024-01-18'
   },
   {
     id: 'review-19',
@@ -204,7 +204,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-19',
     rating: 5,
     comment: 'Excellent behavioral consultation. Dr. Martinez helped with my cat\'s anxiety issues using natural and alternative methods. Highly recommended.',
-    createdAt: new Date('2023-12-28')
+    createdAt: '2023-12-28'
   },
 
   // Reviews for Dr. Jennifer Lee (vet-9) - Pediatric care
@@ -216,7 +216,7 @@ export const mockReviews: Review[] = [
     appointmentId: 'appointment-20',
     rating: 4,
     comment: 'Dr. Lee is great with puppies and kittens. She provided excellent care for my new puppy\'s vaccinations and health check.',
-    createdAt: new Date('2024-01-19')
+    createdAt: '2024-01-19'
   }
 ];
 
@@ -243,7 +243,7 @@ export const getAverageRating = (veterinarianId: string): number => {
 
 export const getRecentReviews = (limit: number = 10): Review[] => {
   return [...mockReviews]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
     .slice(0, limit);
 };
 

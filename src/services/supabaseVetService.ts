@@ -79,13 +79,13 @@ export class SupabaseVetService {
       phone: row.profiles.phone || '',
       photoURL: ((row.profiles as any).photo_url as string | undefined) || row.profiles.photo_url || undefined,
       specialties: specialties,
-      experience: row.experience,
-      rating: row.rating,
-      reviewCount: row.review_count,
+      experience: row.experience ?? 0,
+      rating: row.rating ?? 0,
+      reviewCount: row.review_count ?? 0,
       clinic_id: row.clinic_id || '',
       availableSlots: this.generateTimeSlots(), // In real app, fetch from schedule table
-      createdAt: row.created_at,
-      updatedAt: row.updated_at,
+      createdAt: row.created_at ?? '',
+      updatedAt: row.updated_at ?? '',
     };
   }
 

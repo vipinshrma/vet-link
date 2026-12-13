@@ -25,7 +25,7 @@ export const SERVICE_ICONS: Record<string, IconName> = {
 
 export const serviceIcon = (code: string): IconName => SERVICE_ICONS[code] ?? 'medkit-outline';
 
-export const formatNpr = (amount: number): string => `Rs ${amount.toLocaleString('en-IN')}`;
+export { formatNpr } from '../../utils/money';
 
 /** What the farmer reads for each status, with the colour of its badge. */
 export const STATUS_DISPLAY: Record<RequestStatus, { label: string; tone: 'info' | 'success' | 'warning' | 'error' | 'neutral' }> = {

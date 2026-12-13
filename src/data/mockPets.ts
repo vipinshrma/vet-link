@@ -5,36 +5,36 @@ const mockVaccinations: Vaccination[] = [
   {
     id: 'vac-1',
     name: 'Rabies',
-    date: new Date('2023-06-15'),
-    nextDue: new Date('2024-06-15'),
+    date: '2023-06-15',
+    nextDue: '2024-06-15',
     veterinarianId: 'vet-1',
   },
   {
     id: 'vac-2',
     name: 'DHPP',
-    date: new Date('2023-05-20'),
-    nextDue: new Date('2024-05-20'),
+    date: '2023-05-20',
+    nextDue: '2024-05-20',
     veterinarianId: 'vet-1',
   },
   {
     id: 'vac-3',
     name: 'Bordetella',
-    date: new Date('2023-07-10'),
-    nextDue: new Date('2024-01-10'),
+    date: '2023-07-10',
+    nextDue: '2024-01-10',
     veterinarianId: 'vet-2',
   },
   {
     id: 'vac-4',
     name: 'FVRCP',
-    date: new Date('2023-04-25'),
-    nextDue: new Date('2024-04-25'),
+    date: '2023-04-25',
+    nextDue: '2024-04-25',
     veterinarianId: 'vet-3',
   },
   {
     id: 'vac-5',
     name: 'FeLV',
-    date: new Date('2023-08-12'),
-    nextDue: new Date('2024-08-12'),
+    date: '2023-08-12',
+    nextDue: '2024-08-12',
     veterinarianId: 'vet-3',
   },
 ];
@@ -56,8 +56,8 @@ export const mockPets: Pet[] = [
       'Minor ear infection treated - 2023-04-10',
     ],
     vaccinations: [mockVaccinations[0], mockVaccinations[1], mockVaccinations[2]],
-    createdAt: new Date('2021-03-15'),
-    updatedAt: new Date('2023-08-15'),
+    createdAt: '2021-03-15',
+    updatedAt: '2023-08-15',
   },
   {
     id: 'pet-2',
@@ -75,8 +75,8 @@ export const mockPets: Pet[] = [
       'Flea treatment - 2023-05-30',
     ],
     vaccinations: [mockVaccinations[3], mockVaccinations[4]],
-    createdAt: new Date('2022-01-20'),
-    updatedAt: new Date('2023-07-22'),
+    createdAt: '2022-01-20',
+    updatedAt: '2023-07-22',
   },
   {
     id: 'pet-3',
@@ -94,8 +94,8 @@ export const mockPets: Pet[] = [
       'Regular checkup - 2023-09-18',
     ],
     vaccinations: [mockVaccinations[0], mockVaccinations[1]],
-    createdAt: new Date('2019-08-12'),
-    updatedAt: new Date('2023-09-18'),
+    createdAt: '2019-08-12',
+    updatedAt: '2023-09-18',
   },
   {
     id: 'pet-4',
@@ -113,8 +113,8 @@ export const mockPets: Pet[] = [
       'First checkup - 2023-01-10',
     ],
     vaccinations: [mockVaccinations[0], mockVaccinations[1], mockVaccinations[2]],
-    createdAt: new Date('2023-01-05'),
-    updatedAt: new Date('2023-08-20'),
+    createdAt: '2023-01-05',
+    updatedAt: '2023-08-20',
   },
   {
     id: 'pet-5',
@@ -132,8 +132,8 @@ export const mockPets: Pet[] = [
       'Kidney health check - 2023-09-25',
     ],
     vaccinations: [mockVaccinations[3], mockVaccinations[4]],
-    createdAt: new Date('2018-05-22'),
-    updatedAt: new Date('2023-09-25'),
+    createdAt: '2018-05-22',
+    updatedAt: '2023-09-25',
   },
   {
     id: 'pet-6',
@@ -151,8 +151,8 @@ export const mockPets: Pet[] = [
       'Skin allergy treatment - 2023-08-08',
     ],
     vaccinations: [mockVaccinations[0], mockVaccinations[1]],
-    createdAt: new Date('2020-02-14'),
-    updatedAt: new Date('2023-08-08'),
+    createdAt: '2020-02-14',
+    updatedAt: '2023-08-08',
   },
 ];
 
@@ -176,8 +176,8 @@ export const getUpcomingVaccinations = (petId?: string): Vaccination[] => {
   pets.forEach(pet => {
     if (pet?.vaccinations) {
       pet.vaccinations.forEach(vaccination => {
-        if (vaccination.nextDue && vaccination.nextDue > new Date()) {
-          const daysDiff = Math.ceil((vaccination.nextDue.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+        if (vaccination.nextDue && new Date(vaccination.nextDue) > new Date()) {
+          const daysDiff = Math.ceil((new Date(vaccination.nextDue).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
           if (daysDiff <= 60) { // Due within 60 days
             upcoming.push(vaccination);
           }
@@ -187,7 +187,7 @@ export const getUpcomingVaccinations = (petId?: string): Vaccination[] => {
   });
   
   return upcoming.sort((a, b) => 
-    (a.nextDue?.getTime() || 0) - (b.nextDue?.getTime() || 0)
+    (a.nextDue ? new Date(a.nextDue).getTime() : 0) - (b.nextDue ? new Date(b.nextDue).getTime() : 0)
   );
 };
 

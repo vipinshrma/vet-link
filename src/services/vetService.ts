@@ -132,7 +132,7 @@ class VetService {
         )
       );
       const clinicIds = new Set(clinicsWithServices.map(c => c.id));
-      matchingVets = matchingVets.filter(vet => clinicIds.has(vet.clinicId));
+      matchingVets = matchingVets.filter(vet => clinicIds.has(vet.clinic_id));
       matchingClinics = matchingClinics.filter(clinic => clinicIds.has(clinic.id));
     }
 
@@ -249,7 +249,7 @@ class VetService {
     
     return specialtyVets.map(vet => ({
       ...vet,
-      clinic: getClinicById(vet.clinicId)!
+      clinic: getClinicById(vet.clinic_id)!
     }));
   }
 
@@ -278,7 +278,7 @@ class VetService {
     const vet = getVeterinarianById(vetId);
     if (!vet) return { isAvailable: false };
 
-    const clinic = getClinicById(vet.clinicId);
+    const clinic = getClinicById(vet.clinic_id);
     if (!clinic) return { isAvailable: false };
 
     const isOpen = locationService.isClinicOpen(clinic);
@@ -311,12 +311,10 @@ class VetService {
       return emergencyClinics
         .map(clinic => ({
           ...clinic,
-          distance: locationService.calculateDistance(
-            location.latitude,
-            location.longitude,
-            clinic.latitude,
-            clinic.longitude
-          )
+          distance: locationService.calculateDistance(location, {
+            latitude: clinic.latitude,
+            longitude: clinic.longitude,
+          })
         }))
         .filter(clinic => clinic.distance! <= radius)
         .sort((a, b) => a.distance! - b.distance!);

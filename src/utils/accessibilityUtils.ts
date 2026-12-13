@@ -3,7 +3,7 @@
  */
 
 import Constants from 'expo-constants';
-import { Clinic, Review, Veterinarian } from '../types';
+import { Clinic, OpeningHours, Review, Veterinarian } from '../types';
 
 /**
  * Generate accessibility labels for veterinarian cards
@@ -68,7 +68,7 @@ export const getDirectionsAccessibilityHint = (clinicName: string): string => {
  */
 export const getReviewAccessibilityLabel = (review: Review): string => {
   const rating = `${review.rating} star${review.rating !== 1 ? 's' : ''}`;
-  const date = review.createdAt.toLocaleDateString();
+  const date = new Date(review.createdAt).toLocaleDateString();
   
   return `Review: ${rating} rating. ${review.comment}. Posted on ${date}`;
 };
@@ -96,7 +96,8 @@ export const getTimeSlotAccessibilityLabel = (startTime: string, endTime: string
 /**
  * Generate accessibility labels for clinic hours
  */
-export const getClinicHoursAccessibilityLabel = (clinic: Clinic): string => {
+// Reads `openingHours`, which only the mock clinics carry (see ClinicWithHours in data/mockClinics).
+export const getClinicHoursAccessibilityLabel = (clinic: Clinic & { openingHours: OpeningHours }): string => {
   const today = new Date().toLocaleDateString('en', { weekday: 'long' }).toLowerCase() as keyof typeof clinic.openingHours;
   const todaySchedule = clinic.openingHours[today];
   

@@ -101,7 +101,7 @@ export const validateEmailWithMessage = (email: string): { valid: boolean; error
 export const suggestEmailFix = (email: string): string | null => {
   if (!email) return null;
 
-  const commonTypos = {
+  const commonTypos: Record<string, string> = {
     'gmai.com': 'gmail.com',
     'gmial.com': 'gmail.com',
     'gmal.com': 'gmail.com',

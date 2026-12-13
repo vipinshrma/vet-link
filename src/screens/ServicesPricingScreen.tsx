@@ -169,11 +169,11 @@ const ServicesPricingScreen: React.FC = () => {
               </View>
 
               <View>
-                <Text className="text-sm font-medium text-gray-700 mb-2">Price (Optional)</Text>
+                <Text className="text-sm font-medium text-gray-700 mb-2">Price in Rs (Optional)</Text>
                 <TextInput
                   value={service.price}
                   onChangeText={(value) => handleServiceChange(service.id, 'price', value)}
-                  placeholder="e.g., $50"
+                  placeholder="e.g., Rs 500"
                   keyboardType="decimal-pad"
                   className="bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900"
                   placeholderTextColor="#9ca3af"

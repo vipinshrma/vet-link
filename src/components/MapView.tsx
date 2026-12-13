@@ -24,8 +24,8 @@ interface VetMapViewProps {
 }
 
 const DEFAULT_REGION: MapRegion = {
-  latitude: 37.7749, // San Francisco
-  longitude: -122.4194,
+  latitude: 27.7172, // Kathmandu
+  longitude: 85.324,
   latitudeDelta: 0.0922,
   longitudeDelta: 0.0421,
 };
@@ -225,7 +225,7 @@ console.log("status",status)
         />
 
         {locationPermission && showUserLocation && (
-          <MapboxGL.UserLocation visible showsUserHeadingIndicator renderMode="native" />
+          <MapboxGL.UserLocation visible showsUserHeadingIndicator renderMode={MapboxGL.UserLocationRenderMode.Native} />
         )}
 
         {clinics.map((clinic) => {

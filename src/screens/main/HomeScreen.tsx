@@ -1,16 +1,21 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
+import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
+import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
 import { supabase } from '../../config/supabase';
-import { RootStackParamList, User, UserType } from '../../types';
+import { RootStackParamList, TabParamList, User, UserType } from '../../types';
 import { Ionicons } from '@expo/vector-icons';
 
-type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
+// Home is a tab inside the root stack, so it can navigate to both tab and stack routes.
+type NavigationProp = CompositeNavigationProp<
+  BottomTabNavigationProp<TabParamList, 'Home'>,
+  NativeStackNavigationProp<RootStackParamList>
+>;
 
 interface HomeScreenProps {
   navigation?: any;
@@ -70,10 +75,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           id: profileData.id,
           email: profileData.email,
           name: profileData.name,
-          phone: profileData.phone,
+          phone: profileData.phone ?? undefined,
           userType: profileData.user_type as UserType,
-          createdAt: profileData.created_at,
-          updatedAt: profileData.updated_at,
+          createdAt: profileData.created_at ?? '',
+          updatedAt: profileData.updated_at ?? '',
         });
         setUserProfile(profileData);
       }

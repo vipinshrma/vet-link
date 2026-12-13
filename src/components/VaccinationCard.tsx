@@ -16,10 +16,13 @@ const VaccinationCard: React.FC<VaccinationCardProps> = ({
   onDelete,
   showActions = true,
 }) => {
-  const isOverdue = vaccination.nextDue && vaccination.nextDue < new Date();
-  const isDueSoon = vaccination.nextDue && 
-    vaccination.nextDue > new Date() && 
-    vaccination.nextDue <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
+  // Vaccination dates are ISO strings; parse them before comparing or formatting.
+  const givenDate = new Date(vaccination.date);
+  const nextDueDate = vaccination.nextDue ? new Date(vaccination.nextDue) : undefined;
+  const isOverdue = nextDueDate && nextDueDate < new Date();
+  const isDueSoon = nextDueDate &&
+    nextDueDate > new Date() &&
+    nextDueDate <= new Date(Date.now() + 30 * 24 * 60 * 60 * 1000); // 30 days
 
   const getStatusColor = () => {
     if (isOverdue) return 'text-red-600';
@@ -53,12 +56,12 @@ const VaccinationCard: React.FC<VaccinationCardProps> = ({
           </View>
           
           <Text className="text-gray-600 text-sm mb-1">
-            Given: {vaccination.date.toLocaleDateString()}
+            Given: {givenDate.toLocaleDateString()}
           </Text>
           
-          {vaccination.nextDue && (
+          {nextDueDate && (
             <Text className={`text-sm font-medium ${getStatusColor()}`}>
-              Next due: {vaccination.nextDue.toLocaleDateString()} ({getStatusText()})
+              Next due: {nextDueDate.toLocaleDateString()} ({getStatusText()})
             </Text>
           )}
         </View>

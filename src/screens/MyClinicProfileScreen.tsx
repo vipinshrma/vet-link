@@ -22,15 +22,31 @@ import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { RootState } from '../store';
 import { Clinic, OpeningHours, RootStackParamList } from '../types';
-import { fetchPostalCode } from '../utils/accessibilityUtils';
+import { NEPAL_PHONE_ERROR, NEPAL_PHONE_PLACEHOLDER, normalizeNepalPhone } from '../utils/phone';
+
+// No ward column in clinics: the ward is kept at the end of the address text ("Tole, Ward 5").
+const WARD_SUFFIX = /,\s*Ward\s*(\d{1,2})\s*$/i;
+const splitWard = (address: string | null | undefined): { tole: string; ward: string } => {
+  const text = address ?? '';
+  const match = text.match(WARD_SUFFIX);
+  return match ? { tole: text.replace(WARD_SUFFIX, ''), ward: match[1] } : { tole: text, ward: '' };
+};
+const joinWard = (tole: string, ward: string): string =>
+  ward.trim() ? `${tole.trim()}, Ward ${ward.trim()}` : tole.trim();
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 interface ClinicFormData {
   name: string;
+  /** Tole / street (clinics.address, without the ward) */
   address: string;
+  /** Ward no., optional; stored inside clinics.address */
+  ward: string;
+  /** Municipality (clinics.city) */
   city: string;
+  /** District (clinics.state) */
   state: string;
+  /** Not used in Nepal; kept so old rows load and are not overwritten */
   zip_code: string;
   phone: string;
   email: string;
@@ -62,6 +78,7 @@ const MyClinicProfileScreen: React.FC = () => {
   const [formData, setFormData] = useState<ClinicFormData>({
     name: '',
     address: '',
+    ward: '',
     city: '',
     state: '',
     zip_code: '',
@@ -87,6 +104,8 @@ const MyClinicProfileScreen: React.FC = () => {
     longitude: '',
   });
 
+
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'info' | 'hours' | 'services'>('info');
 
@@ -165,10 +184,11 @@ const MyClinicProfileScreen: React.FC = () => {
         // Populate form data
         setFormData({
           name: vetClinic.name,
-          address: vetClinic.address,
-          city: vetClinic.city,
-          state: vetClinic.state,
-          zip_code: vetClinic.zip_code,
+          address: splitWard(vetClinic.address).tole,
+          ward: splitWard(vetClinic.address).ward,
+          city: vetClinic.city ?? '',
+          state: vetClinic.state ?? '',
+          zip_code: vetClinic.zip_code ?? '',
           phone: vetClinic.phone,
           email: vetClinic.email || '',
           website: vetClinic.website || '',
@@ -203,27 +223,27 @@ const MyClinicProfileScreen: React.FC = () => {
     }
 
     if (!formData.address.trim()) {
-      Alert.alert('Error', 'Please enter clinic address');
+      Alert.alert('Error', 'Please enter the tole or street');
       return;
     }
 
     if (!formData.city.trim()) {
-      Alert.alert('Error', 'Please enter clinic city');
+      Alert.alert('Error', 'Please enter the municipality');
       return;
     }
 
     if (!formData.state.trim()) {
-      Alert.alert('Error', 'Please enter clinic state');
-      return;
-    }
-
-    if (!formData.zip_code.trim()) {
-      Alert.alert('Error', 'Please enter zip code');
+      Alert.alert('Error', 'Please enter the district');
       return;
     }
 
     if (!formData.phone.trim()) {
       Alert.alert('Error', 'Please enter phone number');
+      return;
+    }
+
+    if (!normalizeNepalPhone(formData.phone)) {
+      setPhoneError(NEPAL_PHONE_ERROR);
       return;
     }
 
@@ -233,11 +253,11 @@ const MyClinicProfileScreen: React.FC = () => {
       // Prepare clinic data in database format
       const clinicData = {
         name: formData.name.trim(),
-        address: formData.address.trim(),
+        address: joinWard(formData.address, formData.ward),
         city: formData.city.trim(),
         state: formData.state.trim(),
-        zip_code: formData.zip_code.trim(),
-        phone: formData.phone.trim(),
+        zip_code: '', // no postal code in Nepal; saved as null
+        phone: normalizeNepalPhone(formData.phone) ?? formData.phone.trim(),
         email: formData.email.trim() || undefined,
         website: formData.website.trim() || undefined,
         latitude: formData.latitude ? Number(formData.latitude) : 0,
@@ -305,16 +325,21 @@ const MyClinicProfileScreen: React.FC = () => {
       return;
     }
 
+    if (formData.phone.trim() && !normalizeNepalPhone(formData.phone)) {
+      setPhoneError(NEPAL_PHONE_ERROR);
+      return;
+    }
+
     try {
       setSaving(true);
 
       const updateData = {
         name: formData.name ? formData.name.trim() : formData.name,
-        address: formData.address ? formData.address.trim() : formData.address,
+        address: joinWard(formData.address, formData.ward),
         city: formData.city ? formData.city.trim() : formData.city,
         state: formData.state ? formData.state.trim() : formData.state,
-        zip_code: formData.zip_code ? formData.zip_code.trim() : formData.zip_code,
-        phone: formData.phone ? formData.phone.trim() : formData.phone,
+        // zip_code is left as it is in the database
+        phone: formData.phone ? normalizeNepalPhone(formData.phone) ?? formData.phone.trim() : formData.phone,
         email: formData.email ? formData.email.trim() : formData.email,
         website: formData.website ? formData.website.trim() : formData.website,
         description: formData.description ? formData.description.trim() : formData.description,
@@ -467,21 +492,21 @@ const MyClinicProfileScreen: React.FC = () => {
         <View className="gap-4">
           <View>
             <Text className="text-sm font-inter-medium text-gray-700 mb-2">
-              Address *
+              Find on map
             </Text>
             <LocationSearch
               value={formData.address}
-              onSelect={async (location) => {
+              onSelect={(location) => {
                 const [longitude, latitude] = location.geometry.coordinates;
-                const zipCode = await fetchPostalCode(latitude, longitude);
+                const ctx = (prefix: string) =>
+                  location.context?.find((c: { id: string; text: string }) => c.id.startsWith(prefix))?.text;
 
-                // Update form data with location details
+                // Mapbox in Nepal: place = municipality, district = district (region is the province)
                 setFormData(prev => ({
                   ...prev,
-                  address: location.place_name,
-                  city: location.context?.find((ctx: { id: string; text: string }) => ctx.id.startsWith('place'))?.text || prev.city || '',
-                  state: location.context?.find((ctx: { id: string; text: string }) => ctx.id.startsWith('region'))?.text || prev.state || '',
-                  zip_code: zipCode || prev.zip_code || '',
+                  address: location.place_name.split(',')[0]?.trim() || prev.address,
+                  city: ctx('place') || ctx('locality') || prev.city || '',
+                  state: ctx('district') || prev.state || '',
                   latitude: latitude || prev.latitude || 0,
                   longitude: longitude || prev.longitude || 0,
                 }));
@@ -489,43 +514,59 @@ const MyClinicProfileScreen: React.FC = () => {
             />
           </View>
 
-          <View className="row">
-            <View className="col flex-1">
+          <View className="flex-row gap-3">
+            <View className="flex-1">
               <Text className="text-sm font-inter-medium text-gray-700 mb-2">
-                City *
+                Tole / street *
+              </Text>
+              <TextInput
+                className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
+                value={formData.address}
+                onChangeText={(text) => setFormData(prev => ({ ...prev, address: text }))}
+                placeholder="e.g. Narayani Chowk"
+                editable={isCreateMode || hasManagePermission}
+              />
+            </View>
+
+            <View className="w-24">
+              <Text className="text-sm font-inter-medium text-gray-700 mb-2">
+                Ward no.
+              </Text>
+              <TextInput
+                className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
+                value={formData.ward}
+                onChangeText={(text) => setFormData(prev => ({ ...prev, ward: text.replace(/[^0-9]/g, '').slice(0, 2) }))}
+                placeholder="e.g. 10"
+                keyboardType="number-pad"
+                editable={isCreateMode || hasManagePermission}
+              />
+            </View>
+          </View>
+
+          <View className="flex-row gap-3">
+            <View className="flex-1">
+              <Text className="text-sm font-inter-medium text-gray-700 mb-2">
+                Municipality *
               </Text>
               <TextInput
                 className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
                 value={formData.city}
                 onChangeText={(text) => setFormData(prev => ({ ...prev, city: text }))}
-                placeholder="City"
-                editable={false}
+                placeholder="e.g. Bharatpur"
+                editable={isCreateMode || hasManagePermission}
               />
             </View>
 
-            <View className="col">
+            <View className="flex-1">
               <Text className="text-sm font-inter-medium text-gray-700 mb-2">
-                State *
+                District *
               </Text>
               <TextInput
                 className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
                 value={formData.state}
                 onChangeText={(text) => setFormData(prev => ({ ...prev, state: text }))}
-                placeholder="ST"
-                editable={false}
-              />
-            </View>
-
-            <View className="col">
-              <Text className="text-sm font-inter-medium text-gray-700 mb-2">
-                Zip Code *
-              </Text>
-              <TextInput
-                className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
-                value={formData.zip_code}
-                onChangeText={(text) => setFormData(prev => ({ ...prev, zip_code: text }))}
-                placeholder="12345"
-                editable={false}
+                placeholder="e.g. Chitwan"
+                editable={isCreateMode || hasManagePermission}
               />
             </View>
           </View>
@@ -565,11 +606,15 @@ const MyClinicProfileScreen: React.FC = () => {
             <TextInput
               className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
               value={formData.phone}
-              onChangeText={(text) => setFormData(prev => ({ ...prev, phone: text }))}
-              placeholder="(555) 123-4567"
+              onChangeText={(text) => {
+                setFormData(prev => ({ ...prev, phone: text }));
+                if (phoneError) setPhoneError(null);
+              }}
+              placeholder={NEPAL_PHONE_PLACEHOLDER}
               keyboardType="phone-pad"
               editable={isCreateMode || hasManagePermission}
             />
+            {phoneError && <Text className="text-xs text-red-500 mt-1">{phoneError}</Text>}
           </View>
 
           <View>
@@ -580,7 +625,7 @@ const MyClinicProfileScreen: React.FC = () => {
               className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
               value={formData.email}
               onChangeText={(text) => setFormData(prev => ({ ...prev, email: text }))}
-              placeholder="contact@clinic.com"
+              placeholder="info@clinic.com.np"
               keyboardType="email-address"
               editable={isCreateMode || hasManagePermission}
             />
@@ -594,7 +639,7 @@ const MyClinicProfileScreen: React.FC = () => {
               className="bg-gray-50 rounded-lg px-4 py-3 text-gray-900"
               value={formData.website}
               onChangeText={(text) => setFormData(prev => ({ ...prev, website: text }))}
-              placeholder="https://www.clinic.com"
+              placeholder="https://www.clinic.com.np"
               editable={isCreateMode || hasManagePermission}
             />
           </View>

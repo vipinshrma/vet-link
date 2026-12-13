@@ -18,6 +18,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabase } from '../config/supabase';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { RootStackParamList } from '../types';
+import { NEPAL_PHONE_ERROR, NEPAL_PHONE_PLACEHOLDER, normalizeNepalPhone } from '../utils/phone';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -29,6 +30,7 @@ const EditUserProfileScreen: React.FC = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [phoneError, setPhoneError] = useState<string | null>(null);
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [userId, setUserId] = useState<string | null>(null);
 
@@ -104,6 +106,14 @@ const EditUserProfileScreen: React.FC = () => {
       return;
     }
 
+    // Phone is optional here; when given it must be a Nepal number
+    const normalizedPhone = phone.trim() ? normalizeNepalPhone(phone) : null;
+    if (phone.trim() && !normalizedPhone) {
+      setPhoneError(NEPAL_PHONE_ERROR);
+      return;
+    }
+    setPhoneError(null);
+
     try {
       setSaving(true);
       const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -117,7 +127,7 @@ const EditUserProfileScreen: React.FC = () => {
         .from('profiles')
         .update({
           name: name.trim(),
-          phone: phone.trim() || null,
+          phone: normalizedPhone,
           photo_url: photoUrl,
           updated_at: new Date().toISOString(),
         })
@@ -242,12 +252,20 @@ const EditUserProfileScreen: React.FC = () => {
             <Text className="text-sm font-medium text-gray-700 mb-2">Phone</Text>
             <TextInput
               value={phone}
-              onChangeText={setPhone}
-              placeholder="Enter your phone number"
+              onChangeText={(text) => {
+                setPhone(text);
+                if (phoneError) setPhoneError(null);
+              }}
+              placeholder={NEPAL_PHONE_PLACEHOLDER}
               keyboardType="phone-pad"
-              className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900"
+              autoComplete="tel"
+              textContentType="telephoneNumber"
+              className={`bg-gray-50 border rounded-lg px-4 py-3 text-gray-900 ${phoneError ? 'border-red-500' : 'border-gray-200'}`}
               placeholderTextColor="#9ca3af"
+              accessibilityLabel="Phone"
+              accessibilityHint={phoneError ?? undefined}
             />
+            {phoneError && <Text className="text-xs text-red-500 mt-1">{phoneError}</Text>}
           </View>
         </View>
 

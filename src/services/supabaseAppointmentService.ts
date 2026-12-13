@@ -19,23 +19,25 @@ export class SupabaseAppointmentService {
     return {
       id: row.id,
       petId: row.pet_id,
-      veterinarianId: row.veterinarian_id,
-      clinicId: row.clinic_id,
-      ownerId: row.owner_id,
+      veterinarianId: row.veterinarian_id ?? '',
+      clinicId: row.clinic_id ?? '',
+      ownerId: row.owner_id ?? '',
       date: safeDate(row.appointment_date),
       timeSlot: {
         id: `${row.start_time}-${row.end_time}`,
-        startTime: row.start_time,
-        endTime: row.end_time,
+        startTime: row.start_time ?? '',
+        endTime: row.end_time ?? '',
         isAvailable: false, // Booked appointments are not available
       },
-      reason: row.reason,
-      status: row.status,
+      reason: row.reason ?? '',
+      status: row.status as Appointment['status'],
       notes: row.notes || undefined,
-      prescription: row.prescription || undefined,
-      cost: row.cost || undefined,
-      createdAt: safeDate(row.created_at),
-      updatedAt: safeDate(row.updated_at),
+      // The appointments table has no prescription, cost, created_at or updated_at columns,
+      // so these were always unset (and the dates fell back to now).
+      prescription: undefined,
+      cost: undefined,
+      createdAt: safeDate(undefined),
+      updatedAt: safeDate(undefined),
     };
   }
 
@@ -394,8 +396,9 @@ export class SupabaseAppointmentService {
             is_available: false
           })
           .eq('veterinarian_id', vetId)
-          .eq('slot_date', data.appointment_date)
-          .eq('start_time', data.start_time);
+          // filter() sends the same eq query as .eq() and accepts the nullable row values
+          .filter('slot_date', 'eq', data.appointment_date)
+          .filter('start_time', 'eq', data.start_time);
       }
 
       return this.mapToAppointment(data);
@@ -465,8 +468,9 @@ export class SupabaseAppointmentService {
             appointment_id: null
           })
           .eq('veterinarian_id', vetId)
-          .eq('slot_date', data.appointment_date)
-          .eq('start_time', data.start_time);
+          // filter() sends the same eq query as .eq() and accepts the nullable row values
+          .filter('slot_date', 'eq', data.appointment_date)
+          .filter('start_time', 'eq', data.start_time);
       }
 
       return this.mapToAppointment(data);

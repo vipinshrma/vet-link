@@ -319,32 +319,32 @@ export const dataValidationExample = () => {
  */
 export const runAllExamples = async () => {
   console.log('🚀 Running VetLink Location & Vet Data Examples\n');
-  console.log('=' * 50);
+  console.log('='.repeat(50));
   
   try {
     // Data validation first
     dataValidationExample();
-    console.log('\n' + '=' * 50);
+    console.log('\n' + '='.repeat(50));
     
     // Distance calculations
     distanceCalculationExample();
-    console.log('\n' + '=' * 50);
+    console.log('\n' + '='.repeat(50));
     
     // Clinic availability
     clinicAvailabilityExample();
-    console.log('\n' + '=' * 50);
+    console.log('\n' + '='.repeat(50));
     
     // Top-rated vets
     await topRatedVetsExample();
-    console.log('\n' + '=' * 50);
+    console.log('\n' + '='.repeat(50));
     
     // Emergency vets
     await findEmergencyVetsExample();
-    console.log('\n' + '=' * 50);
+    console.log('\n' + '='.repeat(50));
     
     // Advanced search
     await advancedSearchExample();
-    console.log('\n' + '=' * 50);
+    console.log('\n' + '='.repeat(50));
     
     // Complete workflow (commented out to avoid location permission requests)
     // await completeWorkflowExample();

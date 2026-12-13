@@ -2,6 +2,7 @@
  * Test utilities for Pet Service with Supabase integration
  */
 
+import { supabase } from '../config/supabase';
 import { supabasePetService } from '../services/supabasePetService';
 import { petService } from '../services/petService';
 import { PetForm } from '../types';
@@ -106,7 +107,7 @@ export const debugPetsTable = async () => {
 
   try {
     // Try to query pets table directly
-    const { data, error } = await supabasePetService['supabase']
+    const { data, error } = await supabase
       .from('pets')
       .select('*')
       .limit(5);

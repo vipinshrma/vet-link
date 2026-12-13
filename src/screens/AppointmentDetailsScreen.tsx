@@ -15,6 +15,7 @@ import { isNewAppointment } from '../utils/dateSerialization';
 import { openLocationInMaps } from '../utils/mapsUtils';
 import { formatTimeLabel } from '../utils/timeFormat';
 import { callPhone } from '../utils/phone';
+import { formatNpr } from '../utils/money';
 
 type AppointmentDetailsScreenRouteProp = RouteProp<RootStackParamList, 'AppointmentDetails'>;
 type AppointmentDetailsNavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -339,7 +340,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
         clinic.latitude,
         clinic.longitude,
         clinic.name,
-        `${clinic.address}, ${clinic.city}, ${clinic.state} ${clinic.zip_code}`
+        [clinic.address, clinic.city, clinic.state].filter(Boolean).join(', ')
       );
     } else {
       Alert.alert('Location Unavailable', 'Clinic location information is not available.');
@@ -506,7 +507,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
             <Ionicons name="cash-outline" size={18} color="#334155" />
             <Text className="text-base text-gray-800 font-medium ml-2">Cost</Text>
           </View>
-          <Text className="text-gray-700 mt-1 leading-7">${appointment.cost.toFixed(2)}</Text>
+          <Text className="text-gray-700 mt-1 leading-7">{formatNpr(appointment.cost)}</Text>
         </View>
       ) : null}
 
@@ -580,7 +581,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
                       <Text className="text-xs text-gray-500 ml-1">Weight</Text>
                     </View>
                     <Text className="text-base text-gray-900 font-medium">
-                      {appointment.pet.weight} lbs
+                      {appointment.pet.weight} kg
                     </Text>
                   </View>
                 )}

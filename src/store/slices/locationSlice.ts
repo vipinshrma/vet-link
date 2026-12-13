@@ -21,8 +21,8 @@ export const requestLocationPermission = createAsyncThunk(
   'location/requestPermission',
   async (_, { rejectWithValue }) => {
     try {
-      const hasPermission = await locationService.requestLocationPermission();
-      return hasPermission;
+      const { granted } = await locationService.requestLocationPermission();
+      return granted;
     } catch (error: any) {
       return rejectWithValue(error.message);
     }

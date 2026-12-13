@@ -54,7 +54,7 @@ export const testVetOperations = async () => {
     // Test 7: Get veterinarians by clinic
     if (allVets.length > 0) {
       console.log('7. Testing getVeterinariansByClinic...');
-      const firstVetClinicId = allVets[0].clinicId;
+      const firstVetClinicId = allVets[0].clinic_id;
       const clinicVets = await supabaseVetService.getVeterinariansByClinic(firstVetClinicId);
       console.log(`✅ Veterinarians in clinic ${firstVetClinicId}: ${clinicVets.length}`);
     }
@@ -117,10 +117,10 @@ export const testDataIntegration = async () => {
     const clinicIds = new Set(clinics.map(c => c.id));
 
     for (const vet of vets) {
-      if (clinicIds.has(vet.clinicId)) {
+      if (clinicIds.has(vet.clinic_id)) {
         validClinicIds++;
       } else {
-        console.log(`⚠️ Vet ${vet.name} has invalid clinic ID: ${vet.clinicId}`);
+        console.log(`⚠️ Vet ${vet.name} has invalid clinic ID: ${vet.clinic_id}`);
       }
     }
 
