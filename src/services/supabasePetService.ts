@@ -2,11 +2,11 @@ import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../config/supabase';
 import { removePhoto, uploadPhoto } from './photoUpload';
-import { Pet, PetForm, Vaccination } from '../types';
+import { Pet, PetForm, Species, Vaccination } from '../types';
 
 export interface PetInsertData {
   name: string;
-  species: 'dog' | 'cat' | 'bird' | 'rabbit' | 'other';
+  species: Species;
   breed?: string;
   age: number;
   weight?: number;
@@ -20,7 +20,7 @@ export interface PetInsertData {
 
 export interface PetUpdateData {
   name?: string;
-  species?: 'dog' | 'cat' | 'bird' | 'rabbit' | 'other';
+  species?: Species;
   breed?: string;
   age?: number;
   weight?: number;

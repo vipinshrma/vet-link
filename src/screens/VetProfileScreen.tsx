@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { Clinic, Review, RootStackParamList, Veterinarian } from '../types';
+import { FEATURES } from '../config/features';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
 import { callPhone } from '../utils/phone';
 
@@ -581,13 +582,15 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
 
           {/* Action Buttons */}
           <View className="flex-row">
-            <TouchableOpacity
-              onPress={handleBookAppointment}
-              className="flex-1 bg-blue-600 py-4 rounded-lg flex-row items-center justify-center mr-3"
-            >
-              <Ionicons name="calendar" size={20} color="white" />
-              <Text className="text-white font-semibold ml-2">Book Appointment</Text>
-            </TouchableOpacity>
+            {FEATURES.clinicBooking && (
+              <TouchableOpacity
+                onPress={handleBookAppointment}
+                className="flex-1 bg-blue-600 py-4 rounded-lg flex-row items-center justify-center mr-3"
+              >
+                <Ionicons name="calendar" size={20} color="white" />
+                <Text className="text-white font-semibold ml-2">Book Appointment</Text>
+              </TouchableOpacity>
+            )}
             
             <TouchableOpacity
               onPress={handleCall}
@@ -718,6 +721,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
       </ScrollView>
 
       {/* Floating Action Button */}
+      {FEATURES.clinicBooking && (
       <View className="absolute bottom-6 right-6">
         <TouchableOpacity
           onPress={handleBookAppointment}
@@ -733,6 +737,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
           <Ionicons name="calendar" size={24} color="white" />
         </TouchableOpacity>
       </View>
+      )}
     </SafeAreaView>
   );
 };

@@ -39,7 +39,8 @@ export class SupabaseSearchService {
           *,
           profiles!inner(*),
           clinics(*)
-        `, { count: 'exact' });
+        `, { count: 'exact' })
+        .eq('is_verified', true);
 
       // Apply simple database filters first
       if (filters.minRating && filters.minRating > 0) {
@@ -148,6 +149,7 @@ export class SupabaseSearchService {
       const { data: nameData, error: nameError } = await supabase
         .from('veterinarians')
         .select('profiles!inner(name)')
+        .eq('is_verified', true)
         .limit(20);
 
       if (nameError) {
@@ -158,6 +160,7 @@ export class SupabaseSearchService {
       const { data: specialtyData, error: specialtyError } = await supabase
         .from('veterinarians')
         .select('specialties')
+        .eq('is_verified', true)
         .not('specialties', 'is', null);
 
       if (specialtyError) {

@@ -100,6 +100,7 @@ export class SupabaseVetService {
           profiles!inner(*),
           clinics(*)
         `)
+        .eq('is_verified', true)
         .order('rating', { ascending: false });
 
       if (error) {
@@ -179,6 +180,7 @@ export class SupabaseVetService {
           profiles!inner(*),
           clinics(*)
         `)
+        .eq('is_verified', true)
         .eq('clinic_id', clinic_id)
         .order('rating', { ascending: false });
 
@@ -213,6 +215,7 @@ export class SupabaseVetService {
             *,
             profiles!inner(*)
           `)
+          .eq('is_verified', true)
           .or(orConditions)
           .order('rating', { ascending: false });
 
@@ -242,6 +245,7 @@ export class SupabaseVetService {
           *,
           profiles!inner(*)
         `)
+        .eq('is_verified', true)
         .contains('specialties', [specialty])
         .order('rating', { ascending: false });
 
@@ -297,6 +301,7 @@ export class SupabaseVetService {
           *,
           profiles!inner(*)
         `)
+        .eq('is_verified', true)
         .or('specialties.cs.{"Emergency Medicine"}, specialties.cs.{"Critical Care"}, specialties.cs.{"Trauma Surgery"}, specialties.cs.{"Urgent Care"}')
         .order('rating', { ascending: false });
 
@@ -324,7 +329,8 @@ export class SupabaseVetService {
         .select(`
           *,
           profiles!inner(*)
-        `);
+        `)
+        .eq('is_verified', true);
 
       // Apply quality filters if provided
       if (minRating !== undefined && minRating > 0) {
@@ -375,6 +381,7 @@ export class SupabaseVetService {
           profiles!inner(*),
           clinics(*)
         `)
+        .eq('is_verified', true)
         .order('rating', { ascending: false });
 
       if (error) {
@@ -419,7 +426,8 @@ export class SupabaseVetService {
           *,
           profiles!inner(*),
           clinics(*)
-        `);
+        `)
+        .eq('is_verified', true);
 
       // Apply database-level filters that are safe
       if (filters.rating) {

@@ -22,6 +22,14 @@ const PetCard: React.FC<PetCardProps> = ({ pet, onPress, onEdit }) => {
         return 'leaf-outline';
       case 'rabbit':
         return 'paw-outline';
+      case 'cow':
+      case 'buffalo':
+      case 'goat':
+      case 'sheep':
+      case 'pig':
+        return 'paw-outline';
+      case 'chicken':
+        return 'egg-outline';
       default:
         return 'heart-outline';
     }

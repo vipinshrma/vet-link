@@ -1,9 +1,12 @@
 import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store';
 import { TabParamList, UserType } from '../types';
+import { FEATURES } from '../config/features';
+import { MyRequestsTab } from '../screens/request/MyRequestsScreen';
 import { supabase } from '../config/supabase';
 
 import HomeScreen from '../screens/main/HomeScreen';
@@ -20,6 +23,9 @@ const Tab = createBottomTabNavigator<TabParamList>();
 const MainNavigator: React.FC = () => {
   const [userType, setUserType] = useState<UserType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  // Guessing the role on failure would show a vet the farmer tabs (or the
+  // reverse), so a failed lookup shows a retry screen instead.
+  const [loadFailed, setLoadFailed] = useState(false);
   
   // Get user from Redux
   const reduxUser = useSelector((state: RootState) => state.auth.user);
@@ -29,6 +35,8 @@ const MainNavigator: React.FC = () => {
   }, [reduxUser]);
 
   const getUserType = async () => {
+    setIsLoading(true);
+    setLoadFailed(false);
     try {
       // First try Redux user
       if (reduxUser) {
@@ -40,8 +48,7 @@ const MainNavigator: React.FC = () => {
       // Fallback to fetching from Supabase
       const { data: { user }, error } = await supabase.auth.getUser();
       if (error || !user) {
-        setUserType('pet-owner'); // Default fallback
-        setIsLoading(false);
+        setLoadFailed(true);
         return;
       }
 
@@ -52,15 +59,15 @@ const MainNavigator: React.FC = () => {
         .eq('id', user.id)
         .single();
 
-      if (profileError) {
-        console.warn('Could not fetch user type, defaulting to pet-owner:', profileError.message);
-        setUserType('pet-owner');
+      if (profileError || !profileData?.user_type) {
+        console.warn('Could not fetch user type:', profileError?.message);
+        setLoadFailed(true);
       } else {
         setUserType(profileData.user_type as UserType);
       }
     } catch (error) {
       console.error('Error getting user type:', error);
-      setUserType('pet-owner'); // Default fallback
+      setLoadFailed(true);
     } finally {
       setIsLoading(false);
     }
@@ -68,6 +75,27 @@ const MainNavigator: React.FC = () => {
 
   if (isLoading) {
     return <LoadingScreen />;
+  }
+
+  if (loadFailed || !userType) {
+    return (
+      <View className="flex-1 items-center justify-center bg-secondary-50 px-8">
+        <Text className="text-lg font-inter-semibold text-secondary-800 text-center">
+          Could not load your account
+        </Text>
+        <Text className="text-sm font-inter text-secondary-600 text-center mt-2">
+          Check your internet connection and try again.
+        </Text>
+        <TouchableOpacity
+          onPress={getUserType}
+          className="bg-primary-600 rounded-xl px-6 mt-5 items-center justify-center"
+          style={{ minHeight: 48 }}
+          accessibilityRole="button"
+        >
+          <Text className="text-white font-inter-semibold">Try again</Text>
+        </TouchableOpacity>
+      </View>
+    );
   }
 
   return (
@@ -92,6 +120,9 @@ const MainNavigator: React.FC = () => {
               break;
             case 'Appointments':
               iconName = focused ? 'calendar' : 'calendar-outline';
+              break;
+            case 'Requests':
+              iconName = focused ? 'list' : 'list-outline';
               break;
             case 'Pets':
               iconName = focused ? 'paw' : 'paw-outline';
@@ -170,11 +201,19 @@ const MainNavigator: React.FC = () => {
             component={PetsScreen}
             options={{ title: 'My Pets', tabBarLabel: 'Pets' }}
           />
-          <Tab.Screen
-            name="Appointments"
-            component={AppointmentsScreen}
-            options={{ title: 'My Appointments', tabBarLabel: 'Bookings' }}
-          />
+          {FEATURES.clinicBooking ? (
+            <Tab.Screen
+              name="Appointments"
+              component={AppointmentsScreen}
+              options={{ title: 'My Appointments', tabBarLabel: 'Bookings' }}
+            />
+          ) : (
+            <Tab.Screen
+              name="Requests"
+              component={MyRequestsTab}
+              options={{ title: 'My requests', tabBarLabel: 'Requests' }}
+            />
+          )}
           <Tab.Screen
             name="Profile"
             component={ProfileScreen}

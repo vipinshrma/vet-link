@@ -15,7 +15,7 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** Step 4: every request the farmer has sent, newest first. */
-const MyRequestsScreen: React.FC = () => {
+const MyRequestsScreen: React.FC<{ asTab?: boolean }> = ({ asTab = false }) => {
   const navigation = useNavigation<Nav>();
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [names, setNames] = useState<Record<string, string>>({});
@@ -45,7 +45,7 @@ const MyRequestsScreen: React.FC = () => {
 
   return (
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top']}>
-      <ScreenHeader title="My requests" onBack={navigation.goBack} />
+      <ScreenHeader title="My requests" onBack={asTab ? undefined : navigation.goBack} />
       {loading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#0369a1" />
@@ -118,5 +118,7 @@ const MyRequestsScreen: React.FC = () => {
     </SafeAreaView>
   );
 };
+
+export const MyRequestsTab: React.FC = () => <MyRequestsScreen asTab />;
 
 export default MyRequestsScreen;

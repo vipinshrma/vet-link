@@ -19,7 +19,7 @@ import LoadingScreen from '../components/LoadingScreen';
 import { petService } from '../services/petService';
 import { AppDispatch, RootState } from '../store';
 import { addPet, deletePet, fetchUserPets, updatePet } from '../store/slices/petSlice';
-import { PetForm, RootStackParamList } from '../types';
+import { ANIMAL_SPECIES, PetForm, RootStackParamList } from '../types';
 
 type PetProfileScreenRouteProp = RouteProp<RootStackParamList, 'PetProfile'>;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -53,7 +53,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
   // Form state
   const [formData, setFormData] = useState<PetForm>({
     name: '',
-    species: 'dog',
+    species: 'cow',
     breed: '',
     age: 0,
     weight: undefined,
@@ -278,10 +278,10 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
           <View className="mb-6">
             <Text className="text-gray-700 font-semibold mb-3 text-base">Species *</Text>
             <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
-              {['dog', 'cat', 'bird', 'rabbit', 'other'].map((species) => (
+              {ANIMAL_SPECIES.map((species) => (
                 <TouchableOpacity
                   key={species}
-                  onPress={() => setFormData({ ...formData, species: species as any })}
+                  onPress={() => setFormData({ ...formData, species })}
                   className={`px-4 py-2.5 rounded-lg border ${
                     formData.species === species
                       ? 'bg-blue-600 border-blue-600'

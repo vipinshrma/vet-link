@@ -8,6 +8,7 @@ import {
   View,
 } from 'react-native';
 import { Clinic, Veterinarian } from '../types';
+import { FEATURES } from '../config/features';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
 import { callPhone } from '../utils/phone';
 
@@ -195,18 +196,20 @@ const VetCard: React.FC<VetCardProps> = ({
 
           {/* Action Buttons */}
           <View className="flex-row flex-wrap" style={{ gap: 8 }}>
-            <TouchableOpacity
-              onPress={handleBookAppointment}
-              className="flex-1 bg-blue-600 py-2.5 px-4 rounded-lg flex-row items-center justify-center"
-              style={{ minWidth: '48%' }}
-              accessibilityRole="button"
-              accessibilityLabel={`Book appointment with Dr. ${veterinarian.name}`}
-            >
-              <Ionicons name="calendar" size={16} color="white" />
-              <Text className="text-white font-medium ml-2 text-sm">
-                Book
-              </Text>
-            </TouchableOpacity>
+            {FEATURES.clinicBooking && (
+              <TouchableOpacity
+                onPress={handleBookAppointment}
+                className="flex-1 bg-blue-600 py-2.5 px-4 rounded-lg flex-row items-center justify-center"
+                style={{ minWidth: '48%' }}
+                accessibilityRole="button"
+                accessibilityLabel={`Book appointment with Dr. ${veterinarian.name}`}
+              >
+                <Ionicons name="calendar" size={16} color="white" />
+                <Text className="text-white font-medium ml-2 text-sm">
+                  Book
+                </Text>
+              </TouchableOpacity>
+            )}
 
             <TouchableOpacity
               onPress={handleCall}

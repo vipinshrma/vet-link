@@ -20,11 +20,18 @@ export interface AuthState {
   hasSeenOnboarding: boolean;
 }
 
+// Animal types. Livestock comes first: most users are farmers.
+export const ANIMAL_SPECIES = [
+  'cow', 'buffalo', 'goat', 'sheep', 'pig', 'chicken',
+  'dog', 'cat', 'bird', 'rabbit', 'other',
+] as const;
+export type Species = (typeof ANIMAL_SPECIES)[number];
+
 // Pet Types
 export interface Pet {
   id: string;
   name: string;
-  species: 'dog' | 'cat' | 'bird' | 'rabbit' | 'other';
+  species: Species;
   breed?: string;
   age: number;
   weight?: number;
@@ -372,6 +379,7 @@ export type TabParamList = {
   Search: undefined;
   Appointments: undefined;
   Pets: undefined;
+  Requests: undefined;
   Profile: undefined;
 };
 
@@ -414,7 +422,7 @@ export interface RegisterForm {
 
 export interface PetForm {
   name: string;
-  species: 'dog' | 'cat' | 'bird' | 'rabbit' | 'other';
+  species: Species;
   breed?: string;
   age: number;
   weight?: number;

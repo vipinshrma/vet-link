@@ -95,7 +95,11 @@ const PetsScreen: React.FC = () => {
   }, [navigation]);
 
   const handleBookAppointment = useCallback(() => {
-    navigation.navigate('VetList', { bookingMode: true });
+    if (FEATURES.clinicBooking) {
+      navigation.navigate('VetList', { bookingMode: true });
+    } else {
+      navigation.navigate('RequestService');
+    }
   }, [navigation]);
 
   const handlePetPress = useCallback((pet: Pet) => {
@@ -232,8 +236,10 @@ const PetsScreen: React.FC = () => {
               activeOpacity={0.7}
               onPress={handleBookAppointment}
             >
-              <Ionicons name="calendar-outline" size={18} color="#3B82F6" />
-              <Text className="text-blue-600 font-medium ml-2">Book Appointment</Text>
+              <Ionicons name={FEATURES.clinicBooking ? 'calendar-outline' : 'medkit-outline'} size={18} color="#3B82F6" />
+              <Text className="text-blue-600 font-medium ml-2">
+                {FEATURES.clinicBooking ? 'Book Appointment' : 'Request a visit'}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               className={`flex-1 bg-green-50 py-3 rounded-lg flex-row items-center justify-center ml-2 ${

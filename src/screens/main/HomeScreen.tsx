@@ -9,6 +9,7 @@ import { AppDispatch, RootState } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
 import { supabase } from '../../config/supabase';
 import { RootStackParamList, TabParamList, User, UserType } from '../../types';
+import { FEATURES } from '../../config/features';
 import { Ionicons } from '@expo/vector-icons';
 
 // Home is a tab inside the root stack, so it can navigate to both tab and stack routes.
@@ -150,20 +151,17 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           onPress: () => navigation?.navigate('Pets'),
           isComingSoon: false
         },
-        {
-          title: "Emergency Care",
-          description: "24/7 emergency veterinary services",
-          iconName: "call-outline",
-          onPress: () => navigation?.navigate('EmergencyCare'),
-          isComingSoon: false
-        },
-        {
-          title: "Book Appointment",
-          description: "Schedule your pet's next visit",
-          iconName: "calendar-outline",
-          onPress: () => navigation?.navigate('VetList', { bookingMode: true }),
-          isComingSoon: false
-        }
+        // Emergencies use the red Emergency button above, which sends a real
+        // request. The old EmergencyCare screen had a placeholder US hotline.
+        ...(FEATURES.clinicBooking
+          ? [{
+              title: "Book Appointment",
+              description: "Schedule your pet's next visit",
+              iconName: "calendar-outline",
+              onPress: () => navigation?.navigate('VetList', { bookingMode: true }),
+              isComingSoon: false
+            }]
+          : []),
       ];
     }
   };
