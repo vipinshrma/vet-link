@@ -135,7 +135,7 @@ const AppNavigator: React.FC = () => {
           <Stack.Screen 
             name="PetProfile" 
             component={PetProfileScreen}
-            options={{ headerShown: true, title: 'Pet Profile' }}
+            options={{ headerShown: true, title: 'Animal' }}
           />
           <Stack.Screen 
             name="AppointmentDetails" 

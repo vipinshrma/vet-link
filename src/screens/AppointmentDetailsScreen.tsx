@@ -515,7 +515,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
       <View className="bg-gray-50 rounded-2xl p-5 mb-5">
         <View className="flex-row items-center mb-3">
           <Ionicons name="paw-outline" size={18} color="#334155" />
-          <Text className="text-base text-gray-800 font-medium ml-2">Pet Information</Text>
+          <Text className="text-base text-gray-800 font-medium ml-2">Animal</Text>
         </View>
         {appointment.pet ? (
           <View>
@@ -603,7 +603,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
           <View className="flex-row items-center justify-between mb-3">
             <View className="flex-row items-center">
               <Ionicons name="person-outline" size={18} color="#334155" />
-              <Text className="text-base text-gray-800 font-medium ml-2">Pet Owner</Text>
+              <Text className="text-base text-gray-800 font-medium ml-2">Farmer</Text>
             </View>
             <View className="flex-row gap-2">
               {owner.phone && (

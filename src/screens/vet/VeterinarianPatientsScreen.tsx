@@ -89,7 +89,7 @@ const VeterinarianPatientsScreen: React.FC = () => {
             'Track vaccination schedules',
             'Review appointment notes',
             'Manage treatment plans',
-            'Direct messaging with pet parents'
+            'Direct messaging with farmers'
           ].map((feature, index) => (
             <View key={index} className="flex-row items-center mb-3">
               <View className="w-2 h-2 bg-green-500 rounded-full mr-3" />

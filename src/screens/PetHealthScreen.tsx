@@ -99,7 +99,7 @@ const PetHealthScreen: React.FC<Props> = ({ route }) => {
     return (
       <View className="flex-1 items-center justify-center bg-gray-50 px-6">
         <Ionicons name="paw-outline" size={36} color="#9CA3AF" />
-        <Text className="mt-3 text-lg font-semibold text-gray-800">Pet not found</Text>
+        <Text className="mt-3 text-lg font-semibold text-gray-800">Animal not found</Text>
         <Text className="mt-1 text-center text-gray-500">
           The selected pet is no longer available. Please go back and choose a different pet.
         </Text>

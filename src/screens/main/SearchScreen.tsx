@@ -159,7 +159,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
   const featuredSpecialties = [
     {
       title: 'Emergency Care',
-      description: '24/7 urgent care for your pets',
+      description: 'Urgent help for your animals',
       icon: 'medical',
       color: 'bg-red-500',
       specialty: 'emergency',

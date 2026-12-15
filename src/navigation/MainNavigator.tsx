@@ -197,7 +197,7 @@ const MainNavigator: React.FC = () => {
           <Tab.Screen
             name="Pets"
             component={PetsScreen}
-            options={{ title: 'My Pets', tabBarLabel: 'Pets' }}
+            options={{ title: 'My Animals', tabBarLabel: 'Animals' }}
           />
           {FEATURES.clinicBooking ? (
             <Tab.Screen

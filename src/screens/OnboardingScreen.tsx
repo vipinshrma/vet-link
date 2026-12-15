@@ -30,24 +30,24 @@ interface OnboardingSlide {
 const onboardingData: OnboardingSlide[] = [
   {
     id: 1,
-    title: 'Find Trusted Vets',
-    subtitle: 'Near You',
-    description: 'Discover qualified veterinarians in your area with ratings and reviews from other pet owners.',
-    icon: '🏥',
+    title: 'Help for Your Animals',
+    subtitle: 'At Your Farm',
+    description: 'Request a verified vet or animal health technician. The nearest one comes to your farm.',
+    icon: '🐄',
   },
   {
     id: 2,
-    title: 'Book Appointments',
-    subtitle: 'Instantly',
-    description: 'Schedule appointments with your preferred veterinarians at times that work for you.',
-    icon: '📅',
+    title: 'Fee Shown First',
+    subtitle: 'Pay Cash',
+    description: 'See the service fee before you send a request. Pay cash after the visit, nothing online.',
+    icon: '💵',
   },
   {
     id: 3,
-    title: 'Manage Pet Profiles',
-    subtitle: 'All in One Place',
-    description: 'Keep track of all your pets\' health records, vaccinations, and appointment history.',
-    icon: '🐕',
+    title: 'Track Every Visit',
+    subtitle: 'Call Anytime',
+    description: 'Follow your request live, call the technician from the app and rate the visit afterwards.',
+    icon: '📞',
   },
 ];
 

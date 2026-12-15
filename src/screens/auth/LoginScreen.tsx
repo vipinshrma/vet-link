@@ -108,7 +108,7 @@ const LoginScreen: React.FC = () => {
                   Test credentials
                 </Text>
                 <View className="flex-row mb-2">
-                  <Text className="text-sm font-inter-medium text-primary-800 w-24">Pet owner</Text>
+                  <Text className="text-sm font-inter-medium text-primary-800 w-24">Farmer</Text>
                   <Text className="font-inter text-sm text-primary-700 flex-1">hemantshrma801@gmail.com</Text>
                 </View>
                 <View className="flex-row mb-2">

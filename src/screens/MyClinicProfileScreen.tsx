@@ -91,7 +91,7 @@ const MyClinicProfileScreen: React.FC = () => {
     licenseNumber: '',
     services: [],
     insuranceAccepted: [],
-    paymentMethods: ['cash', 'credit-card', 'debit-card'],
+    paymentMethods: ['cash'],
     hours: {
       monday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
       tuesday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
@@ -134,27 +134,15 @@ const MyClinicProfileScreen: React.FC = () => {
   ];
 
 
-  const insuranceOptions = [
-    'Nationwide',
-    'ASPCA Pet Insurance',
-    'Pets Best',
-    'Healthy Paws',
-    'Petplan',
-    'Embrace',
-    'Figo',
-    'PetFirst',
-    'AKC Pet Insurance',
-    'Spot Pet Insurance'
-  ];
-
+  // Ways people pay in Nepal. Older rows may hold US keys (credit-card,
+  // check, care-credit); those are simply not shown.
   const paymentOptions = [
     { key: 'cash', label: 'Cash' },
-    { key: 'credit-card', label: 'Credit Card' },
-    { key: 'debit-card', label: 'Debit Card' },
-    { key: 'check', label: 'Check' },
-    { key: 'care-credit', label: 'CareCredit' },
-    { key: 'pet-insurance', label: 'Pet Insurance' },
-    { key: 'payment-plan', label: 'Payment Plans' }
+    { key: 'esewa', label: 'eSewa' },
+    { key: 'khalti', label: 'Khalti' },
+    { key: 'fonepay', label: 'Fonepay QR' },
+    { key: 'bank-transfer', label: 'Bank transfer' },
+    { key: 'card', label: 'Card' },
   ];
   useEffect(() => {
     if (user?.id) {
@@ -198,7 +186,7 @@ const MyClinicProfileScreen: React.FC = () => {
           licenseNumber: vetClinic.licenseNumber || '',
           services: vetClinic.services || [],
           insuranceAccepted: vetClinic.insuranceAccepted || [],
-          paymentMethods: vetClinic.paymentMethods || ['cash', 'credit-card', 'debit-card'],
+          paymentMethods: vetClinic.paymentMethods || ['cash'],
           hours: vetClinic.hours,
           latitude: vetClinic?.latitude,
           longitude: vetClinic?.longitude
@@ -271,7 +259,7 @@ const MyClinicProfileScreen: React.FC = () => {
         emergencyContact: formData.emergencyContact.trim() || undefined,
         licenseNumber: formData.licenseNumber.trim() || undefined,
         insuranceAccepted: formData.insuranceAccepted || [],
-        paymentMethods: formData.paymentMethods || ['cash', 'credit-card', 'debit-card'],
+        paymentMethods: formData.paymentMethods || ['cash'],
         hours: formData.hours,
         coordinates: {
           latitude: formData.latitude ? Number(formData.latitude) : 0,
@@ -382,14 +370,6 @@ const MyClinicProfileScreen: React.FC = () => {
   };
 
 
-  const toggleInsurance = (insurance: string) => {
-    setFormData(prev => ({
-      ...prev,
-      insuranceAccepted: prev.insuranceAccepted.includes(insurance)
-        ? prev.insuranceAccepted.filter(i => i !== insurance)
-        : [...prev.insuranceAccepted, insurance]
-    }));
-  };
 
   const togglePaymentMethod = (method: string) => {
     setFormData(prev => ({
@@ -661,10 +641,10 @@ const MyClinicProfileScreen: React.FC = () => {
         </View>
       </View>
 
-      {/* Payment & Insurance */}
+      {/* Payment methods */}
       <View className="bg-white rounded-xl p-4">
         <Text className="text-lg font-inter-semibold text-gray-900 mb-4">
-          Payment & Insurance
+          Payment methods
         </Text>
 
         <View className="gap-4">
@@ -679,7 +659,7 @@ const MyClinicProfileScreen: React.FC = () => {
                   onPress={() => (isCreateMode || hasManagePermission) && togglePaymentMethod(option.key)}
                   disabled={!(isCreateMode || hasManagePermission)}
                   className={`px-3 py-2 rounded-full mr-2 mb-2 ${formData.paymentMethods.includes(option.key)
-                      ? 'bg-blue-500'
+                      ? 'bg-emerald-600'
                       : 'bg-gray-100'
                     }`}
                 >
@@ -694,31 +674,7 @@ const MyClinicProfileScreen: React.FC = () => {
             </View>
           </View>
 
-          <View>
-            <Text className="text-sm font-inter-medium text-gray-700 mb-3">
-              Insurance Providers Accepted
-            </Text>
-            <View className="flex-row flex-wrap">
-              {insuranceOptions.map((insurance) => (
-                <TouchableOpacity
-                  key={insurance}
-                  onPress={() => (isCreateMode || hasManagePermission) && toggleInsurance(insurance)}
-                  disabled={!(isCreateMode || hasManagePermission)}
-                  className={`px-3 py-2 rounded-full mr-2 mb-2 ${formData.insuranceAccepted.includes(insurance)
-                      ? 'bg-green-500'
-                      : 'bg-gray-100'
-                    }`}
-                >
-                  <Text className={`text-sm ${formData.insuranceAccepted.includes(insurance)
-                      ? 'text-white'
-                      : 'text-gray-700'
-                    }`}>
-                    {insurance}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-          </View>
+          {/* Insurance picker removed: it listed US pet insurers only. */}
         </View>
       </View>
     </View>

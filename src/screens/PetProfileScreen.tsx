@@ -83,7 +83,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
     
     // Validation
     if (!formData.name.trim()) {
-      Alert.alert('Error', 'Please enter your pet\'s name.');
+      Alert.alert('Error', 'Please enter a name for your animal.');
       return;
     }
     
@@ -139,7 +139,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
 
   const handlePhotoUpload = async () => {
     if (!isEditing || !petId) {
-      Alert.alert('Save Pet First', 'Please save your pet profile before adding a photo.');
+      Alert.alert('Save Pet First', 'Please save the animal first, then add a photo.');
       return;
     }
 
@@ -185,7 +185,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
 
   useEffect(() => {
     navigation.setOptions({
-      title: isEditing ? 'Edit Pet' : 'Add Pet',
+      title: isEditing ? 'Edit Animal' : 'Add Animal',
       headerRight: () => (
         <TouchableOpacity
           onPress={handleSave}
@@ -264,11 +264,11 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
         <View className="px-6 py-6">
           {/* Name */}
           <View className="mb-6">
-            <Text className="text-gray-700 font-semibold mb-3 text-base">Pet Name *</Text>
+            <Text className="text-gray-700 font-semibold mb-3 text-base">Name or tag *</Text>
             <TextInput
               value={formData.name}
               onChangeText={(text) => setFormData({ ...formData, name: text })}
-              placeholder="Enter your pet's name"
+              placeholder="e.g. Gauri, or ear tag 104"
               placeholderTextColor="#9CA3AF"
               className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-base"
             />
@@ -420,7 +420,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
             >
               <View className="flex-row items-center justify-center">
                 <Ionicons name="trash-outline" size={20} color="#DC2626" />
-                <Text className="text-red-600 font-semibold text-center ml-2 text-base">Delete Pet</Text>
+                <Text className="text-red-600 font-semibold text-center ml-2 text-base">Delete Animal</Text>
               </View>
             </TouchableOpacity>
           </View>

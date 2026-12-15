@@ -137,6 +137,8 @@ const ProfileScreen: React.FC = () => {
     : providerRole === 'technician'
       ? 'Animal health technician'
       : 'Veterinarian';
+  // Brand colour: emerald for vets and technicians, sky for farmers (matches the tab bar).
+  const accent = isVeterinarian ? '#059669' : '#0284c7';
 
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['top']}>
@@ -188,7 +190,7 @@ const ProfileScreen: React.FC = () => {
           <View className="mb-3">
             <View className="h-2 bg-gray-200 rounded-full overflow-hidden">
               <View 
-                className="h-full bg-blue-500 rounded-full"
+                className="h-full bg-emerald-500 rounded-full"
                 style={{ width: `${completionPercentage}%` }}
               />
             </View>
@@ -209,7 +211,7 @@ const ProfileScreen: React.FC = () => {
                 </Text>
               </View>
               {!hasVetProfile && (
-                <Text className="text-xs text-blue-600 font-medium">Setup</Text>
+                <Text className="text-xs text-emerald-600 font-medium">Setup</Text>
               )}
             </TouchableOpacity>
             
@@ -232,7 +234,7 @@ const ProfileScreen: React.FC = () => {
                 </Text>
               </View>
               {!hasClinicProfile && (
-                <Text className="text-xs text-blue-600 font-medium">Setup</Text>
+                <Text className="text-xs text-emerald-600 font-medium">Setup</Text>
               )}
             </TouchableOpacity>
             
@@ -252,7 +254,7 @@ const ProfileScreen: React.FC = () => {
                 </Text>
               </View>
               {!hasSchedule && (
-                <Text className="text-xs text-blue-600 font-medium">Setup</Text>
+                <Text className="text-xs text-emerald-600 font-medium">Setup</Text>
               )}
             </TouchableOpacity>
             )}
@@ -261,8 +263,10 @@ const ProfileScreen: React.FC = () => {
       )}
 
 
-      {/* My Practice Section - Only for veterinarians */}
-      {isVeterinarian && (
+      {/* My Practice Section - Only for veterinarians. Farm-visit vets edit their
+          base area in Edit Professional Profile, so without booking rows the
+          section would only repeat that link. */}
+      {isVeterinarian && (FEATURES.clinicBooking || !farmVisitsOnly) && (
         <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
           <View className="flex-row items-center mb-4">
             <Ionicons name="business" size={20} color="#10b981" />
@@ -320,7 +324,7 @@ const ProfileScreen: React.FC = () => {
       {isVeterinarian && (
         <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
           <View className="flex-row items-center mb-4">
-            <Ionicons name="medical" size={20} color="#3b82f6" />
+            <Ionicons name="medical" size={20} color="#059669" />
             <Text className="text-lg font-semibold text-gray-900 ml-2">Professional Profile</Text>
           </View>
 
@@ -338,13 +342,13 @@ const ProfileScreen: React.FC = () => {
           ) : (
             <TouchableOpacity
               onPress={handleVetProfileSetup}
-              className="flex-row items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200"
+              className="flex-row items-center justify-between p-4 bg-emerald-50 rounded-lg border border-emerald-200"
             >
               <View className="flex-row items-center">
-                <Ionicons name="add-circle" size={18} color="#3b82f6" />
-                <Text className="text-blue-800 ml-3 font-medium">Setup Professional Profile</Text>
+                <Ionicons name="add-circle" size={18} color="#059669" />
+                <Text className="text-emerald-800 ml-3 font-medium">Setup Professional Profile</Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color="#3b82f6" />
+              <Ionicons name="chevron-forward" size={18} color="#059669" />
             </TouchableOpacity>
           )}
 
@@ -361,7 +365,7 @@ const ProfileScreen: React.FC = () => {
       {/* Account Settings */}
       <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
         <View className="flex-row items-center mb-4">
-          <Ionicons name="settings" size={20} color="#3b82f6" />
+          <Ionicons name="settings" size={20} color={accent} />
           <Text className="text-lg font-semibold text-gray-900 ml-2">Account Settings</Text>
         </View>
 
@@ -406,7 +410,7 @@ const ProfileScreen: React.FC = () => {
       {/* Support */}
       <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
         <View className="flex-row items-center mb-4">
-          <Ionicons name="help-circle" size={20} color="#3b82f6" />
+          <Ionicons name="help-circle" size={20} color={accent} />
           <Text className="text-lg font-semibold text-gray-900 ml-2">Support</Text>
         </View>
 

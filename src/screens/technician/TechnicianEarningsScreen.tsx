@@ -62,7 +62,7 @@ const TechnicianEarningsScreen: React.FC = () => {
     setRefreshing(false);
   };
 
-  const header = <ScreenHeader title="Earnings" subtitle="Cash you confirmed receiving" onBack={() => navigation.goBack()} />;
+  const header = <ScreenHeader accent="#059669" title="Earnings" subtitle="Cash you confirmed receiving" onBack={() => navigation.goBack()} />;
 
   if (!visits && !error) {
     return (

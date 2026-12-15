@@ -160,7 +160,7 @@ const TechnicianJobScreen: React.FC = () => {
   if (!job) {
     return (
       <SafeAreaView className="flex-1 bg-secondary-50" edges={['top']}>
-        <ScreenHeader title="Job" onBack={back} />
+        <ScreenHeader accent="#059669" title="Job" onBack={back} />
         <View className="flex-1 items-center justify-center px-8">
           {loadError ? (
             <>
@@ -189,6 +189,7 @@ const TechnicianJobScreen: React.FC = () => {
   return (
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top', 'bottom']}>
       <ScreenHeader
+        accent="#059669"
         title={service?.name ?? 'Job'}
         subtitle={
           job.completed_at

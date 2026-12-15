@@ -226,7 +226,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
           </Text>
         </View>
         <View className="flex-1 ml-3">
-          <Text className="font-semibold text-gray-900">Pet Owner</Text>
+          <Text className="font-semibold text-gray-900">Farmer</Text>
           <View className="flex-row items-center mt-1">
             {renderStars(item.rating, 14)}
             <Text className="text-gray-600 text-sm ml-2">

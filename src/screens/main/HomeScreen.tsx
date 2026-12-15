@@ -147,8 +147,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
           isComingSoon: false
         },
         {
-          title: "My Pets",
-          description: "Manage your pets' profiles and records",
+          title: "My Animals",
+          description: "Add your cows, buffaloes, goats and other animals",
           iconName: "paw-outline",
           onPress: () => navigation?.navigate('Pets'),
           isComingSoon: false
@@ -158,7 +158,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         ...(FEATURES.clinicBooking
           ? [{
               title: "Book Appointment",
-              description: "Schedule your pet's next visit",
+              description: "Schedule your animal's next visit",
               iconName: "calendar-outline",
               onPress: () => navigation?.navigate('VetList', { bookingMode: true }),
               isComingSoon: false
@@ -167,6 +167,8 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
       ];
     }
   };
+
+  const isVet = user?.userType === 'veterinarian';
 
   const QuickActionCard = ({ 
     title, 
@@ -193,10 +195,10 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
       style={{ minHeight: 44 }}
     >
       <View className="flex-row items-center">
-        <View className="bg-primary-50 p-3 rounded-lg mr-4">
+        <View className={`${isVet ? 'bg-emerald-50' : 'bg-primary-50'} p-3 rounded-lg mr-4`}>
           <Ionicons
             size={24}
-            color="#0369a1"
+            color={isVet ? '#059669' : '#0369a1'}
             name={iconName as React.ComponentProps<typeof Ionicons>["name"]}
           />
         </View>
@@ -316,7 +318,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             className="text-lg font-inter-semibold text-secondary-700 mb-4"
             accessibilityRole="header"
           >
-            {user?.userType === 'veterinarian' ? 'Veterinarian Tools' : 'Quick Actions'}
+            {user?.userType === 'veterinarian' ? 'Your work' : 'Quick Actions'}
           </Text>
           
           {user && getQuickActionsForUserType(user.userType).map((action, index) => (
@@ -342,14 +344,14 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             className="text-lg font-inter-semibold text-green-700 mb-3"
             accessibilityRole="header"
           >
-            {user?.userType === 'veterinarian' ? 'Veterinarian Portal Active! 🩺' : 'Phase 4 Features Now Available! 🎉'}
+            {user?.userType === 'veterinarian' ? 'Vet / technician view (dev build)' : 'Farmer view (dev build)'}
           </Text>
           <Text 
             className="text-sm font-inter text-green-600 leading-6"
           >
             {user?.userType === 'veterinarian' 
-              ? 'Welcome to your veterinarian dashboard! Manage appointments, view patient records, and update your professional profile. More features coming soon!'
-              : 'Vet discovery, detailed profiles, search filters, and pet management are now ready! Tap "Find Nearby Vets" to explore veterinarians in your area.'
+              ? 'Go online in Jobs to receive farm visit requests near you.'
+              : 'Tap Request a technician to send a test request.'
             }
           </Text>
         </View>

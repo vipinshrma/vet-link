@@ -8,7 +8,7 @@ const LoadingScreen: React.FC = () => {
       <View className="flex-1 justify-center items-center px-6">
         {/* Logo/Icon */}
         <View className="mb-8">
-          <Text className="text-6xl text-center">🏥</Text>
+          <Text className="text-6xl text-center">🐄</Text>
         </View>
         
         {/* App Name */}
@@ -23,7 +23,7 @@ const LoadingScreen: React.FC = () => {
         <Text 
           className="text-base font-inter text-secondary-600 text-center mb-8 leading-6"
         >
-          Connecting pets with caring professionals
+          Vets and technicians for your farm animals
         </Text>
         
         {/* Loading Indicator */}

@@ -115,7 +115,7 @@ const PetsScreen: React.FC = () => {
       return;
     }
     if (pets.length === 0) {
-      Alert.alert('Add a pet first', 'Once you register a pet, you can view their health records here.');
+      Alert.alert('Add an animal first', 'Once you add an animal, you can view its health records here.');
       return;
     }
 
@@ -153,9 +153,9 @@ const PetsScreen: React.FC = () => {
       <View className="bg-white px-4 pt-4 pb-6 border-b border-gray-100">
         <View className="flex-row items-center justify-between">
           <View>
-            <Text className="text-2xl font-bold text-gray-900">My Pets</Text>
+            <Text className="text-2xl font-bold text-gray-900">My Animals</Text>
             <Text className="text-gray-600 mt-1">
-              {pets.length} {pets.length === 1 ? 'pet' : 'pets'} registered
+              {pets.length} {pets.length === 1 ? 'animal' : 'animals'} registered
             </Text>
           </View>
           <TouchableOpacity
@@ -183,10 +183,10 @@ const PetsScreen: React.FC = () => {
               <Ionicons name="paw-outline" size={40} color="#3B82F6" />
             </View>
             <Text className="text-xl font-semibold text-gray-900 mb-2">
-              No Pets Added Yet
+              No Animals Added Yet
             </Text>
             <Text className="text-gray-600 text-center mb-8 leading-6">
-              Add your first pet to start managing their health records and booking appointments.
+              Add your cows, buffaloes, goats or other animals so you can pick them when you request a visit.
             </Text>
             <TouchableOpacity
               onPress={handleAddPet}
@@ -194,7 +194,7 @@ const PetsScreen: React.FC = () => {
               activeOpacity={0.8}
             >
               <Ionicons name="add" size={20} color="white" />
-              <Text className="text-white font-semibold ml-2">Add Your First Pet</Text>
+              <Text className="text-white font-semibold ml-2">Add Your First Animal</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -218,7 +218,7 @@ const PetsScreen: React.FC = () => {
               <View className="w-12 h-12 rounded-full bg-blue-50 items-center justify-center mb-3">
                 <Ionicons name="add" size={20} color="#3B82F6" />
               </View>
-              <Text className="text-blue-600 font-medium">Add Another Pet</Text>
+              <Text className="text-blue-600 font-medium">Add Another Animal</Text>
               <Text className="text-gray-500 text-sm mt-1">
                 Manage multiple pets in one place
               </Text>
@@ -275,7 +275,7 @@ const PetsScreen: React.FC = () => {
           </TouchableWithoutFeedback>
           <View className="bg-white rounded-t-3xl px-6 pt-6 pb-10">
             <Text className="text-lg font-semibold text-gray-900">View health records</Text>
-            <Text className="text-sm text-gray-500 mt-1">Select a pet to open their health timeline</Text>
+            <Text className="text-sm text-gray-500 mt-1">Select an animal to open its health timeline</Text>
             <View className="mt-5">
               {pets.map((pet) => (
                 <TouchableOpacity

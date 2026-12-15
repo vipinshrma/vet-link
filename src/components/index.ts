@@ -2,7 +2,6 @@
 export { default as VetCard } from './VetCard';
 export { default as LoadingScreen } from './LoadingScreen';
 export { default as PetCard } from './PetCard';
-export { default as VaccinationCard } from './VaccinationCard';
 export { default as VetMapView } from './MapView';
 
 // Re-export common UI components (when they exist)
