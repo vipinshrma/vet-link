@@ -138,7 +138,7 @@ After setup, you'll have:
 
 ### Test Login Credentials
 **Pet Owner:**
-- hemantshrma801@gmail.com / Test@1234
+- farmer@example.com / Test@1234
 
 **Veterinarian:**
 - pakiko9332@fermiro.com / Test@1234

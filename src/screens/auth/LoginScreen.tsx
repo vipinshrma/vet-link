@@ -109,7 +109,7 @@ const LoginScreen: React.FC = () => {
                 </Text>
                 <View className="flex-row mb-2">
                   <Text className="text-sm font-inter-medium text-primary-800 w-24">Farmer</Text>
-                  <Text className="font-inter text-sm text-primary-700 flex-1">hemantshrma801@gmail.com</Text>
+                  <Text className="font-inter text-sm text-primary-700 flex-1">farmer@example.com</Text>
                 </View>
                 <View className="flex-row mb-2">
                   <Text className="text-sm font-inter-medium text-primary-800 w-24">Vet</Text>

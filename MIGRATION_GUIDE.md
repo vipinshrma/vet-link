@@ -84,7 +84,7 @@ INSERT INTO pets (name, species, breed, age, weight, gender, photo_url, medical_
 After migration, you can test the app with these credentials:
 
 ### Pet Owner:
-- **Email:** hemantshrma801@gmail.com **Password:** Test@1234
+- **Email:** farmer@example.com **Password:** Test@1234
 
 ### Veterinarian:
 - **Email:** pakiko9332@fermiro.com **Password:** Test@1234

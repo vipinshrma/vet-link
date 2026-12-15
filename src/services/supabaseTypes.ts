@@ -281,7 +281,6 @@ export type Database = {
           notification_email_enabled: boolean | null
           notification_marketing_emails: boolean | null
           notification_push_enabled: boolean | null
-          password: string | null
           phone: string | null
           photo_url: string | null
           privacy_data_sharing: boolean | null
@@ -305,7 +304,6 @@ export type Database = {
           notification_email_enabled?: boolean | null
           notification_marketing_emails?: boolean | null
           notification_push_enabled?: boolean | null
-          password?: string | null
           phone?: string | null
           photo_url?: string | null
           privacy_data_sharing?: boolean | null
@@ -328,7 +326,6 @@ export type Database = {
           notification_email_enabled?: boolean | null
           notification_marketing_emails?: boolean | null
           notification_push_enabled?: boolean | null
-          password?: string | null
           phone?: string | null
           photo_url?: string | null
           privacy_data_sharing?: boolean | null
