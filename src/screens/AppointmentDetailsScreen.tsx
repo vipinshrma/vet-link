@@ -80,7 +80,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
         try {
           const { data: ownerProfile } = await supabase
             .from('profiles')
-            .select('id, name, email, phone')
+            .select('id, name, phone')
             .eq('id', data.ownerId)
             .single();
           
@@ -89,7 +89,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
             setOwner({
               id: profile.id,
               name: profile.name,
-              email: profile.email,
+              email: '',
               phone: profile.phone || undefined,
             });
           }

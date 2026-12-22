@@ -13,6 +13,7 @@ import { AppDispatch } from '../../store';
 import { logoutUser } from '../../store/slices/authSlice';
 import { FEATURES } from '../../config/features';
 import { RootStackParamList } from '../../types';
+import { PROFILE_COLUMNS } from '../../services/profileColumns';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -44,7 +45,7 @@ const ProfileScreen: React.FC = () => {
       // Check user profile
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_COLUMNS)
         .eq('id', user.id)
         .single();
 
@@ -93,7 +94,6 @@ const ProfileScreen: React.FC = () => {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
       await dispatch(logoutUser()).unwrap();
     } catch (error: any) {
       console.error('Logout error:', error);
@@ -146,9 +146,9 @@ const ProfileScreen: React.FC = () => {
       {/* Header */}
       <View className="bg-white px-6 pt-4 pb-6 border-b border-gray-100">
         <View className="items-center">
-          <View className="w-20 h-20 bg-primary-100 rounded-full items-center justify-center mb-4 overflow-hidden">
+          <View className={`w-20 h-20 rounded-full items-center justify-center mb-4 overflow-hidden ${isVeterinarian ? 'bg-emerald-100' : 'bg-primary-100'}`}>
             {/* Initials stay underneath so a slow or broken photo never leaves an empty circle */}
-            <Text className="text-2xl font-inter-semibold text-primary-700">
+            <Text className={`text-2xl font-inter-semibold ${isVeterinarian ? 'text-emerald-700' : 'text-primary-700'}`}>
               {(userProfile?.name || user?.email || 'U')
                 .split(/\s+/)
                 .map((part: string) => part[0])

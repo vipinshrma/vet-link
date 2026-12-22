@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
-import { CompositeNavigationProp, useNavigation } from '@react-navigation/native';
+import { CompositeNavigationProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useDispatch, useSelector } from 'react-redux';
 import { AppDispatch, RootState } from '../../store';
@@ -11,6 +11,8 @@ import { supabase } from '../../config/supabase';
 import { RootStackParamList, TabParamList, User, UserType } from '../../types';
 import { FEATURES } from '../../config/features';
 import { Ionicons } from '@expo/vector-icons';
+import { isValidNepalPhone } from '../../utils/phone';
+import { PROFILE_COLUMNS } from '../../services/profileColumns';
 
 // Home is a tab inside the root stack, so it can navigate to both tab and stack routes.
 type NavigationProp = CompositeNavigationProp<
@@ -54,7 +56,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
       // Fetch user profile to get userType and other details
       const { data: profileData, error: profileError } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_COLUMNS)
         .eq('id', authUser.id)
         .single();
 
@@ -74,7 +76,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         // Use profile data
         setUser({
           id: profileData.id,
-          email: profileData.email,
+          email: authUser.email || '',
           name: profileData.name,
           phone: profileData.phone ?? undefined,
           userType: profileData.user_type as UserType,
@@ -93,7 +95,6 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
       await dispatch(logoutUser()).unwrap();
     } catch (error: any) {
       console.error('Logout error:', error);
@@ -170,6 +171,24 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
 
   const isVet = user?.userType === 'veterinarian';
 
+  // Farmers and vets call each other, so a missing or made-up number breaks the
+  // visit. Re-checked on every visit to Home so the card goes away once fixed.
+  const [phoneNeedsFix, setPhoneNeedsFix] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      (async () => {
+        const { data: { user: authUser } } = await supabase.auth.getUser();
+        if (!authUser) return;
+        const { data } = await supabase.from('profiles').select('phone').eq('id', authUser.id).single();
+        if (active && data) setPhoneNeedsFix(!isValidNepalPhone(data.phone));
+      })();
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
+
   const QuickActionCard = ({ 
     title, 
     description, 
@@ -240,7 +259,7 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
         {/* Welcome Section */}
         <View className="mb-8">
           <Text 
-            className="text-2xl font-inter-bold text-primary-700 mb-3"
+            className={`text-2xl font-inter-bold mb-3 ${isVet ? 'text-emerald-700' : 'text-primary-700'}`}
             accessibilityRole="header"
           >
             Welcome to VetLink
@@ -267,6 +286,24 @@ const HomeScreen: React.FC<HomeScreenProps> = () => {
             }
           </Text>
         </View>
+
+        {phoneNeedsFix && (
+          <TouchableOpacity
+            onPress={() => navigation.navigate('EditUserProfile')}
+            className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 flex-row items-center"
+            accessibilityRole="button"
+            accessibilityLabel="Add a valid Nepal phone number"
+          >
+            <Ionicons name="call" size={22} color="#b45309" />
+            <View className="flex-1 ml-3">
+              <Text className="text-base font-inter-semibold text-amber-900">Add a valid phone number</Text>
+              <Text className="text-sm font-inter text-amber-800 mt-0.5">
+                {isVet ? 'Farmers' : 'Vets and technicians'} need it to call you about a visit. Use a Nepal number like 98XXXXXXXX.
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color="#b45309" />
+          </TouchableOpacity>
+        )}
 
         {/* Request a technician (farmers and pet owners) */}
         {user && user.userType !== 'veterinarian' && (

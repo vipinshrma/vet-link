@@ -674,7 +674,7 @@ export class SupabaseClinicService {
           *,
           profiles:veterinarians!clinic_managers_veterinarian_id_fkey(
             id,
-            profiles!inner(name, email, phone)
+            profiles!inner(name, phone)
           )
         `)
         .eq('clinic_id', clinicId)

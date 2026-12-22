@@ -19,6 +19,7 @@ import { supabase } from '../config/supabase';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { RootStackParamList } from '../types';
 import { NEPAL_PHONE_ERROR, NEPAL_PHONE_PLACEHOLDER, normalizeNepalPhone } from '../utils/phone';
+import { PROFILE_COLUMNS } from '../services/profileColumns';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -53,7 +54,7 @@ const EditUserProfileScreen: React.FC = () => {
 
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_COLUMNS)
         .eq('id', user.id)
         .single();
 
@@ -64,7 +65,7 @@ const EditUserProfileScreen: React.FC = () => {
       }
 
       setName(profile.name || '');
-      setEmail(profile.email || user.email || '');
+      setEmail(user.email || '');
       setPhone(profile.phone || '');
       setPhotoUrl(profile.photo_url || null);
     } catch (error) {

@@ -5,9 +5,10 @@ import { removePhoto, uploadPhoto } from './photoUpload';
 import { TimeSlot, Veterinarian } from '../types';
 import { getSpecialtyNamesForQuickFilter, specialtyMatchesQuickFilter } from '../utils/specialtyMapping';
 import { Database } from './supabaseTypes';
+import { PROFILE_COLUMNS } from './profileColumns';
 
 type VeterinarianRow = Database['public']['Tables']['veterinarians']['Row'];
-type ProfileRow = Database['public']['Tables']['profiles']['Row'];
+type ProfileRow = Omit<Database['public']['Tables']['profiles']['Row'], 'email'>;
 type VeterinarianInsert = Database['public']['Tables']['veterinarians']['Insert'];
 
 // Extended type for joining veterinarians with profiles
@@ -75,7 +76,7 @@ export class SupabaseVetService {
     return {
       id: row.id,
       name: row.profiles.name,
-      email: row.profiles.email,
+      email: '', // hidden: see profileColumns.ts
       phone: row.profiles.phone || '',
       photoURL: ((row.profiles as any).photo_url as string | undefined) || row.profiles.photo_url || undefined,
       specialties: specialties,
@@ -97,7 +98,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*),
+          profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
         .eq('is_verified', true)
@@ -131,7 +132,7 @@ export class SupabaseVetService {
           clinic_id,
           created_at,
           updated_at,
-          profiles!inner(*),
+          profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
         .eq('id', vetId)
@@ -177,7 +178,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*),
+          profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
         .eq('is_verified', true)
@@ -213,7 +214,7 @@ export class SupabaseVetService {
           .from('veterinarians')
           .select(`
             *,
-            profiles!inner(*)
+            profiles!inner(${PROFILE_COLUMNS})
           `)
           .eq('is_verified', true)
           .or(orConditions)
@@ -243,7 +244,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*)
+          profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true)
         .contains('specialties', [specialty])
@@ -299,7 +300,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*)
+          profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true)
         .or('specialties.cs.{"Emergency Medicine"}, specialties.cs.{"Critical Care"}, specialties.cs.{"Trauma Surgery"}, specialties.cs.{"Urgent Care"}')
@@ -328,7 +329,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*)
+          profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true);
 
@@ -378,7 +379,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*),
+          profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
         .eq('is_verified', true)
@@ -424,7 +425,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*),
+          profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
         .eq('is_verified', true);

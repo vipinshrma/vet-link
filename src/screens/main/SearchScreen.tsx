@@ -110,7 +110,6 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
 
   const handleLogout = async () => {
     try {
-      await supabase.auth.signOut();
       await dispatch(logoutUser()).unwrap();
     } catch (error: any) {
       console.error('Logout error:', error);

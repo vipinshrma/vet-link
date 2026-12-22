@@ -1,6 +1,7 @@
 import { supabase } from '../config/supabase';
 import { Veterinarian } from '../types';
 import { supabaseVetService } from './supabaseVetService';
+import { PROFILE_COLUMNS } from './profileColumns';
 
 export interface SearchFilters {
   query?: string;
@@ -37,7 +38,7 @@ export class SupabaseSearchService {
         .from('veterinarians')
         .select(`
           *,
-          profiles!inner(*),
+          profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `, { count: 'exact' })
         .eq('is_verified', true);
@@ -69,7 +70,7 @@ export class SupabaseSearchService {
         return {
           id: row.id,
           name: row.profiles.name,
-          email: row.profiles.email,
+          email: '', // hidden: see profileColumns.ts
           phone: row.profiles.phone || '',
           photoURL: row.profiles.photo_url || undefined,
           specialties: row.specialties || [],

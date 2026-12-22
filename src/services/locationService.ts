@@ -379,6 +379,32 @@ class LocationService {
   }
 
   /**
+   * Coordinates only, fast: no address lookup and a short GPS wait. When the
+   * GPS has no fix in time, falls back to the phone's last known position
+   * (up to 10 minutes old). Rejects when neither is available, so callers
+   * can let the server use the last saved spot.
+   */
+  async quickCoordinates(timeoutMs = 6000): Promise<{ latitude: number; longitude: number }> {
+    if (!(await this.hasLocationPermission())) {
+      const permission = await this.requestLocationPermission();
+      if (!permission.granted) {
+        throw this.createLocationError(LocationError.PERMISSION_DENIED, 'Location permission denied');
+      }
+    }
+    try {
+      const fix = await Promise.race([
+        Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }),
+        this.timeoutPromise(timeoutMs),
+      ]);
+      return { latitude: fix.coords.latitude, longitude: fix.coords.longitude };
+    } catch (error) {
+      const last = await Location.getLastKnownPositionAsync({ maxAge: 10 * 60 * 1000 });
+      if (last) return { latitude: last.coords.latitude, longitude: last.coords.longitude };
+      throw error;
+    }
+  }
+
+  /**
    * Clear location cache
    */
   clearLocationCache(): void {

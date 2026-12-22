@@ -56,6 +56,9 @@ const BANNER: Partial<Record<ServiceRequest['status'], { title: string; text: st
 const time = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
 
+const dayAndTime = (iso: string) =>
+  new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
 /** Technician side of one accepted request: reach the farmer, then start, treat and finish. */
 const TechnicianJobScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
@@ -185,6 +188,12 @@ const TechnicianJobScreen: React.FC = () => {
   const total = job.fee_npr + (job.medicine_cost_npr ?? 0);
   const visitDone = ['completed', 'paid', 'rated', 'disputed'].includes(job.status);
   const awaitingCash = visitDone && !job.technician_paid_at;
+  const bannerText =
+    job.status === 'completed' && job.technician_paid_at
+      ? job.farmer_paid_at
+        ? 'You and the farmer both confirmed the cash payment.'
+        : 'You confirmed the cash. Waiting for the farmer to confirm too.'
+      : banner?.text;
 
   return (
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top', 'bottom']}>
@@ -211,8 +220,13 @@ const TechnicianJobScreen: React.FC = () => {
               {banner.title}
             </Text>
             <Text className="text-sm font-inter text-secondary-600 mt-1">
-              {cancelled && job.cancel_reason ? `Reason: ${job.cancel_reason}. ${banner.text}` : banner.text}
+              {cancelled && job.cancel_reason ? `Reason: ${job.cancel_reason}. ${bannerText}` : bannerText}
             </Text>
+            {job.scheduled_for && !cancelled && !visitDone && (
+              <Text className="text-sm font-inter-semibold text-emerald-800 mt-2">
+                Visit time: {dayAndTime(job.scheduled_for)}
+              </Text>
+            )}
             {job.urgency === 'emergency' && !cancelled && !visitDone && (
               <View className="self-start bg-red-100 rounded-full px-2.5 py-1 mt-3">
                 <Text className="text-xs font-inter-semibold text-red-700">Urgent</Text>

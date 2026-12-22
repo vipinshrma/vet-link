@@ -168,7 +168,7 @@ const AppointmentsScreen: React.FC = () => {
             try {
               const { data: ownerProfile } = await supabase
                 .from('profiles')
-                .select('id, name, email, phone')
+                .select('id, name, phone')
                 .eq('id', appointment.ownerId)
                 .single();
               
@@ -176,7 +176,7 @@ const AppointmentsScreen: React.FC = () => {
                 owner = {
                   id: ownerProfile.id,
                   name: ownerProfile.name,
-                  email: ownerProfile.email,
+                  email: '',
                   phone: ownerProfile.phone || undefined,
                 };
               }

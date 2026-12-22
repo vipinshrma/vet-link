@@ -96,8 +96,7 @@ const TechnicianJobsScreen: React.FC = () => {
     if (!online) return;
     const ping = async () => {
       try {
-        const here = await locationService.refreshLocation();
-        await serviceRequestService.setOnline(true, here.coordinates);
+        await serviceRequestService.setOnline(true, await locationService.quickCoordinates());
       } catch {
         // Keep the last known spot; the next ping tries again.
       }
@@ -112,7 +111,7 @@ const TechnicianJobsScreen: React.FC = () => {
       if (next) {
         let position: { latitude: number; longitude: number } | undefined;
         try {
-          position = (await locationService.refreshLocation()).coordinates;
+          position = await locationService.quickCoordinates();
         } catch {
           position = undefined; // the server falls back to the last spot or the clinic
         }

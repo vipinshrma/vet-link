@@ -89,7 +89,7 @@ export class SupabaseAppointmentService {
       appointment.owner = {
         id: row.profiles.id,
         name: row.profiles.name,
-        email: row.profiles.email,
+        email: '', // hidden: see profileColumns.ts
         phone: row.profiles.phone,
       };
     }
@@ -157,7 +157,6 @@ export class SupabaseAppointmentService {
             profiles(
               id,
               name,
-              email,
               phone,
               photo_url
             )
@@ -210,7 +209,6 @@ export class SupabaseAppointmentService {
           profiles(
             id,
             name,
-            email,
             phone
           )
         `)
@@ -268,7 +266,6 @@ export class SupabaseAppointmentService {
             profiles(
               id,
               name,
-              email,
               phone,
               photo_url
             )
@@ -287,7 +284,6 @@ export class SupabaseAppointmentService {
           profiles(
             id,
             name,
-            email,
             phone
           )
         `)

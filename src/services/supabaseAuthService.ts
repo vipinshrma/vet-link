@@ -2,6 +2,7 @@ import { User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { User, UserType } from '../types';
 import { validateEmailWithMessage } from '../utils/emailValidation';
+import { PROFILE_COLUMNS } from './profileColumns';
 
 // Helper function to create user profile
 const createUserProfile = async (userId: string, email: string, name: string, phone: string, userType: UserType) => {
@@ -20,7 +21,7 @@ const createUserProfile = async (userId: string, email: string, name: string, ph
   const { error, data } = await supabase
     .from('profiles')
     .insert(profileData)
-    .select()
+    .select(PROFILE_COLUMNS)
     .single();
 
   if (error) {
@@ -300,7 +301,7 @@ export const signInWithEmail = async (data: SignInData): Promise<AuthResult> => 
     // Fetch user profile from profiles table
     const { data: profileData, error: profileError } = await supabase
       .from('profiles')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', authData.user.id)
       .single();
 
@@ -337,6 +338,15 @@ export const signInWithEmail = async (data: SignInData): Promise<AuthResult> => 
 // Sign out
 export const signOut = async (): Promise<{ success: boolean; error?: string }> => {
   try {
+    // A vet or technician who signs out must stop receiving farm visits. This
+    // has to run while the session still exists. Farmers get an error back,
+    // which is fine to ignore.
+    try {
+      await (supabase.rpc as any)('set_technician_status', { p_online: false, p_latitude: null, p_longitude: null });
+    } catch {
+      // Best effort: never block sign-out on this.
+    }
+
     const { error } = await supabase.auth.signOut();
 
     if (error) {
@@ -370,7 +380,7 @@ export const getCurrentUser = async (): Promise<User | null> => {
     // Fetch user profile from profiles table
     const { data: profileData, error: profileError } = await supabase
       .from('profiles')
-      .select('*')
+      .select(PROFILE_COLUMNS)
       .eq('id', user.id)
       .single();
 
