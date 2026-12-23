@@ -4,6 +4,8 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import React, { useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, TextInput, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
+import { RootState } from '../store';
 import { RootStackParamList } from '../types';
 import { SUPPORT } from '../config/support';
 import { callPhone } from '../utils/phone';
@@ -12,6 +14,7 @@ type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
 const ContactSupportScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
+  const isVet = useSelector((state: RootState) => state.auth.user?.userType === 'veterinarian');
   const [subject, setSubject] = useState('');
   const [message, setMessage] = useState('');
 
@@ -48,12 +51,13 @@ const ContactSupportScreen: React.FC = () => {
       </View>
 
       <ScrollView className="flex-1">
-        {/* Problems with a visit go through the request itself. */}
+        {/* Farmers report a problem on the request itself. Vets have no report button, so they get different help. */}
         <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
           <Text className="text-base font-semibold text-gray-900">Problem with a visit?</Text>
           <Text className="text-sm text-gray-600 mt-1 leading-5">
-            Open the request in My requests and tap Report a problem. It is linked to that visit, so it is
-            handled fastest.
+            {isVet
+              ? "Open the visit in Jobs to call the farmer. If you cannot go, tap I can't make it before you start treatment. Paid visits are listed in Earnings."
+              : 'Open the request in My requests and tap Report a problem. It is linked to that visit, so it is handled fastest.'}
           </Text>
         </View>
 
