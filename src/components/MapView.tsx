@@ -2,10 +2,11 @@ import { Ionicons } from '@expo/vector-icons';
 import MapboxGL from '@rnmapbox/maps';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { locationService } from '../services/locationService';
 import { VetPlace } from '../services/vetMapService';
+import { clusterPlaces, PlaceCluster } from '../utils/clusterPlaces';
 
 type MapRegion = {
   latitude: number;
@@ -44,6 +45,11 @@ MapboxGL.setTelemetryEnabled(false);
 
 // Same distance as emergency matching.
 const NEARBY_KM = 15;
+const MAX_ZOOM = 18;
+
+// Regroup every half zoom step, not on every frame. Rounding down means pins
+// are never closer on screen than the grouping assumed.
+const toZoomStep = (zoom: number) => Math.floor(zoom * 2) / 2;
 
 const getCoordinateTuple = (region: MapRegion): [number, number] => [region.longitude, region.latitude];
 
@@ -65,6 +71,9 @@ const VetMapView: React.FC<VetMapViewProps> = ({
   const [initialCameraCenter, setInitialCameraCenter] = useState<[number, number] | null>(null);
   const [userCoordinate, setUserCoordinate] = useState<[number, number] | null>(null);
   const [initialZoomLevel, setInitialZoomLevel] = useState<number>(calculateZoomFromDelta(initialRegion.latitudeDelta));
+  const [zoomStep, setZoomStep] = useState(toZoomStep(initialZoomLevel));
+  const zoomRef = useRef(initialZoomLevel);
+  const clusters = useMemo(() => clusterPlaces(places, zoomStep), [places, zoomStep]);
   const cameraRef = useRef<MapboxGL.Camera>(null);
 
   const fallbackToInitialRegion = () => {
@@ -124,6 +133,17 @@ const VetMapView: React.FC<VetMapViewProps> = ({
     });
   };
 
+  const frame = (points: [number, number][]) => {
+    const lngs = points.map((p) => p[0]);
+    const lats = points.map((p) => p[1]);
+    cameraRef.current?.fitBounds(
+      [Math.max(...lngs), Math.max(...lats)],
+      [Math.min(...lngs), Math.min(...lats)],
+      [80, 60, 80, 60],
+      1000
+    );
+  };
+
   useEffect(() => {
     requestLocationPermission();
   }, [showUserLocation]);
@@ -148,21 +168,20 @@ const VetMapView: React.FC<VetMapViewProps> = ({
         animateCameraTo(framed[0], 13);
         return;
       }
-      const lngs = framed.map((p) => p[0]);
-      const lats = framed.map((p) => p[1]);
-      cameraRef.current?.fitBounds(
-        [Math.max(...lngs), Math.max(...lats)],
-        [Math.min(...lngs), Math.min(...lats)],
-        [80, 60, 80, 60],
-        1000
-      );
+      frame(framed);
     }, 300);
     return () => clearTimeout(timer);
   }, [places, initialCameraCenter, userCoordinate]);
 
-  const handlePlacePress = (place: VetPlace) => {
+  const handlePress = ({ places: grouped }: PlaceCluster) => {
+    // Zoom in to split the group, unless its places are too close to ever split.
+    if (grouped.length > 1 && clusterPlaces(grouped, MAX_ZOOM).length > 1) {
+      frame(grouped.map((p): [number, number] => [p.longitude, p.latitude]));
+      return;
+    }
+    const place = { ...grouped[0], vets: grouped.flatMap((p) => p.vets) };
     onPlacePress(place);
-    animateCameraTo([place.longitude, place.latitude], 14);
+    animateCameraTo([place.longitude, place.latitude], Math.max(14, zoomRef.current));
   };
 
   if (!initialCameraCenter) {
@@ -183,6 +202,10 @@ const VetMapView: React.FC<VetMapViewProps> = ({
         rotateEnabled
         pitchEnabled
         scaleBarEnabled={false}
+        onCameraChanged={({ properties }) => {
+          zoomRef.current = properties.zoom;
+          setZoomStep(toZoomStep(properties.zoom));
+        }}
       >
         <MapboxGL.Camera
           ref={cameraRef}
@@ -190,7 +213,7 @@ const VetMapView: React.FC<VetMapViewProps> = ({
             centerCoordinate: initialCameraCenter,
             zoomLevel: initialZoomLevel,
           }}
-          maxZoomLevel={18}
+          maxZoomLevel={MAX_ZOOM}
           minZoomLevel={3}
           animationMode="flyTo"
           animationDuration={1000}
@@ -200,32 +223,44 @@ const VetMapView: React.FC<VetMapViewProps> = ({
           <MapboxGL.UserLocation visible showsUserHeadingIndicator renderMode={MapboxGL.UserLocationRenderMode.Native} />
         )}
 
-        {places.map((place) => (
-          // MarkerView renders live React views, so the icon font draws and
-          // presses work (PointAnnotation snapshots to an image and drops icons).
-          <MapboxGL.MarkerView
-            key={place.id}
-            id={place.id}
-            coordinate={[place.longitude, place.latitude]}
-            anchor={{ x: 0.5, y: 0.5 }}
-            allowOverlap
-            allowOverlapWithPuck
-          >
-            <Pressable
-              onPress={() => handlePlacePress(place)}
-              hitSlop={6}
-              style={[styles.marker, place.id === selectedId && styles.markerSelected]}
-              accessibilityRole="button"
-              accessibilityLabel={`${place.name}, ${place.vets.length} ${place.vets.length === 1 ? 'vet' : 'vets'}`}
+        {clusters.map((cluster) => {
+          const isGroup = cluster.places.length > 1;
+          const vets = `${cluster.vetCount} ${cluster.vetCount === 1 ? 'vet' : 'vets'}`;
+          return (
+            // MarkerView renders live React views, so the icon font draws and
+            // presses work (PointAnnotation snapshots to an image and drops icons).
+            <MapboxGL.MarkerView
+              key={cluster.id}
+              id={cluster.id}
+              coordinate={[cluster.longitude, cluster.latitude]}
+              anchor={{ x: 0.5, y: 0.5 }}
+              allowOverlap
+              allowOverlapWithPuck
             >
-              {place.vets.length > 1 ? (
-                <Text style={styles.markerCount}>{place.vets.length}</Text>
-              ) : (
-                <Ionicons name="medkit" size={18} color="#ffffff" />
-              )}
-            </Pressable>
-          </MapboxGL.MarkerView>
-        ))}
+              <Pressable
+                onPress={() => handlePress(cluster)}
+                hitSlop={6}
+                style={[
+                  styles.marker,
+                  isGroup && styles.markerGroup,
+                  cluster.places.some((p) => p.id === selectedId) && styles.markerSelected,
+                ]}
+                accessibilityRole="button"
+                accessibilityLabel={
+                  isGroup
+                    ? `${vets} in ${cluster.places.length} places, tap to zoom in`
+                    : `${cluster.places[0].name}, ${vets}`
+                }
+              >
+                {cluster.vetCount > 1 ? (
+                  <Text style={styles.markerCount}>{cluster.vetCount}</Text>
+                ) : (
+                  <Ionicons name="medkit" size={18} color="#ffffff" />
+                )}
+              </Pressable>
+            </MapboxGL.MarkerView>
+          );
+        })}
       </MapboxGL.MapView>
     </View>
   );
@@ -243,7 +278,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // One pin per place: a medkit for one vet, or how many vets are there.
+  // Square pin: one place, with a medkit for one vet or how many vets are there.
   marker: {
     width: 36,
     height: 36,
@@ -258,6 +293,12 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 1 },
     elevation: 3,
+  },
+  // Round pin: several places that split apart when zoomed in.
+  markerGroup: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
   markerSelected: {
     backgroundColor: '#0284c7',
