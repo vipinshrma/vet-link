@@ -93,7 +93,7 @@ const AppNavigator: React.FC = () => {
             options={{ headerShown: false }}
           />
           <Stack.Screen 
-            name="ClinicMap" 
+            name="VetMap" 
             component={MapScreen}
             options={{ headerShown: false }}
           />

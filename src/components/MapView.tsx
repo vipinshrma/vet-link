@@ -3,8 +3,9 @@ import MapboxGL from '@rnmapbox/maps';
 import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, View } from 'react-native';
-import { Clinic } from '../types';
+import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { locationService } from '../services/locationService';
+import { VetPlace } from '../services/vetMapService';
 
 type MapRegion = {
   latitude: number;
@@ -14,12 +15,12 @@ type MapRegion = {
 };
 
 interface VetMapViewProps {
-  clinics?: Clinic[];
-  onMarkerPress?: (clinic: Clinic) => void;
+  /** The map opens on the places near the user, or on all of them if none are near. */
+  places: VetPlace[];
+  selectedId?: string;
+  onPlacePress: (place: VetPlace) => void;
   showUserLocation?: boolean;
   initialRegion?: MapRegion;
-  /** Frame every clinic on load instead of following the user's location. */
-  fitToClinics?: boolean;
   style?: any;
 }
 
@@ -41,6 +42,9 @@ if (MAPBOX_ACCESS_TOKEN) {
 
 MapboxGL.setTelemetryEnabled(false);
 
+// Same distance as emergency matching.
+const NEARBY_KM = 15;
+
 const getCoordinateTuple = (region: MapRegion): [number, number] => [region.longitude, region.latitude];
 
 const calculateZoomFromDelta = (latitudeDelta?: number): number => {
@@ -50,21 +54,18 @@ const calculateZoomFromDelta = (latitudeDelta?: number): number => {
 };
 
 const VetMapView: React.FC<VetMapViewProps> = ({
-  // No default clinics: callers pass what they loaded from the database, so the
-  // map never invents pins of its own.
-  clinics = [],
-  onMarkerPress,
+  places,
+  selectedId,
+  onPlacePress,
   showUserLocation = true,
   initialRegion = DEFAULT_REGION,
-  fitToClinics = false,
   style,
 }) => {
   const [locationPermission, setLocationPermission] = useState<boolean>(false);
   const [initialCameraCenter, setInitialCameraCenter] = useState<[number, number] | null>(null);
+  const [userCoordinate, setUserCoordinate] = useState<[number, number] | null>(null);
   const [initialZoomLevel, setInitialZoomLevel] = useState<number>(calculateZoomFromDelta(initialRegion.latitudeDelta));
   const cameraRef = useRef<MapboxGL.Camera>(null);
-
-  console.log("locationPermission",locationPermission)
 
   const fallbackToInitialRegion = () => {
     setInitialCameraCenter(getCoordinateTuple(initialRegion));
@@ -78,7 +79,6 @@ const VetMapView: React.FC<VetMapViewProps> = ({
       }
 
       const { status } = await Location.requestForegroundPermissionsAsync();
-console.log("status",status)
       if (status === 'granted') {
         setLocationPermission(true);
         await getCurrentLocation();
@@ -104,12 +104,11 @@ console.log("status",status)
       const location = await Location.getCurrentPositionAsync({
         accuracy: Location.Accuracy.High,
       });
-      console.log("location",location)
 
       const coordinate: [number, number] = [location.coords.longitude, location.coords.latitude];
+      setUserCoordinate(coordinate);
       setInitialCameraCenter(coordinate);
       setInitialZoomLevel(13);
-      if (!fitToClinics) animateCameraTo(coordinate, 13);
     } catch (error) {
       console.error('Error getting current location:', error);
       Alert.alert('Location Error', 'Unable to get your current location.');
@@ -129,21 +128,28 @@ console.log("status",status)
     requestLocationPermission();
   }, [showUserLocation]);
 
-  // Frame all clinics once the camera exists (and again when the list changes,
-  // e.g. after a filter). Runs after the location effect, so it wins.
+  // Frame the places once the camera exists.
   useEffect(() => {
-    if (!fitToClinics || !initialCameraCenter || clinics.length === 0) return;
-    const points = clinics.map((c): [number, number] => [
-      c.coordinates?.longitude ?? c.longitude,
-      c.coordinates?.latitude ?? c.latitude,
-    ]);
+    if (!initialCameraCenter || places.length === 0) return;
+    const nearby = userCoordinate
+      ? places.filter(
+          (place) =>
+            locationService.calculateDistance(
+              { latitude: userCoordinate[1], longitude: userCoordinate[0] },
+              { latitude: place.latitude, longitude: place.longitude }
+            ) <= NEARBY_KM
+        )
+      : [];
+    const framed = (nearby.length > 0 ? nearby : places).map((p): [number, number] => [p.longitude, p.latitude]);
+    if (nearby.length > 0 && userCoordinate) framed.push(userCoordinate);
+
     const timer = setTimeout(() => {
-      if (points.length === 1) {
-        animateCameraTo(points[0], 13);
+      if (framed.length === 1) {
+        animateCameraTo(framed[0], 13);
         return;
       }
-      const lngs = points.map((p) => p[0]);
-      const lats = points.map((p) => p[1]);
+      const lngs = framed.map((p) => p[0]);
+      const lats = framed.map((p) => p[1]);
       cameraRef.current?.fitBounds(
         [Math.max(...lngs), Math.max(...lats)],
         [Math.min(...lngs), Math.min(...lats)],
@@ -152,43 +158,11 @@ console.log("status",status)
       );
     }, 300);
     return () => clearTimeout(timer);
-  }, [fitToClinics, clinics, initialCameraCenter]);
+  }, [places, initialCameraCenter, userCoordinate]);
 
-  const handleMarkerPress = (clinic: Clinic) => {
-    if (onMarkerPress) {
-      onMarkerPress(clinic);
-    }
-
-    const coordinate: [number, number] = [
-      clinic.coordinates?.longitude ?? clinic.longitude,
-      clinic.coordinates?.latitude ?? clinic.latitude,
-    ];
-
-    animateCameraTo(coordinate, 14);
-  };
-
-  const getMarkerColor = (clinic: Clinic): string => {
-    if (
-      clinic.services.some(
-        (service) => service.toLowerCase().includes('emergency') || service.toLowerCase().includes('urgent')
-      )
-    ) {
-      return '#ef4444';
-    }
-
-    if (
-      clinic.services.some(
-        (service) =>
-          service.toLowerCase().includes('specialty') ||
-          service.toLowerCase().includes('surgery') ||
-          service.toLowerCase().includes('cardiology') ||
-          service.toLowerCase().includes('oncology')
-      )
-    ) {
-      return '#3b82f6';
-    }
-
-    return '#10b981';
+  const handlePlacePress = (place: VetPlace) => {
+    onPlacePress(place);
+    animateCameraTo([place.longitude, place.latitude], 14);
   };
 
   if (!initialCameraCenter) {
@@ -218,8 +192,6 @@ console.log("status",status)
           }}
           maxZoomLevel={18}
           minZoomLevel={3}
-          followUserLocation={!fitToClinics && locationPermission && showUserLocation}
-          followZoomLevel={13}
           animationMode="flyTo"
           animationDuration={1000}
         />
@@ -228,34 +200,32 @@ console.log("status",status)
           <MapboxGL.UserLocation visible showsUserHeadingIndicator renderMode={MapboxGL.UserLocationRenderMode.Native} />
         )}
 
-        {clinics.map((clinic) => {
-          const coordinate: [number, number] = [
-            clinic.coordinates?.longitude ?? clinic.longitude,
-            clinic.coordinates?.latitude ?? clinic.latitude,
-          ];
-
-          return (
-            // MarkerView renders live React views, so the icon font draws and
-            // presses work (PointAnnotation snapshots to an image and drops icons).
-            <MapboxGL.MarkerView
-              key={clinic.id}
-              id={clinic.id}
-              coordinate={coordinate}
-              anchor={{ x: 0.5, y: 0.5 }}
-              allowOverlap
+        {places.map((place) => (
+          // MarkerView renders live React views, so the icon font draws and
+          // presses work (PointAnnotation snapshots to an image and drops icons).
+          <MapboxGL.MarkerView
+            key={place.id}
+            id={place.id}
+            coordinate={[place.longitude, place.latitude]}
+            anchor={{ x: 0.5, y: 0.5 }}
+            allowOverlap
+            allowOverlapWithPuck
+          >
+            <Pressable
+              onPress={() => handlePlacePress(place)}
+              hitSlop={6}
+              style={[styles.marker, place.id === selectedId && styles.markerSelected]}
+              accessibilityRole="button"
+              accessibilityLabel={`${place.name}, ${place.vets.length} ${place.vets.length === 1 ? 'vet' : 'vets'}`}
             >
-              <Pressable
-                onPress={() => handleMarkerPress(clinic)}
-                hitSlop={6}
-                style={[styles.marker, { backgroundColor: getMarkerColor(clinic) }]}
-                accessibilityRole="button"
-                accessibilityLabel={`${clinic.name} clinic`}
-              >
+              {place.vets.length > 1 ? (
+                <Text style={styles.markerCount}>{place.vets.length}</Text>
+              ) : (
                 <Ionicons name="medkit" size={18} color="#ffffff" />
-              </Pressable>
-            </MapboxGL.MarkerView>
-          );
-        })}
+              )}
+            </Pressable>
+          </MapboxGL.MarkerView>
+        ))}
       </MapboxGL.MapView>
     </View>
   );
@@ -273,14 +243,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // Clinic pin: rounded square with a medkit icon; colour = clinic type
-  // (red emergency, blue specialty, green general).
+  // One pin per place: a medkit for one vet, or how many vets are there.
   marker: {
     width: 36,
     height: 36,
     borderRadius: 10,
     borderWidth: 2,
     borderColor: '#fff',
+    backgroundColor: '#047857',
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
@@ -288,6 +258,14 @@ const styles = StyleSheet.create({
     shadowRadius: 3,
     shadowOffset: { width: 0, height: 1 },
     elevation: 3,
+  },
+  markerSelected: {
+    backgroundColor: '#0284c7',
+  },
+  markerCount: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '700',
   },
 });
 

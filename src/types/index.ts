@@ -346,7 +346,7 @@ export type RootStackParamList = {
   VetProfileSetup: { userId: string };
   VetProfileEdit: { veterinarianId: string };
   VetList: { bookingMode?: boolean } | undefined;
-  ClinicMap: undefined;
+  VetMap: undefined;
   AdvancedSearch: undefined;
   MyClinicProfile: undefined;
   ScheduleManagement: undefined;

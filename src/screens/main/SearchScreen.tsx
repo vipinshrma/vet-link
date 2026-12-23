@@ -329,11 +329,11 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
           </Text>
           <View className="flex-row items-center gap-2">
             <TouchableOpacity
-              onPress={() => navigation?.navigate('ClinicMap')}
+              onPress={() => navigation?.navigate('VetMap')}
               className="bg-blue-50 px-3 rounded-lg flex-row items-center"
               style={{ minHeight: 44 }}
               accessibilityRole="button"
-              accessibilityLabel="Show clinics on a map"
+              accessibilityLabel="Show vets on a map"
             >
               <Ionicons name="map-outline" size={16} color="#3b82f6" />
               <Text className="text-blue-600 font-medium ml-1">Map</Text>
