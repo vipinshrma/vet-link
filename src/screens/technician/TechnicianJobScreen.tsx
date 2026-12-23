@@ -26,9 +26,9 @@ import {
   RequestContacts,
   RequestAnimal,
 } from '../../services/serviceRequestService';
+import RouteMap from '../../components/serviceRequest/RouteMap';
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr } from '../../components/serviceRequest/requestUi';
-import { openDirections } from '../../utils/mapsUtils';
 import { callPhone } from '../../utils/phone';
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
@@ -289,17 +289,7 @@ const TechnicianJobScreen: React.FC = () => {
           <Text className="text-xs font-inter text-secondary-400 mt-0.5">
             {job.latitude.toFixed(4)}, {job.longitude.toFixed(4)}
           </Text>
-          {!cancelled && !visitDone && (
-            <TouchableOpacity
-              onPress={() => openDirections(job.latitude, job.longitude)}
-              className="flex-row items-center justify-center rounded-xl border border-emerald-600 mt-3"
-              style={{ minHeight: 44 }}
-              accessibilityRole="button"
-            >
-              <Ionicons name="map-outline" size={18} color="#059669" />
-              <Text className="text-base font-inter-semibold text-emerald-700 ml-2">Directions</Text>
-            </TouchableOpacity>
-          )}
+          {canBackOut && <RouteMap latitude={job.latitude} longitude={job.longitude} travelling={job.status === 'en_route'} />}
         </View>
 
         {/* What the farmer said */}

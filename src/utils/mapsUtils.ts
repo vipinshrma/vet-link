@@ -32,13 +32,21 @@ export const openLocationInMaps = (latitude: number, longitude: number, label?: 
 /**
  * Starts driving directions. Always goes to the exact position, never to a name:
  * searching for a clinic or village by name can lead to another town.
+ * `from` is for Google Maps in the browser, which otherwise guesses the start from
+ * the internet connection. The apps use the phone's own position.
+ * Apple Maps comes last: in Nepal it answers "Directions Not Available".
  */
-export const openDirections = (latitude: number, longitude: number): Promise<void> => {
+export const openDirections = (
+  latitude: number,
+  longitude: number,
+  from?: { latitude: number; longitude: number } | null
+): Promise<void> => {
   const to = `${latitude},${longitude}`;
-  const web = `https://www.google.com/maps/dir/?api=1&destination=${to}&travelmode=driving`;
+  const origin = from ? `&origin=${from.latitude},${from.longitude}` : '';
+  const web = `https://www.google.com/maps/dir/?api=1${origin}&destination=${to}&travelmode=driving`;
   return openFirst(
     Platform.OS === 'ios'
-      ? [`comgooglemaps://?daddr=${to}&directionsmode=driving`, `maps://?daddr=${to}&dirflg=d`, web]
+      ? [`comgooglemaps://?daddr=${to}&directionsmode=driving`, web, `maps://?daddr=${to}&dirflg=d`]
       : [`google.navigation:q=${to}`, web]
   );
 };

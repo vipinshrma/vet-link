@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import MapboxGL from '@rnmapbox/maps';
-import Constants from 'expo-constants';
 import * as Location from 'expo-location';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import '../config/mapbox';
 import { locationService } from '../services/locationService';
 import { VetPlace } from '../services/vetMapService';
 import { clusterPlaces, PlaceCluster } from '../utils/clusterPlaces';
@@ -31,17 +31,6 @@ const DEFAULT_REGION: MapRegion = {
   latitudeDelta: 0.0922,
   longitudeDelta: 0.0421,
 };
-
-const MAPBOX_ACCESS_TOKEN =
-  Constants.expoConfig?.extra?.MAPBOX_ACCESS_TOKEN || process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN;
-
-if (MAPBOX_ACCESS_TOKEN) {
-  MapboxGL.setAccessToken(MAPBOX_ACCESS_TOKEN);
-} else {
-  console.warn('Mapbox access token is not configured. Maps may not render correctly.');
-}
-
-MapboxGL.setTelemetryEnabled(false);
 
 // Same distance as emergency matching.
 const NEARBY_KM = 15;
