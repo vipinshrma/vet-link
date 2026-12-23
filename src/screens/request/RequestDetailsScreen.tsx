@@ -20,7 +20,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useSelector } from 'react-redux';
 import { RootState } from '../../store';
 import { Pet, RootStackParamList } from '../../types';
-import { serviceRequestService, ServiceType, Urgency } from '../../services/serviceRequestService';
+import { serviceRequestService, ServiceRequestError, ServiceType, Urgency } from '../../services/serviceRequestService';
 import { supabasePetService } from '../../services/supabasePetService';
 import { locationService } from '../../services/locationService';
 import { uploadPhoto } from '../../services/photoUpload';
@@ -41,7 +41,7 @@ interface Spot {
 /** Step 2 of a request: which animal, how urgent, photos, where. The fee is shown before sending. */
 const RequestDetailsScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
-  const { serviceCode } = useRoute<Route>().params;
+  const { serviceCode, vet } = useRoute<Route>().params;
   const userId = useSelector((state: RootState) => state.auth.user?.id);
 
   const [service, setService] = useState<ServiceType | null>(null);
@@ -56,6 +56,8 @@ const RequestDetailsScreen: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const isEmergency = serviceCode === 'EMERGENCY';
+  // Urgent requests go to everyone at once, so they never wait for one vet.
+  const askedVet = urgency === 'emergency' ? undefined : vet;
 
   // The form shrinks when the keyboard opens, which can hide the problem box.
   // Scroll it back into view once the keyboard is up.
@@ -116,7 +118,7 @@ const RequestDetailsScreen: React.FC = () => {
     }
   };
 
-  const submit = async () => {
+  const submit = async (askVet = true) => {
     if (!spot || !userId || submitting) return;
     setSubmitting(true);
     try {
@@ -134,9 +136,17 @@ const RequestDetailsScreen: React.FC = () => {
         animalId: animalId ? Number(animalId) : undefined,
         description: description.trim() || undefined,
         photoUrls,
+        technicianId: askVet ? askedVet?.id : undefined,
       });
       navigation.replace('RequestStatus', { requestId: request.id });
     } catch (e: any) {
+      if (e instanceof ServiceRequestError && e.code.startsWith('vet_')) {
+        Alert.alert('Request not sent', `${e.message} Ask all vets nearby instead?`, [
+          { text: 'Not now', style: 'cancel' },
+          { text: 'Ask all nearby', onPress: () => submit(false) },
+        ]);
+        return;
+      }
       Alert.alert('Request not sent', e?.message ?? 'Please try again.');
     } finally {
       setSubmitting(false);
@@ -177,6 +187,26 @@ const RequestDetailsScreen: React.FC = () => {
             </View>
             <Text className="text-lg font-inter-bold text-secondary-800">{service ? formatNpr(service.base_fee_npr) : ''}</Text>
           </View>
+
+          {/* Who gets the request */}
+          {vet && (
+            <View
+              className={`${askedVet ? 'bg-primary-50' : 'bg-red-50'} rounded-xl p-4 flex-row items-start mb-6`}
+              accessibilityLiveRegion="polite"
+            >
+              <Ionicons name={askedVet ? 'person-circle' : 'people-circle'} size={24} color={askedVet ? '#0369a1' : '#dc2626'} />
+              <View className="flex-1 ml-3">
+                <Text className="text-base font-inter-semibold text-secondary-800">
+                  {askedVet ? `${vet.name} is asked first` : 'All vets nearby are asked'}
+                </Text>
+                <Text className="text-sm font-inter text-secondary-600 mt-0.5">
+                  {askedVet
+                    ? 'If they do not accept within 5 minutes, we ask all vets nearby.'
+                    : `Urgent requests do not wait for ${vet.name}, so help comes faster.`}
+                </Text>
+              </View>
+            </View>
+          )}
 
           {/* Animal */}
           <Text className="text-base font-inter-semibold text-secondary-700 mb-2">Which animal?</Text>
@@ -235,7 +265,7 @@ const RequestDetailsScreen: React.FC = () => {
                     {
                       value: 'scheduled',
                       label: 'Can wait',
-                      hint: 'Nearby technicians',
+                      hint: vet ? `${vet.name} first` : 'Nearby technicians',
                     },
                     {
                       value: 'emergency',
@@ -362,7 +392,7 @@ const RequestDetailsScreen: React.FC = () => {
         {/* Send */}
         <View className="bg-white border-t border-secondary-100 px-4 pt-3 pb-6">
           <TouchableOpacity
-            onPress={submit}
+            onPress={() => submit()}
             disabled={!canSubmit}
             className={`rounded-xl items-center justify-center flex-row ${
               canSubmit ? (urgency === 'emergency' ? 'bg-red-600' : 'bg-primary-600') : 'bg-secondary-300'

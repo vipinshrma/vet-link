@@ -12,9 +12,12 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
-import { Clinic, Review, RootStackParamList, Veterinarian } from '../types';
+import { Clinic, RequestedVet, Review, RootStackParamList, Veterinarian } from '../types';
+import { serviceRequestService } from '../services/serviceRequestService';
+import { RootState } from '../store';
 import { FEATURES } from '../config/features';
 import { openDirections, openLocationInMaps } from '../utils/mapsUtils';
 import { callPhone } from '../utils/phone';
@@ -33,6 +36,22 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
   const [showAllReviews, setShowAllReviews] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const isFarmer = useSelector((state: RootState) => state.auth.user?.userType === 'pet-owner');
+  // null until checked, or when the vet is not verified
+  const [requestVet, setRequestVet] = useState<{ vet: RequestedVet; reachable: boolean } | null>(null);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (!isFarmer || !veterinarianId) return;
+      let cancelled = false;
+      Promise.all([serviceRequestService.getVet(veterinarianId), serviceRequestService.isVetReachable(veterinarianId)])
+        .then(([vet, reachable]) => !cancelled && setRequestVet(vet && { vet, reachable }))
+        .catch(() => !cancelled && setRequestVet(null));
+      return () => {
+        cancelled = true;
+      };
+    }, [isFarmer, veterinarianId])
+  );
 
   const loadVeterinarianData = useCallback(async () => {
     if (!veterinarianId) {
@@ -369,6 +388,28 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
     );
   }
 
+  // Ask this vet to visit the farm. Shown under both layouts below.
+  const requestBar = requestVet && (
+    <View className="bg-white border-t border-gray-100 px-4 pt-3 pb-2">
+      <Text className="text-sm text-gray-600 mb-2 text-center">
+        {requestVet.reachable ? 'Available now' : 'Not available right now. You can ask other vets nearby.'}
+      </Text>
+      <TouchableOpacity
+        onPress={() =>
+          navigation.navigate('RequestService', requestVet.reachable ? { vet: requestVet.vet } : undefined)
+        }
+        className="rounded-xl items-center justify-center flex-row"
+        style={{ minHeight: 52, backgroundColor: '#0284c7' }}
+        accessibilityRole="button"
+      >
+        <Ionicons name="medkit" size={20} color="#ffffff" />
+        <Text className="text-white text-base font-semibold ml-2">
+          {requestVet.reachable ? 'Request this vet' : 'Request any vet nearby'}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   if (!clinic) {
     return (
       <SafeAreaView className="flex-1 bg-gray-50">
@@ -432,15 +473,10 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
             </TouchableOpacity>
           </View>
 
-          {/* No Clinic Notice */}
-          <View className="bg-orange-50 mx-4 rounded-xl p-4 mb-4 border border-orange-200">
-            <View className="flex-row items-center mb-2">
-              <Ionicons name="information-circle" size={20} color="#ea580c" />
-              <Text className="text-orange-800 font-semibold ml-2">Clinic Information Unavailable</Text>
-            </View>
-            <Text className="text-orange-700">
-              This veterinarian is not currently associated with a clinic. Please contact them directly for appointments and location information.
-            </Text>
+          {/* No clinic: this vet comes to the farm */}
+          <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm flex-row items-center">
+            <Ionicons name="car" size={20} color="#059669" />
+            <Text className="text-gray-700 ml-3 flex-1">Visits farms. No clinic to visit.</Text>
           </View>
 
           {/* Specialties */}
@@ -504,15 +540,12 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
           {/* Bottom spacing */}
           <View className="h-8" />
         </ScrollView>
+        {requestBar}
       </SafeAreaView>
     );
   }
   
 
-  const availableSlots = veterinarian?.availableSlots?.filter(slot => slot.isAvailable) || [];
-  const nextAvailableSlot = availableSlots[0];
-
-  console.log("availableSlots",availableSlots)
   return (
     <SafeAreaView className="flex-1 bg-gray-50">
       {/* Header */}
@@ -600,19 +633,6 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
             </TouchableOpacity>
           </View>
         </View>
-
-        {/* Next Available */}
-        {nextAvailableSlot && (
-          <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm">
-            <Text className="text-lg font-semibold text-gray-900 mb-2">Next Available</Text>
-            <View className="flex-row items-center">
-              <Ionicons name="time" size={18} color="#10b981" />
-              <Text className="text-gray-700 ml-3">
-                Today at {nextAvailableSlot.startTime}
-              </Text>
-            </View>
-          </View>
-        )}
 
         {/* Specialties */}
         <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm">
@@ -719,6 +739,8 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
         {/* Bottom spacing */}
         <View className="h-8" />
       </ScrollView>
+
+      {requestBar}
 
       {/* Floating Action Button */}
       {FEATURES.clinicBooking && (

@@ -336,6 +336,13 @@ export interface SearchResult {
   hasMore: boolean;
 }
 
+/** The vet a farmer asked for, passed through the request screens. */
+export interface RequestedVet {
+  id: string;
+  name: string;
+  role: 'vet' | 'technician';
+}
+
 // Navigation Types
 export type RootStackParamList = {
   Onboarding: undefined;
@@ -365,8 +372,9 @@ export type RootStackParamList = {
   DeleteAccount: undefined;
   HelpCenter: undefined;
   ContactSupport: undefined;
-  RequestService: undefined;
-  RequestDetails: { serviceCode: string };
+  /** `vet` is set when the farmer asks for one vet by name. */
+  RequestService: { vet?: RequestedVet } | undefined;
+  RequestDetails: { serviceCode: string; vet?: RequestedVet };
   RequestStatus: { requestId: string };
   MyRequests: undefined;
   TechnicianJob: { requestId: string };

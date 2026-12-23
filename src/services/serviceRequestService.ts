@@ -1,5 +1,6 @@
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
+import { RequestedVet } from '../types';
 
 // Mirrors scripts/db/service-requests.sql. Every write goes through a database
 // function, so the fee, the status order and the first-accept lock live there.
@@ -64,6 +65,9 @@ export interface ServiceRequest {
   rated_at: string | null;
   dispute_reason: string | null;
   disputed_at: string | null;
+  /** The vet the farmer asked for. Only they see the request until `preferred_until`. */
+  preferred_technician_id: string | null;
+  preferred_until: string | null;
 }
 
 /** An open request as a technician sees it, nearest first. */
@@ -81,6 +85,8 @@ export interface AvailableRequest {
   created_at: string;
   distance_km: number;
   animal_species: string | null;
+  /** The farmer picked this technician, and nobody else sees the request yet. */
+  asked_for_you: boolean;
 }
 
 export type ProviderRole = 'vet' | 'technician';
@@ -119,6 +125,8 @@ export interface NewServiceRequest {
   photoUrls?: string[];
   address?: string;
   scheduledFor?: string;
+  /** Ask this vet first. Ignored for urgent requests (scripts/db/request-preferred-vet.sql). */
+  technicianId?: string;
 }
 
 /** Error codes the database functions raise, turned into words for the user. */
@@ -134,6 +142,9 @@ const ERROR_MESSAGES: Record<string, string> = {
   reason_required: 'Please give a reason.',
   bad_rating: 'Pick between 1 and 5 stars.',
   not_found: 'This request could not be found.',
+  vet_unavailable: 'This vet is not available right now.',
+  vet_wrong_service: 'This vet does not offer this service.',
+  vet_too_far: 'This vet is more than 15 km away.',
 };
 
 export class ServiceRequestError extends Error {
@@ -169,6 +180,7 @@ export const serviceRequestService = {
       p_photo_urls: input.photoUrls ?? [],
       p_address: input.address ?? null,
       p_scheduled_for: input.scheduledFor ?? null,
+      p_technician_id: input.technicianId ?? null,
     });
     if (error) fail(error);
     return data as ServiceRequest;
@@ -218,6 +230,31 @@ export const serviceRequestService = {
     return (data as RequestAnimal[])?.[0] ?? null;
   },
 
+  /** Name and role of a vet the farmer wants to ask, or null if they are gone or not verified. */
+  async getVet(vetId: string): Promise<RequestedVet | null> {
+    const { data, error } = await supabase
+      .from('veterinarians')
+      .select('id, provider_role, profiles!inner(name)')
+      .eq('id', vetId)
+      .eq('is_verified', true)
+      .maybeSingle();
+    if (error) fail(error);
+    if (!data) return null;
+    const row = data as any;
+    return {
+      id: row.id,
+      name: row.profiles.name || 'This vet',
+      role: row.provider_role === 'technician' ? 'technician' : 'vet',
+    };
+  },
+
+  /** Online, and had the app open in the last 15 minutes. */
+  async isVetReachable(vetId: string): Promise<boolean> {
+    const { data, error } = await (supabase.rpc as any)('is_vet_reachable', { p_technician_id: vetId });
+    if (error) fail(error);
+    return !!data;
+  },
+
   /** The signed-in provider's own matching settings (veterinarians rows are public). */
   async getMyProviderStatus(): Promise<ProviderStatus | null> {
     const { data: auth } = await supabase.auth.getUser();
@@ -259,6 +296,12 @@ export const serviceRequestService = {
     });
     if (error) fail(error);
     return data as ServiceRequest;
+  },
+
+  /** The vet a farmer asked for says no, so the request opens to everyone nearby. */
+  async decline(requestId: string): Promise<void> {
+    const { error } = await (supabase.rpc as any)('decline_service_request', { p_request_id: requestId });
+    if (error) fail(error);
   },
 
   async advance(

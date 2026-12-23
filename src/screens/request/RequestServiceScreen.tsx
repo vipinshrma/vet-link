@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
 import { serviceRequestService, ServiceType } from '../../services/serviceRequestService';
@@ -19,6 +19,7 @@ const SECTIONS: { category: ServiceType['category']; title: string }[] = [
 /** Step 1 of a request: pick what the animal needs. Emergency sits on its own button. */
 const RequestServiceScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
+  const vet = useRoute<RouteProp<RootStackParamList, 'RequestService'>>().params?.vet;
   const [services, setServices] = useState<ServiceType[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -40,11 +41,15 @@ const RequestServiceScreen: React.FC = () => {
   }, [load]);
 
   const emergency = services.find((s) => s.category === 'emergency');
-  const choose = (code: string) => navigation.navigate('RequestDetails', { serviceCode: code });
+  const choose = (code: string) => navigation.navigate('RequestDetails', { serviceCode: code, vet });
 
   return (
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top']}>
-      <ScreenHeader title="Request a technician" subtitle="What does your animal need?" onBack={navigation.goBack} />
+      <ScreenHeader
+        title={vet ? `Request ${vet.name}` : 'Request a technician'}
+        subtitle="What does your animal need?"
+        onBack={navigation.goBack}
+      />
 
       {loading ? (
         <View className="flex-1 items-center justify-center">
@@ -80,7 +85,9 @@ const RequestServiceScreen: React.FC = () => {
               <View className="flex-1">
                 <Text className="text-xl font-inter-bold text-white">Emergency</Text>
                 <Text className="text-sm font-inter text-red-50 mt-0.5">
-                  Injury, difficult birth, poisoning. Searches wider, right now.
+                  {vet
+                    ? 'Injury, difficult birth, poisoning. Goes to all vets nearby, not one.'
+                    : 'Injury, difficult birth, poisoning. Searches wider, right now.'}
                 </Text>
               </View>
               <Text className="text-base font-inter-semibold text-white ml-2">{formatNpr(emergency.base_fee_npr)}</Text>
@@ -88,7 +95,9 @@ const RequestServiceScreen: React.FC = () => {
           )}
 
           {SECTIONS.map(({ category, title }) => {
-            const items = services.filter((s) => s.category === category);
+            const items = services.filter(
+              (s) => s.category === category && (!vet || s.allowed_roles.includes(vet.role))
+            );
             if (items.length === 0) return null;
             return (
               <View key={category} className="mb-6">

@@ -43,6 +43,8 @@ const RequestStatusScreen: React.FC = () => {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const [preferredName, setPreferredName] = useState<string | null>(null);
+  const [, setHoldEnded] = useState(0);
 
   const refresh = useCallback(async () => {
     try {
@@ -92,6 +94,25 @@ const RequestStatusScreen: React.FC = () => {
     serviceRequestService.getContacts(requestId).then(setContacts).catch(() => setContacts(null));
   }, [requestId, request?.technician_id]);
 
+  const preferredId = request?.preferred_technician_id;
+  useEffect(() => {
+    if (!preferredId) return;
+    serviceRequestService
+      .getVet(preferredId)
+      .then((vet) => setPreferredName(vet?.name ?? null))
+      .catch(() => setPreferredName(null));
+  }, [preferredId]);
+
+  // Nothing changes in the database when the chosen vet's 5 minutes run out,
+  // so redraw then to switch the wording to "all vets nearby".
+  const holdEndsAt = request?.preferred_until ? new Date(request.preferred_until).getTime() : 0;
+  useEffect(() => {
+    const left = holdEndsAt - Date.now();
+    if (left <= 0) return;
+    const timer = setTimeout(() => setHoldEnded(holdEndsAt), left + 500);
+    return () => clearTimeout(timer);
+  }, [holdEndsAt]);
+
   const cancel = async (reason: string) => {
     setCancelling(true);
     try {
@@ -135,6 +156,8 @@ const RequestStatusScreen: React.FC = () => {
       }
     : null;
   const display = STATUS_DISPLAY[request.status];
+  const vetName = preferredName ?? 'your vet';
+  const waitingForVet = request.status === 'matching' && holdEndsAt > Date.now();
   const tone = TONE_CLASSES[display.tone];
   const stepIndex = STEPS.findIndex((s) => s.status === request.status);
   // 'disputed' is only reachable after the visit was completed.
@@ -172,18 +195,20 @@ const RequestStatusScreen: React.FC = () => {
                 color={display.tone === 'success' ? '#15803d' : display.tone === 'warning' ? '#b45309' : display.tone === 'neutral' ? '#64748b' : '#0369a1'}
               />
             )}
-            <Text className={`text-xl font-inter-bold ml-3 ${tone.text}`}>{display.label}</Text>
+            <Text className={`text-xl font-inter-bold ml-3 ${tone.text}`}>{waitingForVet ? `Asking ${vetName}` : display.label}</Text>
           </View>
           {request.status === 'matching' && (
             <Text className="text-sm font-inter text-secondary-600 mt-2">
-              {request.urgency === 'emergency'
+              {waitingForVet
+                ? `If they do not accept by ${time(request.preferred_until)}, we ask all vets nearby.`
+                : request.urgency === 'emergency'
                 ? 'Alerting technicians within 15 km. Most accept within a few minutes.'
-                : 'Alerting technicians within 5 km. The search widens after 5 minutes.'}
+                : `${preferredName ? `${preferredName} is not free right now. ` : ''}Alerting technicians within 5 km. The search widens after 5 minutes.`}
             </Text>
           )}
           {request.status === 'unmatched' && (
             <Text className="text-sm font-inter text-amber-800 mt-2">
-              No technician accepted in 10 minutes. Our team has your request and will call you to arrange someone.
+              No technician accepted in time. Our team has your request and will call you to arrange someone.
             </Text>
           )}
           {request.status === 'cancelled' && request.cancel_reason && (

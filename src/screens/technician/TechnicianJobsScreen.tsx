@@ -100,9 +100,12 @@ const TechnicianJobsScreen: React.FC = () => {
     if (!online) return;
     const ping = async () => {
       try {
-        await serviceRequestService.setOnline(true, await locationService.quickCoordinates());
+        // Without a GPS fix the server keeps the last known spot, but still
+        // needs to hear from this phone: farmers can only pick active vets.
+        const position = await locationService.quickCoordinates().catch(() => undefined);
+        await serviceRequestService.setOnline(true, position);
       } catch {
-        // Keep the last known spot; the next ping tries again.
+        // The next ping tries again.
       }
     };
     const timer = setInterval(ping, LOCATION_PING_MS);
@@ -144,6 +147,23 @@ const TechnicianJobsScreen: React.FC = () => {
       setAcceptingId(null);
     }
   };
+
+  const decline = (request: AvailableRequest) =>
+    Alert.alert('Decline this request?', 'It goes to other vets nearby, and you will not see it again.', [
+      { text: 'Keep it', style: 'cancel' },
+      {
+        text: 'Decline',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await serviceRequestService.decline(request.id);
+          } catch (e: any) {
+            Alert.alert('Could not decline', e?.message ?? 'Please try again.');
+          }
+          load();
+        },
+      },
+    ]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -264,7 +284,18 @@ const TechnicianJobsScreen: React.FC = () => {
               </View>
             ) : (
               open.map((r) => (
-                <View key={r.id} className="bg-white rounded-xl border border-secondary-100 p-4 mb-3">
+                <View
+                  key={r.id}
+                  className={`bg-white rounded-xl p-4 mb-3 ${
+                    r.asked_for_you ? 'border-2 border-emerald-500' : 'border border-secondary-100'
+                  }`}
+                >
+                  {r.asked_for_you && (
+                    <View className="flex-row items-center mb-3">
+                      <Ionicons name="star" size={16} color="#059669" />
+                      <Text className="text-sm font-inter-semibold text-emerald-700 ml-2">This farmer asked for you</Text>
+                    </View>
+                  )}
                   <View className="flex-row items-start">
                     <View
                       className={`rounded-xl items-center justify-center mr-3 ${r.urgency === 'emergency' ? 'bg-red-50' : 'bg-emerald-50'}`}
@@ -311,6 +342,18 @@ const TechnicianJobsScreen: React.FC = () => {
                       <Text className="text-base font-inter-semibold text-white">Accept</Text>
                     )}
                   </TouchableOpacity>
+                  {r.asked_for_you && (
+                    <TouchableOpacity
+                      onPress={() => decline(r)}
+                      disabled={acceptingId !== null}
+                      className="items-center justify-center mt-1"
+                      style={{ minHeight: 44 }}
+                      accessibilityRole="button"
+                      accessibilityLabel={`Decline ${r.service_name}`}
+                    >
+                      <Text className="text-base font-inter-semibold text-secondary-600">Decline</Text>
+                    </TouchableOpacity>
+                  )}
                 </View>
               ))
             )}

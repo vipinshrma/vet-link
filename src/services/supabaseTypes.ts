@@ -32,6 +32,8 @@ type ServiceRequestRow = {
   matching_since: string
   medicine_cost_npr: number | null
   photo_urls: string[]
+  preferred_technician_id: string | null
+  preferred_until: string | null
   rated_at: string | null
   rating: number | null
   rating_comment: string | null
@@ -496,6 +498,8 @@ export type Database = {
           matching_since?: string
           medicine_cost_npr?: number | null
           photo_urls?: string[]
+          preferred_technician_id?: string | null
+          preferred_until?: string | null
           rated_at?: string | null
           rating?: number | null
           rating_comment?: string | null
@@ -532,6 +536,8 @@ export type Database = {
           matching_since?: string
           medicine_cost_npr?: number | null
           photo_urls?: string[]
+          preferred_technician_id?: string | null
+          preferred_until?: string | null
           rated_at?: string | null
           rating?: number | null
           rating_comment?: string | null
@@ -552,6 +558,13 @@ export type Database = {
             columns: ["farmer_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "service_requests_preferred_technician_id_fkey"
+            columns: ["preferred_technician_id"]
+            isOneToOne: false
+            referencedRelation: "veterinarians"
             referencedColumns: ["id"]
           },
           {
@@ -815,6 +828,7 @@ export type Database = {
         Returns: {
           address: string
           animal_species: string
+          asked_for_you: boolean
           created_at: string
           description: string
           distance_km: number
@@ -842,9 +856,11 @@ export type Database = {
           p_photo_urls?: string[]
           p_scheduled_for?: string
           p_service_code: string
+          p_technician_id?: string
           p_urgency: string
         }
       } & ServiceRequestSingle
+      decline_service_request: { Args: { p_request_id: string }; Returns: undefined }
       distance_km: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
@@ -853,6 +869,7 @@ export type Database = {
         Args: { end_date: string; start_date: string; vet_id: string }
         Returns: number
       }
+      is_vet_reachable: { Args: { p_technician_id: string }; Returns: boolean }
       is_veterinarian: { Args: Record<PropertyKey, never>; Returns: boolean }
       service_request_animal: {
         Args: { p_request_id: string }
