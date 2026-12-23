@@ -15,6 +15,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { serviceRequestService, ServiceRequest } from '../../services/serviceRequestService';
 import { formatNpr } from './requestUi';
 import { visitCash } from './earnings';
+import { SUPPORT } from '../../config/support';
+import { callPhone } from '../../utils/phone';
 
 // Mirrors the 7-day limit in report_service_problem (scripts/db/request-closeout.sql).
 const REPORT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -128,7 +130,22 @@ const VisitCloseout: React.FC<Props> = ({ request, onChange }) => {
         <View className="bg-amber-50 rounded-xl border border-amber-200 p-4 mb-4">
           <Text className="text-sm font-inter-semibold text-amber-800 mb-1">You reported a problem</Text>
           <Text className="text-base font-inter text-secondary-800">{request.dispute_reason}</Text>
-          <Text className="text-sm font-inter text-secondary-600 mt-2">Our team will call you about it.</Text>
+          <Text className="text-sm font-inter text-secondary-600 mt-2">
+            {SUPPORT.phone
+              ? 'It is saved with this visit. You can also call us.'
+              : 'It is saved with this visit. The technician sees that you reported a problem.'}
+          </Text>
+          {SUPPORT.phone ? (
+            <TouchableOpacity
+              onPress={() => callPhone(SUPPORT.phone)}
+              className="flex-row items-center mt-2"
+              style={{ minHeight: 44 }}
+              accessibilityRole="button"
+            >
+              <Ionicons name="call" size={18} color="#0369a1" />
+              <Text className="text-base font-inter-semibold text-primary-700 ml-2">Call VetLink</Text>
+            </TouchableOpacity>
+          ) : null}
         </View>
       )}
 
@@ -233,7 +250,7 @@ const VisitCloseout: React.FC<Props> = ({ request, onChange }) => {
           <Pressable className="flex-1 bg-black/40" onPress={() => !reporting && setReportOpen(false)} accessibilityLabel="Close" />
           <View className="bg-white rounded-t-3xl px-4 pt-5 pb-10">
             <Text className="text-lg font-inter-bold text-secondary-800 mb-1">What went wrong?</Text>
-            <Text className="text-sm font-inter text-secondary-500 mb-4">Our team reads every report and will call you.</Text>
+            <Text className="text-sm font-inter text-secondary-500 mb-4">Your report is saved with this visit. The technician sees that you reported a problem.</Text>
             {PROBLEM_REASONS.map((reason) => (
               <TouchableOpacity
                 key={reason}

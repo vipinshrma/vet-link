@@ -813,6 +813,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      my_base_location: {
+        Args: Record<PropertyKey, never>
+        Returns: { latitude: number; longitude: number }[]
+      }
+      vet_places: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          clinic_id: string
+          is_approximate: boolean
+          latitude: number
+          longitude: number
+          place_name: string
+          provider_role: string
+          rating: number
+          review_count: number
+          vet_id: string
+          vet_name: string
+        }[]
+      }
       accept_service_request: { Args: { p_request_id: string } } & ServiceRequestSingle
       advance_service_request: {
         Args: {

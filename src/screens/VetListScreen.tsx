@@ -18,7 +18,8 @@ import { mockVeterinarians } from '../data';
 import { locationService } from '../services/locationService';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
-import { Clinic, SearchFilters, UserLocation, Veterinarian } from '../types';
+import { getVetLocations } from '../services/vetMapService';
+import { Clinic, LocationCoordinates, SearchFilters, UserLocation, Veterinarian } from '../types';
 
 interface VetListScreenProps {
   navigation: any;
@@ -35,6 +36,8 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
   const [filteredVets, setFilteredVets] = useState<Veterinarian[]>([]);
   const [showingOutsideRadius, setShowingOutsideRadius] = useState(false);
   const [searchLoading, setSearchLoading] = useState(false);
+  // By vet id: their clinic, or a rough area for vets who only visit farms.
+  const [vetLocations, setVetLocations] = useState<Record<string, LocationCoordinates>>({});
 
   const [filters, setFilters] = useState<SearchFilters>({
     radius: 25,
@@ -73,7 +76,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     const initializeScreen = async () => {
       try {
         await loadVeterinarians();
-        await loadClinics();
+        await Promise.all([loadClinics(), loadVetLocations()]);
         // Don't block screen loading on location permission
         requestLocationPermission().catch(err => {
         });
@@ -92,7 +95,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     } else {
       applyFilters();
     }
-  }, [searchQuery, filters, veterinarians,userLocation]);
+  }, [searchQuery, filters, veterinarians, userLocation, vetLocations]);
 
   // Separate effect for when userLocation changes - only re-sort if filters are active
   useEffect(() => {
@@ -206,20 +209,11 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     }
   };
 
-  const calculateDistance = (clinic: Clinic): number => {
-    if (!userLocation || !clinic?.coordinates) {
-      return 0;
-    }
-    try {
-      // Nepal uses kilometres; calculateDistance returns km.
-      return locationService.calculateDistance(
-        userLocation.coordinates, 
-        clinic.coordinates
-      );
-    } catch (error) {
-      console.error('Error calculating distance:', error);
-      return 0;
-    }
+  /** Kilometres to the vet, or undefined when either place is unknown. */
+  const distanceTo = (vet: Veterinarian): number | undefined => {
+    const place = vetLocations[vet.id];
+    if (!userLocation || !place) return undefined;
+    return locationService.calculateDistance(userLocation.coordinates, place);
   };
 
   const applyFilters = async () => {
@@ -269,23 +263,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
 
     // Apply proximity filtering if location is available and radius filter is set
     if (userLocation && filters.radius > 0) {
-      const vetsWithClinics = filtered
-        .map(vet => ({
-          vet,
-          clinic: clinics[vet.clinic_id]
-        }))
-        .filter(item => item.clinic?.coordinates);
-
-      const nearbyVets = vetsWithClinics
-        .map(item => ({
-          ...item.vet,
-          distance: calculateDistance(item.clinic!)
-        }))
-        .filter(vet => vet.distance <= filters.radius)
-        .map(vet => {
-          const { distance, ...vetData } = vet;
-          return vetData;
-        });
+      const nearbyVets = filtered.filter(vet => (distanceTo(vet) ?? Infinity) <= filters.radius);
 
       // Nothing within the radius: keep every match (sorted nearest-first below)
       // and tell the user, instead of showing an empty list.
@@ -300,21 +278,12 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     }
 
     // Sort by distance if location available, otherwise by rating
-    filtered.sort((a, b) => {
-      if (userLocation) {
-        const clinicA = clinics[a.clinic_id];
-        const clinicB = clinics[b.clinic_id];
-        
-        if (clinicA?.coordinates && clinicB?.coordinates) {
-          const distanceA = calculateDistance(clinicA);
-          const distanceB = calculateDistance(clinicB);
-          
-          // Primary sort by distance
-          if (Math.abs(distanceA - distanceB) > 0.1) { // Only if distance difference is significant
-            return distanceA - distanceB;
-          }
-        }
-      }
+    filtered = [...filtered].sort((a, b) => {
+      // Primary sort by distance, when the difference is significant. Vets without
+      // a known place come last.
+      const distanceA = distanceTo(a) ?? Number.MAX_VALUE;
+      const distanceB = distanceTo(b) ?? Number.MAX_VALUE;
+      if (Math.abs(distanceA - distanceB) > 0.1) return distanceA - distanceB;
       
       // Secondary sort by rating
       return b.rating - a.rating;
@@ -386,6 +355,13 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
 
   const [clinics, setClinics] = useState<{[id: string]: Clinic}>({});
 
+  const loadVetLocations = async () => {
+    try {
+      setVetLocations(await getVetLocations());
+    } catch (error) {
+      console.error('Error loading where vets are:', error);
+    }
+  };
 
   // Load clinics data
   const loadClinics = async () => {
@@ -403,7 +379,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
 
   const renderVetCard = ({ item }: { item: Veterinarian }) => {
     const clinic = clinics[item.clinic_id];
-    const distance = userLocation && clinic ? calculateDistance(clinic) : undefined;
+    const distance = distanceTo(item);
 
     return (
       <VetCard

@@ -43,7 +43,7 @@ export interface LoadedPractice {
 /** The vet's saved practice, or the empty form for a vet who has not set it up. */
 export async function loadPractice(userId: string): Promise<LoadedPractice> {
   const { data: vet } = await (supabase.from('veterinarians') as any)
-    .select('provider_role, registration_number, is_verified, clinic_id, base_latitude, base_longitude, base_area')
+    .select('provider_role, registration_number, is_verified, clinic_id, base_area')
     .eq('id', userId)
     .maybeSingle();
   if (!vet) return { form: emptyPractice, isVerified: false };
@@ -79,19 +79,19 @@ export async function loadPractice(userId: string): Promise<LoadedPractice> {
     }
   }
 
+  // The exact base is private, so the database only gives it to the vet it belongs to.
+  const { data: baseRows } = await (supabase.rpc as any)('my_base_location');
+  const base = (baseRows as { latitude: number; longitude: number }[] | null)?.[0] ?? null;
   const [municipality = '', district = ''] = (vet.base_area ?? '').split(',').map((s: string) => s.trim());
   return {
     isVerified: vet.is_verified,
     form: {
       ...common,
       // A vet who saved neither a clinic nor a base has not chosen yet; start on the clinic form.
-      workType: vet.base_latitude != null ? 'farm_visits' : 'clinic',
+      workType: base ? 'farm_visits' : 'clinic',
       municipality,
       district,
-      pickedCoordinates:
-        vet.base_latitude != null && vet.base_longitude != null
-          ? { latitude: vet.base_latitude, longitude: vet.base_longitude }
-          : null,
+      pickedCoordinates: base,
     },
   };
 }
@@ -174,21 +174,21 @@ export async function savePractice(
       ? current.registration_council ?? null
       : 'NVC';
   const farm = form.workType === 'farm_visits';
-  const { error } = await (supabase.from('veterinarians') as any).upsert(
-    {
-      id: userId,
-      specialties: profile.specialties,
-      experience: profile.experience,
-      provider_role: form.role,
-      registration_council: council,
-      registration_number: registration || null,
-      clinic_id: clinicId,
-      base_latitude: farm ? coordinates.latitude : null,
-      base_longitude: farm ? coordinates.longitude : null,
-      base_area: farm ? [form.municipality.trim(), form.district.trim()].filter(Boolean).join(', ') || null : null,
-      updated_at: new Date().toISOString(),
-    },
-    { onConflict: 'id' }
-  );
+  const practice = {
+    specialties: profile.specialties,
+    experience: profile.experience,
+    provider_role: form.role,
+    registration_council: council,
+    registration_number: registration || null,
+    clinic_id: clinicId,
+    base_latitude: farm ? coordinates.latitude : null,
+    base_longitude: farm ? coordinates.longitude : null,
+    base_area: farm ? [form.municipality.trim(), form.district.trim()].filter(Boolean).join(', ') || null : null,
+    updated_at: new Date().toISOString(),
+  };
+  // Not an upsert: that needs to read the base columns, which nobody may.
+  const { error } = current
+    ? await (supabase.from('veterinarians') as any).update(practice).eq('id', userId)
+    : await (supabase.from('veterinarians') as any).insert({ id: userId, ...practice });
   if (error) throw new Error(`Could not save your profile: ${error.message}`);
 }

@@ -134,9 +134,17 @@ export interface SignInData {
   password: string;
 }
 
+/**
+ * Where the links in our emails open the app (handled in useAuthLinks). It has
+ * to be on the redirect list in Supabase, so both emails share the listed one.
+ */
+export const AUTH_LINK = 'vetlink://reset-password';
+
 export interface AuthResult {
   success: boolean;
   user?: User;
+  /** Sign up only: there is no session until the person opens the link in their email. */
+  needsEmailConfirmation?: boolean;
   error?: string;
 }
 
@@ -153,14 +161,8 @@ const convertSupabaseUserToUser = (supabaseUser: SupabaseUser, userMetadata?: an
 
 // Sign up with email and password
 export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => {
-  console.log("🔧 [DEBUG] Original signup data:", data);
-  
-  // Validate email before making API call
   const emailValidation = validateEmailWithMessage(data.email);
-  console.log("🔧 [DEBUG] Email validation result:", emailValidation);
-  
   if (!emailValidation.valid) {
-    console.log("🔧 [DEBUG] Email validation failed:", emailValidation.error);
     return {
       success: false,
       error: emailValidation.error || 'Invalid email address',
@@ -168,26 +170,13 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
   }
 
   const normalizedEmail = data.email.trim().toLowerCase();
-  console.log("🔧 [DEBUG] Normalized email:", { original: data.email, normalized: normalizedEmail });
 
   try {
-    console.log("🔧 [DEBUG] Calling Supabase auth.signUp with:", {
-      email: normalizedEmail,
-      password: "[HIDDEN]",
-      options: {
-        data: {
-          name: data.name,
-          phone: data.phone,
-          userType: data.userType,
-        },
-      },
-    });
-
     const { data: authData, error } = await supabase.auth.signUp({
       email: normalizedEmail,
       password: data.password,
-      phone:data.phone,
       options: {
+        emailRedirectTo: AUTH_LINK,
         data: {
           display_name: data.name,
           name: data.name,
@@ -197,18 +186,9 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
       },
     });
 
-    console.log("🔧 [DEBUG] Supabase response:", { authData, error });
-
     if (error) {
-      console.log("🔧 [DEBUG] Supabase error details:", {
-        message: error.message,
-        status: error.status,
-        fullError: error
-      });
-
       // Provide better error messages for common issues
       if (error.message.includes('invalid') && error.message.includes('email')) {
-        console.log("🔧 [DEBUG] Invalid email error detected");
         return {
           success: false,
           error: 'Please enter a valid email address. Make sure it follows the format: example@domain.com',
@@ -216,14 +196,12 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
       }
       
       if (error.message.includes('User already registered')) {
-        console.log("🔧 [DEBUG] User already registered error detected");
         return {
           success: false,
           error: 'An account with this email already exists. Please try signing in instead.',
         };
       }
 
-      console.log("🔧 [DEBUG] Returning original error message:", error.message);
       return {
         success: false,
         error: error.message,
@@ -234,6 +212,15 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
       return {
         success: false,
         error: 'Failed to create user account',
+      };
+    }
+
+    // With email confirmation on, Supabase hides that an address is taken: it
+    // reports success but returns a user without any sign-in identity.
+    if (authData.user.identities?.length === 0) {
+      return {
+        success: false,
+        error: 'An account with this email already exists. Please try signing in instead.',
       };
     }
 
@@ -251,6 +238,7 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
     return {
       success: true,
       user,
+      needsEmailConfirmation: !authData.session,
     };
   } catch (error: any) {
     console.error('Sign up error:', error);
@@ -429,11 +417,21 @@ export const onAuthStateChange = (callback: (user: User | null) => void) => {
   });
 };
 
+// Send the "confirm your email" message again
+export const resendConfirmation = async (email: string): Promise<{ success: boolean; error?: string }> => {
+  const { error } = await supabase.auth.resend({
+    type: 'signup',
+    email: email.trim().toLowerCase(),
+    options: { emailRedirectTo: AUTH_LINK },
+  });
+  return error ? { success: false, error: error.message } : { success: true };
+};
+
 // Reset password
 export const resetPassword = async (email: string): Promise<{ success: boolean; error?: string }> => {
   try {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: 'vetlink://reset-password',
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: AUTH_LINK,
     });
 
     if (error) {

@@ -39,17 +39,25 @@ import MyRequestsScreen from '../screens/request/MyRequestsScreen';
 import TechnicianJobScreen from '../screens/technician/TechnicianJobScreen';
 import TechnicianEarningsScreen from '../screens/technician/TechnicianEarningsScreen';
 import LoadingScreen from '../components/LoadingScreen';
+import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
+import { useAuthLinks } from '../hooks/useAuthLinks';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { isAuthenticated, isLoading, hasSeenOnboarding } = useSelector((state: RootState) => state.auth);
+  const { isAuthenticated, isLoading, hasSeenOnboarding, isResettingPassword } = useSelector((state: RootState) => state.auth);
+
+  useAuthLinks();
 
   useEffect(() => {
     dispatch(initializeAuth());
     dispatch(checkOnboardingStatus());
   }, [dispatch]);
+
+  if (isResettingPassword) {
+    return <ResetPasswordScreen />;
+  }
 
   if (isLoading) {
     return <LoadingScreen />;

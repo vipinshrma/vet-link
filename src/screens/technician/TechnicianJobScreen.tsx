@@ -51,7 +51,7 @@ const BANNER: Partial<Record<ServiceRequest['status'], { title: string; text: st
   paid: { title: 'Paid', text: 'You and the farmer both confirmed the cash payment.' },
   rated: { title: 'Done', text: 'Paid and rated. This job is closed.' },
   cancelled: { title: 'Cancelled by the farmer', text: 'You do not need to go.' },
-  disputed: { title: 'Issue reported', text: 'Our team will contact you about this visit.' },
+  disputed: { title: 'Issue reported', text: 'The farmer reported a problem with this visit. Call them to sort it out.' },
 };
 
 const time = (iso: string | null | undefined) =>

@@ -207,9 +207,27 @@ const RequestStatusScreen: React.FC = () => {
             </Text>
           )}
           {request.status === 'unmatched' && (
-            <Text className="text-sm font-inter text-amber-800 mt-2">
-              No technician accepted in time. Our team has your request and will call you to arrange someone.
-            </Text>
+            <>
+              <Text className="text-sm font-inter text-amber-800 mt-2">
+                No technician accepted in time. Send it again, or call a vet yourself.
+              </Text>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('RequestDetails', { serviceCode: request.service_code })}
+                className="bg-primary-600 rounded-xl items-center justify-center mt-4"
+                style={{ minHeight: 48 }}
+                accessibilityRole="button"
+              >
+                <Text className="text-base font-inter-semibold text-white">Send again</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => navigation.navigate('VetList')}
+                className="bg-white rounded-xl border border-secondary-200 items-center justify-center mt-2"
+                style={{ minHeight: 48 }}
+                accessibilityRole="button"
+              >
+                <Text className="text-base font-inter-semibold text-primary-700">Find a vet to call</Text>
+              </TouchableOpacity>
+            </>
           )}
           {request.status === 'cancelled' && request.cancel_reason && (
             <Text className="text-sm font-inter text-secondary-600 mt-2">Reason: {request.cancel_reason}</Text>

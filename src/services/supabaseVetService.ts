@@ -6,8 +6,13 @@ import { TimeSlot, Veterinarian } from '../types';
 import { getSpecialtyNamesForQuickFilter, specialtyMatchesQuickFilter } from '../utils/specialtyMapping';
 import { Database } from './supabaseTypes';
 import { PROFILE_COLUMNS } from './profileColumns';
+import { VET_COLUMNS } from './vetColumns';
 
-type VeterinarianRow = Database['public']['Tables']['veterinarians']['Row'];
+// The location columns are not readable: see vetColumns.ts.
+type VeterinarianRow = Omit<
+  Database['public']['Tables']['veterinarians']['Row'],
+  'last_latitude' | 'last_longitude' | 'last_seen_at' | 'base_latitude' | 'base_longitude'
+>;
 type ProfileRow = Omit<Database['public']['Tables']['profiles']['Row'], 'email'>;
 type VeterinarianInsert = Database['public']['Tables']['veterinarians']['Insert'];
 
@@ -97,7 +102,7 @@ export class SupabaseVetService {
       const { data, error } = await supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
@@ -177,7 +182,7 @@ export class SupabaseVetService {
       const { data, error } = await supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
@@ -213,7 +218,7 @@ export class SupabaseVetService {
         const { data, error } = await supabase
           .from('veterinarians')
           .select(`
-            *,
+            ${VET_COLUMNS},
             profiles!inner(${PROFILE_COLUMNS})
           `)
           .eq('is_verified', true)
@@ -243,7 +248,7 @@ export class SupabaseVetService {
       const { data, error } = await supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true)
@@ -299,7 +304,7 @@ export class SupabaseVetService {
       const { data, error } = await supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true)
@@ -328,7 +333,7 @@ export class SupabaseVetService {
       let query = supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true);
@@ -378,7 +383,7 @@ export class SupabaseVetService {
       const { data, error } = await supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
@@ -424,7 +429,7 @@ export class SupabaseVetService {
       let supabaseQuery = supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `)
@@ -600,7 +605,7 @@ export class SupabaseVetService {
         .from('veterinarians')
         .update(updateData)
         .eq('id', vetId)
-        .select();
+        .select('id');
 
       if (error) {
         console.error('❌ [ERROR] Error updating veterinarian profile:', error);

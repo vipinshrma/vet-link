@@ -2,6 +2,7 @@ import { supabase } from '../config/supabase';
 import { Veterinarian } from '../types';
 import { supabaseVetService } from './supabaseVetService';
 import { PROFILE_COLUMNS } from './profileColumns';
+import { VET_COLUMNS } from './vetColumns';
 
 export interface SearchFilters {
   query?: string;
@@ -37,7 +38,7 @@ export class SupabaseSearchService {
       let query = supabase
         .from('veterinarians')
         .select(`
-          *,
+          ${VET_COLUMNS},
           profiles!inner(${PROFILE_COLUMNS}),
           clinics(*)
         `, { count: 'exact' })

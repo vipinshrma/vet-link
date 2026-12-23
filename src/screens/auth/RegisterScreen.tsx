@@ -16,6 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useDispatch } from 'react-redux';
 import { AppDispatch } from '../../store';
+import { resendConfirmation } from '../../services/supabaseAuthService';
 import { registerUser } from '../../store/slices/authSlice';
 import { AuthStackParamList, RegisterForm } from '../../types';
 import FormField from '../../components/forms/FormField';
@@ -35,6 +36,8 @@ const RegisterScreen: React.FC = () => {
     userType: 'pet-owner',
   });
   const [loading, setLoading] = useState(false);
+  const [awaitingConfirmation, setAwaitingConfirmation] = useState(false);
+  const [resending, setResending] = useState(false);
   const emailRef = useRef<TextInput>(null);
   const phoneRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
@@ -97,14 +100,21 @@ const RegisterScreen: React.FC = () => {
         password: formData.password,
         userType: formData.userType,
       };
-      await dispatch(registerUser(registerData)).unwrap();
-      Alert.alert('Success', 'Account created successfully!');
+      const { needsEmailConfirmation } = await dispatch(registerUser(registerData)).unwrap();
+      if (needsEmailConfirmation) setAwaitingConfirmation(true);
     } catch (error: any) {
-      console.log("error",error)
       Alert.alert('Registration Failed', error || 'An error occurred during registration');
     } finally {
       setLoading(false);
     }
+  };
+
+  const resend = async () => {
+    setResending(true);
+    const { success, error } = await resendConfirmation(formData.email);
+    setResending(false);
+    if (success) Alert.alert('Email sent', `We sent a new link to ${formData.email.trim()}.`);
+    else Alert.alert('Email not sent', error ?? 'Please try again in a minute.');
   };
 
   type FieldKey = 'name' | 'email' | 'phone' | 'password' | 'confirmPassword';
@@ -154,6 +164,44 @@ const RegisterScreen: React.FC = () => {
     </TouchableOpacity>
   );
 
+  if (awaitingConfirmation) {
+    return (
+      <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
+        <View className="flex-1 justify-center items-center px-6">
+          <View className="h-20 w-20 rounded-full bg-primary-50 items-center justify-center mb-6">
+            <Ionicons name="mail-unread-outline" size={36} color="#0284c7" />
+          </View>
+          <Text className="text-3xl font-inter-bold text-secondary-900 text-center" accessibilityRole="header">
+            Check your email
+          </Text>
+          <Text className="font-inter text-base text-secondary-600 text-center mt-2 mb-8">
+            We sent a link to {formData.email.trim()}. Open it on this phone to finish creating your account. Look in
+            spam if you do not see it.
+          </Text>
+          <TouchableOpacity
+            className="bg-primary-600 rounded-xl items-center justify-center self-stretch"
+            onPress={() => navigation.navigate('Login')}
+            accessibilityRole="button"
+            style={{ height: 56 }}
+          >
+            <Text className="text-white font-inter-semibold text-base">Go to sign in</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            className="items-center justify-center self-stretch mt-2"
+            onPress={resend}
+            disabled={resending}
+            accessibilityRole="button"
+            style={{ minHeight: 48 }}
+          >
+            <Text className="text-primary-700 font-inter-semibold text-base">
+              {resending ? 'Sending…' : 'Send the email again'}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <SafeAreaView className="flex-1 bg-white" edges={['bottom']}>
       <KeyboardAvoidingView
@@ -175,7 +223,9 @@ const RegisterScreen: React.FC = () => {
               Create account
             </Text>
             <Text className="font-inter text-base text-secondary-600 mt-2">
-              Join VetLink to find the best care for your pets
+              {formData.userType === 'veterinarian'
+                ? 'Get requests from farmers near you'
+                : 'Get a vet or technician to your farm'}
             </Text>
           </View>
 

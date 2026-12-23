@@ -22,6 +22,7 @@ const initialState: AuthState = {
   isAuthenticated: false,
   error: null,
   hasSeenOnboarding: false,
+  isResettingPassword: false,
 };
 
 
@@ -51,10 +52,10 @@ export const registerUser = createAsyncThunk(
     try {
       const response = await signUpWithEmail(userData);
       if (response.success && response.user) {
-        // Store user data in AsyncStorage for persistence
-        await storeAuthData(response.user);
-        
-        return response.user;
+        const needsEmailConfirmation = !!response.needsEmailConfirmation;
+        // Without a session they are not signed in yet, so nothing is stored.
+        if (!needsEmailConfirmation) await storeAuthData(response.user);
+        return { user: response.user, needsEmailConfirmation };
       } else {
         return rejectWithValue(response.error || 'Registration failed');
       }
@@ -205,6 +206,12 @@ const authSlice = createSlice({
       state.isAuthenticated = false;
       state.error = null;
     },
+    startPasswordReset: (state) => {
+      state.isResettingPassword = true;
+    },
+    finishPasswordReset: (state) => {
+      state.isResettingPassword = false;
+    },
     setOnboardingCompleted: (state) => {
       state.hasSeenOnboarding = true;
     },
@@ -212,33 +219,31 @@ const authSlice = createSlice({
   extraReducers: (builder) => {
     builder
       // Login
+      // isLoading is not set while signing in or up: AppNavigator would swap the
+      // form for a loading screen and lose what was typed. The forms show progress.
       .addCase(loginUser.pending, (state) => {
-        state.isLoading = true;
         state.error = null;
       })
       .addCase(loginUser.fulfilled, (state, action) => {
-        state.isLoading = false;
         state.user = action.payload;
         state.isAuthenticated = true;
         state.error = null;
       })
       .addCase(loginUser.rejected, (state, action) => {
-        state.isLoading = false;
         state.error = action.payload as string;
       })
       // Register
       .addCase(registerUser.pending, (state) => {
-        state.isLoading = true;
         state.error = null;
       })
       .addCase(registerUser.fulfilled, (state, action) => {
-        state.isLoading = false;
-        state.user = action.payload;
-        state.isAuthenticated = true;
+        if (!action.payload.needsEmailConfirmation) {
+          state.user = action.payload.user;
+          state.isAuthenticated = true;
+        }
         state.error = null;
       })
       .addCase(registerUser.rejected, (state, action) => {
-        state.isLoading = false;
         state.error = action.payload as string;
       })
       // Logout
@@ -302,5 +307,5 @@ const authSlice = createSlice({
   },
 });
 
-export const { clearError, setUser, clearUser, setOnboardingCompleted } = authSlice.actions;
+export const { clearError, setUser, clearUser, setOnboardingCompleted, startPasswordReset, finishPasswordReset } = authSlice.actions;
 export default authSlice.reducer;

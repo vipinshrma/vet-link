@@ -18,6 +18,8 @@ export interface AuthState {
   isAuthenticated: boolean;
   error: string | null;
   hasSeenOnboarding: boolean;
+  /** The person opened a "reset password" link and has to choose a new one. */
+  isResettingPassword: boolean;
 }
 
 // Animal types. Livestock comes first: most users are farmers.
