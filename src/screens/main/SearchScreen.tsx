@@ -35,12 +35,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
   const [isAuthLoading, setIsAuthLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [searchQuery, setSearchQuery] = useState('');
-  const [recentSearches, setRecentSearches] = useState<string[]>([
-    'Emergency Vet',
-    'Dog Training',
-    'Cat Specialist',
-    'Dental Care',
-  ]);
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [searchResults, setSearchResults] = useState<Veterinarian[]>([]);
   const [showResults, setShowResults] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -146,43 +141,39 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
     }
   };
 
+  // Labels match the specialties vets pick in their profile, so each one finds real vets.
   const quickFilters = [
-    { label: 'Emergency', icon: 'medical', specialty: 'emergency' },
-    { label: 'Surgery', icon: 'cut', specialty: 'surgery' },
-    { label: 'Cardiology', icon: 'heart', specialty: 'cardiology' },
-    { label: 'Dermatology', icon: 'leaf', specialty: 'dermatology' },
-    { label: 'Dental', icon: 'tooth', specialty: 'dental' },
-    { label: 'Exotic Pets', icon: 'paw', specialty: 'exotic' },
+    { specialty: 'Large Animals', icon: 'paw' },
+    { specialty: 'Dairy', icon: 'water' },
+    { specialty: 'Poultry', icon: 'egg' },
+    { specialty: 'Deworming', icon: 'bug' },
+    { specialty: 'General Practice', icon: 'clipboard' },
   ];
 
   const featuredSpecialties = [
     {
-      title: 'Emergency Care',
-      description: 'Urgent help for your animals',
+      specialty: 'Emergency Care',
+      description: 'Injury, difficult birth or poisoning',
       icon: 'medical',
       color: 'bg-red-500',
-      specialty: 'emergency',
     },
     {
-      title: 'General Practice',
-      description: 'Routine checkups and preventive care',
-      icon: 'clipboard',
+      specialty: 'Vaccinations',
+      description: 'Protect your herd from common diseases',
+      icon: 'shield-checkmark',
       color: 'bg-blue-500',
-      specialty: 'general',
     },
     {
-      title: 'Surgery',
-      description: 'Surgical procedures and post-op care',
-      icon: 'cut',
+      specialty: 'Artificial Insemination',
+      description: 'Breeding for cows and buffaloes',
+      icon: 'flask',
       color: 'bg-purple-500',
-      specialty: 'surgery',
     },
     {
-      title: 'Cardiology',
-      description: 'Heart and cardiovascular health',
+      specialty: 'Reproduction',
+      description: 'Pregnancy checks and calving problems',
       icon: 'heart',
       color: 'bg-pink-500',
-      specialty: 'cardiology',
     },
   ];
 
@@ -209,11 +200,6 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
 
       setSearchResults(results);
       setShowResults(true);
-
-      // Add to recent searches if not already present
-      if (!recentSearches.includes(searchQuery)) {
-        setRecentSearches(prev => [searchQuery, ...prev.slice(0, 4)]);
-      }
     } catch (error) {
       console.error('Error searching veterinarians:', error);
       setSearchResults([]);
@@ -224,64 +210,17 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
     }
   };
 
-  const handleQuickFilter = async (specialty: string) => {
-    setLoading(true);
-    try {
-      console.log('Filtering by specialty:', specialty);
-      
-      let results: Veterinarian[] = [];
-
-      if (specialty === 'emergency') {
-        // Use Supabase emergency vets method (service handles fallbacks internally)
-        results = await supabaseVetService.getEmergencyVeterinarians();
-      } else {
-        // Use Supabase specialty search (service handles mapping and fallbacks internally)
-        results = await supabaseVetService.getVeterinariansBySpecialty(specialty);
-      }
-
-      console.log(`Found ${results.length} veterinarians for ${specialty} from Supabase`);
-      
-      setSearchResults(results);
-      setShowResults(true);
-      setSearchQuery(specialty.charAt(0).toUpperCase() + specialty.slice(1));
-    } catch (error) {
-      console.error('Error filtering by specialty:', error);
-      // Service methods handle fallbacks, but show empty results if everything fails
-      setSearchResults([]);
-      setShowResults(true);
-      setSearchQuery(specialty.charAt(0).toUpperCase() + specialty.slice(1));
-      Alert.alert('Search Error', 'Unable to load veterinarians. Please check your connection and try again.');
-    } finally {
-      setLoading(false);
+  /** Remember a finished search. Not called while typing, so half-typed words stay out. */
+  const remember = (query: string) => {
+    const term = query.trim();
+    if (term.length > 2) {
+      setRecentSearches(prev => [term, ...prev.filter(q => q !== term)].slice(0, 5));
     }
   };
 
-  const handleSpecialtyPress = async (specialty: string) => {
-    setLoading(true);
-    try {
-      console.log('Searching by specialty:', specialty);
-      
-      // Use Supabase specialty search (service handles mapping and fallbacks internally)
-      const results = await supabaseVetService.getVeterinariansBySpecialty(specialty);
-
-      console.log(`Found ${results.length} veterinarians for ${specialty} specialty from Supabase`);
-      
-      setSearchResults(results);
-      setShowResults(true);
-      setSearchQuery(specialty);
-    } catch (error) {
-      console.error('Error searching by specialty:', error);
-      // Service methods handle fallbacks, but show empty results if everything fails
-      setSearchResults([]);
-      setShowResults(true);
-      setSearchQuery(specialty);
-      Alert.alert('Search Error', 'Unable to load veterinarians. Please check your connection and try again.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRecentSearch = (query: string) => {
+  /** Fill the search box; the effect above runs the search by name and specialty. */
+  const searchFor = (query: string) => {
+    remember(query);
     setSearchQuery(query);
   };
 
@@ -326,6 +265,8 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
                 onChangeText={setSearchQuery}
                 className="flex-1 ml-3 text-gray-900"
                 autoFocus={false}
+                returnKeyType="search"
+                onSubmitEditing={() => remember(searchQuery)}
               />
               {searchQuery.length > 0 && (
                 <TouchableOpacity onPress={clearSearch}>
@@ -384,7 +325,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
       <View className="px-4 py-6">
         <View className="flex-row items-center justify-between mb-2">
           <Text className="text-2xl font-bold text-gray-900">
-            Find the Perfect Vet
+            Find a vet
           </Text>
           <View className="flex-row items-center gap-2">
             <TouchableOpacity
@@ -410,7 +351,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
           </View>
         </View>
         <Text className="text-gray-600">
-          Search by specialty, name, or browse featured services
+          Search by name or by what your animal needs
         </Text>
       </View>
 
@@ -419,12 +360,12 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
         <View className="bg-gray-100 rounded-lg px-4 py-4 flex-row items-center">
           <Ionicons name="search" size={20} color="#6b7280" />
           <TextInput
-            placeholder="Search for veterinarians, specialties..."
+            placeholder="Name or service, e.g. Dairy"
             value={searchQuery}
             onChangeText={setSearchQuery}
             className="flex-1 ml-3 text-gray-900"
             returnKeyType="search"
-            onSubmitEditing={handleSearch}
+            onSubmitEditing={() => remember(searchQuery)}
           />
         </View>
       </View>
@@ -444,13 +385,13 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
               {quickFilters.map((filter, index) => (
                 <TouchableOpacity
                   key={index}
-                  onPress={() => handleQuickFilter(filter.specialty)}
+                  onPress={() => searchFor(filter.specialty)}
                   className="bg-blue-50 px-4 py-3 rounded-lg flex-row items-center min-w-24"
                   style={{ marginRight: index < quickFilters.length - 1 ? 12 : 0 }}
                 >
                   <Ionicons name={filter.icon as any} size={18} color="#3b82f6" />
                   <Text className="text-blue-700 font-medium ml-2">
-                    {filter.label}
+                    {filter.specialty}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -468,7 +409,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
               {recentSearches.map((search, index) => (
                 <TouchableOpacity
                   key={index}
-                  onPress={() => handleRecentSearch(search)}
+                  onPress={() => searchFor(search)}
                   className="bg-gray-100 px-3 py-2 rounded-full flex-row items-center"
                   style={{ marginHorizontal: 4, marginVertical: 4 }}
                 >
@@ -483,13 +424,13 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
         {/* Featured Specialties */}
         <View className="px-4 mb-8">
           <Text className="text-lg font-semibold text-gray-900 mb-4">
-            Featured Specialties
+            Services for your animals
           </Text>
           <View>
             {featuredSpecialties.map((specialty, index) => (
               <TouchableOpacity
                 key={index}
-                onPress={() => handleSpecialtyPress(specialty.specialty)}
+                onPress={() => searchFor(specialty.specialty)}
                 className="bg-white border border-gray-100 rounded-xl p-4 flex-row items-center shadow-sm"
                 style={{ marginBottom: index < featuredSpecialties.length - 1 ? 12 : 0 }}
               >
@@ -498,7 +439,7 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
                 </View>
                 <View className="flex-1 ml-4">
                   <Text className="text-lg font-semibold text-gray-900">
-                    {specialty.title}
+                    {specialty.specialty}
                   </Text>
                   <Text className="text-gray-600 mt-1">
                     {specialty.description}

@@ -94,6 +94,14 @@ export interface RequestContacts {
   technicianRole: ProviderRole | null;
 }
 
+export interface RequestAnimal {
+  name: string;
+  species: string;
+  breed: string | null;
+  age: number | null;
+  gender: string | null;
+}
+
 export interface ProviderStatus {
   userId: string;
   role: ProviderRole;
@@ -201,6 +209,13 @@ export const serviceRequestService = {
       technicianPhotoUrl: row.technician_photo_url,
       technicianRole: row.technician_role,
     };
+  },
+
+  /** The animal on a request, or null when the farmer chose "Not listed" (scripts/db/request-animal.sql). */
+  async getAnimal(requestId: string): Promise<RequestAnimal | null> {
+    const { data, error } = await (supabase.rpc as any)('service_request_animal', { p_request_id: requestId });
+    if (error) fail(error);
+    return (data as RequestAnimal[])?.[0] ?? null;
   },
 
   /** The signed-in provider's own matching settings (veterinarians rows are public). */

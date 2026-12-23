@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Switch, ActivityIndicator, Alert, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Switch, ActivityIndicator, Alert, Platform, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
@@ -14,6 +14,10 @@ import {
 import { locationService } from '../../services/locationService';
 import { formatNpr, serviceIcon, STATUS_DISPLAY, isOpenStatus } from '../../components/serviceRequest/requestUi';
 import { cashSince, paidVisits, periodStarts, visitCash } from '../../components/serviceRequest/earnings';
+
+// iOS 26 draws a 63pt wide switch, but React Native 0.79 reserves only 51pt.
+const WIDE_SWITCH_STYLE =
+  Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26 ? { width: 63 } : undefined;
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
 
@@ -194,6 +198,7 @@ const TechnicianJobsScreen: React.FC = () => {
                 onValueChange={toggleOnline}
                 trackColor={{ false: '#cbd5e1', true: '#34d399' }}
                 thumbColor="#ffffff"
+                style={WIDE_SWITCH_STYLE}
                 accessibilityLabel={online ? 'Go offline' : 'Go online'}
               />
             )}

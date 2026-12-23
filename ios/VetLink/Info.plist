@@ -52,11 +52,11 @@
 		<true/>
 	</dict>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>VetLink uses your location to show veterinarians near you and give directions to clinics.</string>
+	<string>VetLink uses your location to match farmers with nearby vets and technicians, and to find the farm.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>VetLink uses your location to show veterinarians near you and give directions to clinics.</string>
+	<string>VetLink uses your location to match farmers with nearby vets and technicians, and to find the farm.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>VetLink uses your location to show veterinarians near you and give directions to clinics.</string>
+	<string>VetLink uses your location to match farmers with nearby vets and technicians, and to find the farm.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>VetLink uses your photos so you can add pictures of your animals.</string>
 	<key>NSUserActivityTypes</key>

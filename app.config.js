@@ -58,9 +58,9 @@ module.exports = ({ config }) => ({
         'expo-location',
         {
           locationWhenInUsePermission:
-            'VetLink uses your location to show veterinarians near you and give directions to clinics.',
+            'VetLink uses your location to match farmers with nearby vets and technicians, and to find the farm.',
           locationAlwaysAndWhenInUsePermission:
-            'VetLink uses your location to show veterinarians near you and give directions to clinics.',
+            'VetLink uses your location to match farmers with nearby vets and technicians, and to find the farm.',
         },
       ],
       './plugins/android-manifest.js',

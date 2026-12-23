@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   TextInput,
   ActivityIndicator,
   Alert,
+  Keyboard,
   KeyboardAvoidingView,
   Platform,
 } from 'react-native';
@@ -55,6 +56,17 @@ const RequestDetailsScreen: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const isEmergency = serviceCode === 'EMERGENCY';
+
+  // The form shrinks when the keyboard opens, which can hide the problem box.
+  // Scroll it back into view once the keyboard is up.
+  const scrollRef = useRef<ScrollView>(null);
+  const descriptionY = useRef(0);
+  useEffect(() => {
+    const sub = Keyboard.addListener('keyboardDidShow', () =>
+      scrollRef.current?.scrollTo({ y: Math.max(descriptionY.current - 12, 0), animated: true })
+    );
+    return () => sub.remove();
+  }, []);
 
   const locate = useCallback(async () => {
     setLocating(true);
@@ -142,7 +154,11 @@ const RequestDetailsScreen: React.FC = () => {
       />
 
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+        <ScrollView
+          ref={scrollRef}
+          contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+        >
           {/* Service and fee */}
           {/* Rendered before the service loads so the form below does not jump. */}
           <View
@@ -254,7 +270,14 @@ const RequestDetailsScreen: React.FC = () => {
           )}
 
           {/* Description */}
-          <Text className="text-base font-inter-semibold text-secondary-700 mb-2">What's happening? (optional)</Text>
+          <Text
+            className="text-base font-inter-semibold text-secondary-700 mb-2"
+            onLayout={(e) => {
+              descriptionY.current = e.nativeEvent.layout.y;
+            }}
+          >
+            What's happening? (optional)
+          </Text>
           <TextInput
             value={description}
             onChangeText={setDescription}

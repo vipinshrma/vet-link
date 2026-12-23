@@ -24,6 +24,7 @@ import {
   ServiceRequest,
   ServiceType,
   RequestContacts,
+  RequestAnimal,
 } from '../../services/serviceRequestService';
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr } from '../../components/serviceRequest/requestUi';
@@ -59,6 +60,19 @@ const time = (iso: string | null | undefined) =>
 const dayAndTime = (iso: string) =>
   new Date(iso).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
+const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+
+/** "Cow · Jersey · 4 years · Female", skipping whatever the farmer left empty. */
+const animalDetails = (a: RequestAnimal) =>
+  [
+    capitalize(a.species),
+    a.breed,
+    a.age != null ? `${a.age} ${a.age === 1 ? 'year' : 'years'}` : null,
+    a.gender ? capitalize(a.gender) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
 /** Technician side of one accepted request: reach the farmer, then start, treat and finish. */
 const TechnicianJobScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
@@ -67,6 +81,7 @@ const TechnicianJobScreen: React.FC = () => {
   const [job, setJob] = useState<ServiceRequest | null>(null);
   const [service, setService] = useState<ServiceType | null>(null);
   const [contacts, setContacts] = useState<RequestContacts | null>(null);
+  const [animal, setAnimal] = useState<RequestAnimal | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
   const [finishOpen, setFinishOpen] = useState(false);
@@ -88,6 +103,7 @@ const TechnicianJobScreen: React.FC = () => {
   useEffect(() => {
     refresh();
     serviceRequestService.getContacts(requestId).then(setContacts).catch(() => setContacts(null));
+    serviceRequestService.getAnimal(requestId).then(setAnimal).catch(() => setAnimal(null));
     return serviceRequestService.watch(requestId, setJob);
   }, [requestId, refresh]);
 
@@ -257,6 +273,15 @@ const TechnicianJobScreen: React.FC = () => {
           ) : null}
         </View>
 
+        {/* Animal */}
+        {animal && (
+          <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4">
+            <Text className="text-sm font-inter-semibold text-secondary-500 mb-1">Animal</Text>
+            <Text className="text-base font-inter-semibold text-secondary-800">{animal.name}</Text>
+            <Text className="text-sm font-inter text-secondary-500">{animalDetails(animal)}</Text>
+          </View>
+        )}
+
         {/* Where */}
         <View className="bg-white rounded-xl border border-secondary-100 p-4 mb-4">
           <Text className="text-sm font-inter-semibold text-secondary-500 mb-1">Where</Text>
@@ -308,7 +333,9 @@ const TechnicianJobScreen: React.FC = () => {
           </View>
           {job.medicine_cost_npr != null && (
             <View className="flex-row justify-between border-t border-secondary-100 mt-2 pt-2">
-              <Text className="text-base font-inter-semibold text-secondary-800">Total to collect</Text>
+              <Text className="text-base font-inter-semibold text-secondary-800">
+                {job.technician_paid_at ? 'Total collected' : 'Total to collect'}
+              </Text>
               <Text className="text-base font-inter-bold text-secondary-800">{formatNpr(total)}</Text>
             </View>
           )}

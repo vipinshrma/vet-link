@@ -25,8 +25,8 @@ const LoginScreen: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const navigation = useNavigation<LoginNavigationProp>();
   const [formData, setFormData] = useState<LoginForm>({
-    email: 'john@example.com',
-    password: 'password123',
+    email: '',
+    password: '',
   });
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Partial<LoginForm>>({});
@@ -107,10 +107,6 @@ const LoginScreen: React.FC = () => {
                 <Text className="text-sm font-inter-semibold text-primary-800 mb-3">
                   Test credentials
                 </Text>
-                <View className="flex-row mb-2">
-                  <Text className="text-sm font-inter-medium text-primary-800 w-24">Farmer</Text>
-                  <Text className="font-inter text-sm text-primary-700 flex-1">farmer@example.com</Text>
-                </View>
                 <View className="flex-row mb-2">
                   <Text className="text-sm font-inter-medium text-primary-800 w-24">Vet</Text>
                   <Text className="font-inter text-sm text-primary-700 flex-1">pakiko9332@fermiro.com</Text>

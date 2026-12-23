@@ -145,7 +145,9 @@ const RequestStatusScreen: React.FC = () => {
     <SafeAreaView className="flex-1 bg-secondary-50" edges={['top']}>
       <ScreenHeader title={service?.name ?? 'Your request'} subtitle={`Sent at ${time(request.created_at)}`} onBack={back} />
 
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
+      {/* "handled" also covers the rating and report sheets inside this scroll view:
+          without it the first tap on their buttons only closes the keyboard. */}
+      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }} keyboardShouldPersistTaps="handled">
         {/* Current status */}
         <View className={`${tone.bg} rounded-2xl p-5 mb-4`} accessibilityLiveRegion="polite">
           <View className="flex-row items-center">

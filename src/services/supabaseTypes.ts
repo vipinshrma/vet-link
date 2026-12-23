@@ -854,6 +854,16 @@ export type Database = {
         Returns: number
       }
       is_veterinarian: { Args: Record<PropertyKey, never>; Returns: boolean }
+      service_request_animal: {
+        Args: { p_request_id: string }
+        Returns: {
+          age: number
+          breed: string
+          gender: string
+          name: string
+          species: string
+        }[]
+      }
       my_service_requests: {
         Args: Record<PropertyKey, never>
         Returns: ServiceRequestRow[]
