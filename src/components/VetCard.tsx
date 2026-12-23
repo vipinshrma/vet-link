@@ -52,15 +52,13 @@ const VetCard: React.FC<VetCardProps> = ({
       openLocationInMaps(
         clinic.coordinates.latitude,
         clinic.coordinates.longitude,
-        clinic.name,
-        clinic.address
+        clinic.name
       );
     } else if (clinic?.latitude && clinic?.longitude) {
       openLocationInMaps(
         clinic.latitude,
         clinic.longitude,
-        clinic.name,
-        clinic.address
+        clinic.name
       );
     } else {
       Alert.alert('Location Unavailable', 'Location information is not available for this clinic.');
@@ -69,9 +67,9 @@ const VetCard: React.FC<VetCardProps> = ({
 
   const handleDirections = () => {
     if (clinic?.coordinates) {
-      openDirections(clinic.coordinates.latitude, clinic.coordinates.longitude, clinic.name);
+      openDirections(clinic.coordinates.latitude, clinic.coordinates.longitude);
     } else if (clinic?.latitude && clinic?.longitude) {
-      openDirections(clinic.latitude, clinic.longitude, clinic.name);
+      openDirections(clinic.latitude, clinic.longitude);
     } else {
       Alert.alert('Location Unavailable', 'Location information is not available for this clinic.');
     }

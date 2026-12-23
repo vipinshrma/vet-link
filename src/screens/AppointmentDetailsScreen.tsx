@@ -340,8 +340,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
       openLocationInMaps(
         clinic.latitude,
         clinic.longitude,
-        clinic.name,
-        [clinic.address, clinic.city, clinic.state].filter(Boolean).join(', ')
+        clinic.name
       );
     } else {
       Alert.alert('Location Unavailable', 'Clinic location information is not available.');

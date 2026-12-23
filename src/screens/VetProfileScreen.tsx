@@ -132,7 +132,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
 
   const handleGetDirections = () => {
     if (clinic && clinic.coordinates) {
-      openDirections(clinic.coordinates.latitude, clinic.coordinates.longitude, clinic.name);
+      openDirections(clinic.coordinates.latitude, clinic.coordinates.longitude);
     }
   };
 
@@ -141,8 +141,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
       openLocationInMaps(
         clinic.coordinates.latitude,
         clinic.coordinates.longitude,
-        clinic.name,
-        clinic.address
+        clinic.name
       );
     }
   };

@@ -161,11 +161,11 @@ const EmergencyCareScreen: React.FC = () => {
   };
 
   const handleDirections = (clinic: Clinic) => {
-    openDirections(clinic.latitude, clinic.longitude, clinic.name);
+    openDirections(clinic.latitude, clinic.longitude);
   };
 
   const handleOpenLocation = (clinic: Clinic) => {
-    openLocationInMaps(clinic.latitude, clinic.longitude, clinic.name, clinic.address);
+    openLocationInMaps(clinic.latitude, clinic.longitude, clinic.name);
   };
 
   const handleFindNearestClinic = () => {
