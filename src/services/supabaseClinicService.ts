@@ -292,7 +292,6 @@ export class SupabaseClinicService {
       const emergencyClinics = await this.getEmergencyClinics();
       
       if (emergencyClinics.length === 0) {
-        console.log('No emergency clinics found in database');
         return [];
       }
 
@@ -367,7 +366,6 @@ export class SupabaseClinicService {
         return b.rating - a.rating;
       });
 
-      console.log(`Found ${sortedClinics.length} emergency clinics within ${radiusKm}km`);
       return sortedClinics;
     } catch (error) {
       console.error('Error getting nearest emergency clinics:', error);

@@ -4,7 +4,6 @@ import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Dimensions,
-  FlatList,
   Image,
   ScrollView,
   Text,
@@ -16,7 +15,7 @@ import { useSelector } from 'react-redux';
 import { locationService } from '../services/locationService';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
-import { Clinic, RequestedVet, Review, RootStackParamList, Veterinarian } from '../types';
+import { Clinic, RequestedVet, RootStackParamList, Veterinarian } from '../types';
 import { serviceRequestService } from '../services/serviceRequestService';
 import { RootState } from '../store';
 import { FEATURES } from '../config/features';
@@ -32,9 +31,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
   const veterinarianId = route?.params?.veterinarianId;
   const [veterinarian, setVeterinarian] = useState<Veterinarian | null>(null);
   const [clinic, setClinic] = useState<Clinic | null>(null);
-  const [reviews, setReviews] = useState<Review[]>([]);
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(0);
-  const [showAllReviews, setShowAllReviews] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const isFarmer = useSelector((state: RootState) => state.auth.user?.userType === 'pet-owner');
@@ -83,10 +80,6 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
         } else {
           setClinic(null);
         }
-        
-        // For now, set reviews to empty array since we're focusing on vet data
-        // In a real app, you'd fetch reviews from a reviews service
-        setReviews([]);
       } else {
         setError('Veterinarian not found');
       }
@@ -227,27 +220,22 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
     );
   };
 
-  const renderReviewItem = ({ item }: { item: Review }) => (
-    <View className="bg-white rounded-xl p-4 mb-3 border border-gray-100">
-      <View className="flex-row items-center mb-3">
-        <View className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
-          <Text className="text-blue-600 font-semibold">
-            {item.userId.charAt(0).toUpperCase()}
-          </Text>
+  // Farmers rate a visit; only the total is shown here.
+  const reviewsCard = veterinarian && (
+    <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm">
+      <Text className="text-lg font-semibold text-gray-900 mb-4">Reviews ({veterinarian.reviewCount})</Text>
+      {veterinarian.reviewCount > 0 ? (
+        <View className="flex-row items-center">
+          <View className="flex-row items-center mr-4">{renderStars(veterinarian.rating, 20)}</View>
+          <Text className="text-2xl font-bold text-gray-900 mr-2">{veterinarian.rating}</Text>
+          <Text className="text-gray-600">out of 5</Text>
         </View>
-        <View className="flex-1 ml-3">
-          <Text className="font-semibold text-gray-900">Farmer</Text>
-          <View className="flex-row items-center mt-1">
-            {renderStars(item.rating, 14)}
-            <Text className="text-gray-600 text-sm ml-2">
-              {new Date(item.createdAt).toLocaleDateString()}
-            </Text>
-          </View>
-        </View>
-      </View>
-      <Text className="text-gray-700 leading-relaxed">{item.comment}</Text>
+      ) : (
+        <Text className="text-gray-600">No reviews yet. Farmers can rate a vet after a visit.</Text>
+      )}
     </View>
   );
+
 
 
   if (loading) {
@@ -488,45 +476,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
             </View>
           </View>
 
-          {/* Reviews */}
-          <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm">
-            <View className="flex-row items-center justify-between mb-4">
-              <Text className="text-lg font-semibold text-gray-900">
-                Reviews ({reviews.length})
-              </Text>
-              {reviews.length > 3 && (
-                <TouchableOpacity onPress={() => setShowAllReviews(!showAllReviews)}>
-                  <Text className="text-blue-600 font-medium">
-                    {showAllReviews ? 'Show Less' : 'View All'}
-                  </Text>
-                </TouchableOpacity>
-              )}
-            </View>
-
-            <View className="flex-row items-center mb-4">
-              <View className="flex-row items-center mr-4">
-                {renderStars(veterinarian.rating, 20)}
-              </View>
-              <Text className="text-2xl font-bold text-gray-900 mr-2">
-                {veterinarian.rating}
-              </Text>
-              <Text className="text-gray-600">out of 5</Text>
-            </View>
-
-            {reviews.length > 0 ? (
-              <FlatList
-                data={showAllReviews ? reviews : reviews.slice(0, 3)}
-                renderItem={renderReviewItem}
-                keyExtractor={(item) => item.id}
-                scrollEnabled={false}
-                showsVerticalScrollIndicator={false}
-              />
-            ) : (
-              <Text className="text-gray-600 text-center py-8">
-                No reviews yet. Be the first to leave a review!
-              </Text>
-            )}
-          </View>
+          {reviewsCard}
 
           {/* Bottom spacing */}
           <View className="h-8" />
@@ -688,45 +638,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
           ))}
         </View>
 
-        {/* Reviews */}
-        <View className="bg-white mx-4 rounded-xl p-4 mb-4 shadow-sm">
-          <View className="flex-row items-center justify-between mb-4">
-            <Text className="text-lg font-semibold text-gray-900">
-              Reviews ({reviews.length})
-            </Text>
-            {reviews.length > 3 && (
-              <TouchableOpacity onPress={() => setShowAllReviews(!showAllReviews)}>
-                <Text className="text-blue-600 font-medium">
-                  {showAllReviews ? 'Show Less' : 'View All'}
-                </Text>
-              </TouchableOpacity>
-            )}
-          </View>
-
-          <View className="flex-row items-center mb-4">
-            <View className="flex-row items-center mr-4">
-              {renderStars(veterinarian.rating, 20)}
-            </View>
-            <Text className="text-2xl font-bold text-gray-900 mr-2">
-              {veterinarian.rating}
-            </Text>
-            <Text className="text-gray-600">out of 5</Text>
-          </View>
-
-          {reviews.length > 0 ? (
-            <FlatList
-              data={showAllReviews ? reviews : reviews.slice(0, 3)}
-              renderItem={renderReviewItem}
-              keyExtractor={(item) => item.id}
-              scrollEnabled={false}
-              showsVerticalScrollIndicator={false}
-            />
-          ) : (
-            <Text className="text-gray-600 text-center py-8">
-              No reviews yet. Be the first to leave a review!
-            </Text>
-          )}
-        </View>
+        {reviewsCard}
 
         {/* Bottom spacing */}
         <View className="h-8" />

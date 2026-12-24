@@ -75,7 +75,6 @@ const VetCard: React.FC<VetCardProps> = ({
     }
   };
 
-  const isAvailable = veterinarian.availableSlots?.some(slot => slot.isAvailable) || false;
   const primarySpecialty = veterinarian.specialties?.[0] || 'General Practice';
 
   const renderStars = (rating: number) => {
@@ -110,7 +109,7 @@ const VetCard: React.FC<VetCardProps> = ({
       onPress={onPress}
       className="bg-white rounded-xl p-4 mb-3 mx-4 shadow-sm border border-gray-100"
       accessibilityRole="button"
-      accessibilityLabel={`View details for Dr. ${veterinarian.name}, ${primarySpecialty} specialist with ${veterinarian.rating} star rating`}
+      accessibilityLabel={`View details for ${veterinarian.name}, ${primarySpecialty} specialist with ${veterinarian.rating} star rating`}
       accessibilityHint="Tap to view full veterinarian profile"
     >
       <View className="flex-row">
@@ -123,22 +122,9 @@ const VetCard: React.FC<VetCardProps> = ({
                 source={{ uri: veterinarian.photoURL }}
                 style={{ position: 'absolute', top: 0, left: 0, width: 80, height: 80 }}
                 resizeMode="cover"
-                accessibilityLabel={`Photo of Dr. ${veterinarian.name}`}
+                accessibilityLabel={`Photo of ${veterinarian.name}`}
               />
             ) : null}
-          </View>
-
-          {/* Availability Indicator */}
-          <View
-            className={`absolute -top-1 -right-1 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center ${isAvailable ? 'bg-green-500' : 'bg-gray-400'
-              }`}
-            accessibilityLabel={isAvailable ? 'Available' : 'Not available'}
-          >
-            <Ionicons
-              name={isAvailable ? 'checkmark' : 'close'}
-              size={12}
-              color="white"
-            />
           </View>
         </View>
 
@@ -200,7 +186,7 @@ const VetCard: React.FC<VetCardProps> = ({
                 className="flex-1 bg-blue-600 py-2.5 px-4 rounded-lg flex-row items-center justify-center"
                 style={{ minWidth: '48%' }}
                 accessibilityRole="button"
-                accessibilityLabel={`Book appointment with Dr. ${veterinarian.name}`}
+                accessibilityLabel={`Book appointment with ${veterinarian.name}`}
               >
                 <Ionicons name="calendar" size={16} color="white" />
                 <Text className="text-white font-medium ml-2 text-sm">
@@ -214,7 +200,7 @@ const VetCard: React.FC<VetCardProps> = ({
               className="flex-1 bg-green-600 py-2.5 px-4 rounded-lg flex-row items-center justify-center"
               style={{ minWidth: '48%' }}
               accessibilityRole="button"
-              accessibilityLabel={`Call Dr. ${veterinarian.name} at ${veterinarian.phone}`}
+              accessibilityLabel={`Call ${veterinarian.name} at ${veterinarian.phone}`}
             >
               <Ionicons name="call" size={16} color="white" />
               <Text className="text-white font-medium ml-2 text-sm">

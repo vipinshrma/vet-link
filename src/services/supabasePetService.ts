@@ -49,7 +49,6 @@ const convertSupabasePetToPet = (supabasePet: any): Pet => ({
 
 class SupabasePetService {
   async getUserPets(userId: string): Promise<Pet[]> {
-    console.log('🔧 [DEBUG] Fetching pets for user:', userId);
     
     try {
       const { data, error } = await supabase
@@ -63,8 +62,6 @@ class SupabasePetService {
         throw new Error(`Failed to fetch pets: ${error.message}`);
       }
 
-      console.log('🔧 [DEBUG] Fetched pets:', data);
-
       if (!data) {
         return [];
       }
@@ -77,7 +74,6 @@ class SupabasePetService {
   }
 
   async addPet(petData: PetForm & { ownerId: string }): Promise<Pet> {
-    console.log('🔧 [DEBUG] Adding pet:', petData);
     
     try {
       const insertData: PetInsertData = {
@@ -93,8 +89,6 @@ class SupabasePetService {
         updated_at: new Date().toISOString(),
       };
 
-      console.log('🔧 [DEBUG] Insert data:', insertData);
-
       const { data, error } = await supabase
         .from('pets')
         .insert(insertData)
@@ -106,8 +100,6 @@ class SupabasePetService {
         throw new Error(`Failed to add pet: ${error.message}`);
       }
 
-      console.log('🔧 [DEBUG] Pet added successfully:', data);
-
       return convertSupabasePetToPet(data);
     } catch (error: any) {
       console.error('Error adding pet:', error);
@@ -116,7 +108,6 @@ class SupabasePetService {
   }
 
   async updatePet(petId: string, updates: Partial<PetForm>): Promise<Pet> {
-    console.log('🔧 [DEBUG] Updating pet:', petId, updates);
     
     try {
       // Get current user to ensure ownership
@@ -140,8 +131,6 @@ class SupabasePetService {
         updateData.medical_history = updates.medicalHistory ? [updates.medicalHistory] : [];
       }
 
-      console.log('🔧 [DEBUG] Update data:', updateData);
-
       const { data, error } = await supabase
         .from('pets')
         .update(updateData)
@@ -159,8 +148,6 @@ class SupabasePetService {
         throw new Error('Pet not found');
       }
 
-      console.log('🔧 [DEBUG] Pet updated successfully:', data);
-
       return convertSupabasePetToPet(data);
     } catch (error: any) {
       console.error('Error updating pet:', error);
@@ -169,7 +156,6 @@ class SupabasePetService {
   }
 
   async deletePet(petId: string): Promise<void> {
-    console.log('🔧 [DEBUG] Deleting pet:', petId);
     
     try {
       // Get current user to ensure ownership
@@ -189,7 +175,6 @@ class SupabasePetService {
         throw new Error(`Failed to delete pet: ${error.message}`);
       }
 
-      console.log('🔧 [DEBUG] Pet deleted successfully');
     } catch (error: any) {
       console.error('Error deleting pet:', error);
       throw error;
@@ -279,7 +264,6 @@ class SupabasePetService {
 
       if (!result.canceled && result.assets[0]) {
         // User selected an image - now trigger the loading state
-        console.log('🔧 [DEBUG] Image selected, triggering callback');
         callbacks.onImageSelected();
         
         // Now upload the photo
@@ -295,7 +279,6 @@ class SupabasePetService {
   }
 
   async getPetDetails(petId: string): Promise<Pet> {
-    console.log('🔧 [DEBUG] Fetching pet details:', petId);
     
     try {
       const { data, error } = await supabase
@@ -313,8 +296,6 @@ class SupabasePetService {
         throw new Error('Pet not found');
       }
 
-      console.log('🔧 [DEBUG] Pet details fetched:', data);
-
       return convertSupabasePetToPet(data);
     } catch (error: any) {
       console.error('Error fetching pet details:', error);
@@ -325,7 +306,6 @@ class SupabasePetService {
   // Vaccination methods (if you want to implement them)
   async addVaccination(petId: string, vaccination: Omit<Vaccination, 'id'>): Promise<Vaccination> {
     // TODO: Implement vaccination tracking in separate table
-    console.log('🔧 [DEBUG] Adding vaccination for pet:', petId, vaccination);
     
     // For now, return mock data
     return {
@@ -336,7 +316,6 @@ class SupabasePetService {
 
   async updateVaccination(vaccinationId: string, updates: Partial<Vaccination>): Promise<Vaccination> {
     // TODO: Implement vaccination updates
-    console.log('🔧 [DEBUG] Updating vaccination:', vaccinationId, updates);
     
     return {
       id: vaccinationId,
@@ -349,12 +328,10 @@ class SupabasePetService {
 
   async deleteVaccination(vaccinationId: string): Promise<void> {
     // TODO: Implement vaccination deletion
-    console.log('🔧 [DEBUG] Deleting vaccination:', vaccinationId);
   }
 
   async getVaccinationSchedule(petId: string): Promise<Vaccination[]> {
     // TODO: Implement vaccination schedule fetching
-    console.log('🔧 [DEBUG] Fetching vaccination schedule for pet:', petId);
     
     return [];
   }

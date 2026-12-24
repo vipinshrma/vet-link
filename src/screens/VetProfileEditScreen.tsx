@@ -307,7 +307,7 @@ const VetProfileEditScreen: React.FC<VetProfileEditScreenProps> = ({ route }) =>
                   fontWeight: 'bold',
                   fontSize: 18
                 }}>
-                  Dr. {veterinarian.name}
+                  {veterinarian.name}
                 </Text>
                 <Text style={{
                   color: '#dbeafe',

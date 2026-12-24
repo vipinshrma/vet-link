@@ -518,7 +518,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({
                   style={{ position: 'absolute', top: 0, left: 0, width: 48, height: 48 }}
                   resizeMode="cover"
                   onError={() => setVetImageError(true)}
-                  accessibilityLabel={`Photo of Dr. ${appointment.veterinarian.name}`}
+                  accessibilityLabel={`Photo of ${appointment.veterinarian.name}`}
                 />
               )}
             </View>
@@ -541,7 +541,7 @@ const AppointmentCard: React.FC<AppointmentCardProps> = ({
               <Text className="text-lg font-semibold text-gray-900">
                 {isVeterinarian
                   ? appointment.pet?.name || 'Pet'
-                  : appointment.veterinarian?.name || 'Dr. Veterinarian'}
+                  : appointment.veterinarian?.name || 'Veterinarian'}
               </Text>
               {isVeterinarian && appointment.pet && (
                 <Text className="text-sm text-gray-600 capitalize">

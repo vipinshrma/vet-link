@@ -90,13 +90,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   const parseAddress = useCallback((result: AddressResult): ParsedAddress => {
     const [longitude, latitude] = result.geometry.coordinates;
     const context = result.context || [];
-    
-    console.log('🔍 [DEBUG] Parsing address:', {
-      place_name: result.place_name,
-      coordinates: [latitude, longitude],
-      context: context,
-    });
-    
+
     // Extract components from context array
     let street = '';
     let city = '';
@@ -190,7 +184,6 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
       }
 
       const apiUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(text)}.json?${params.toString()}`;
-      console.log('Mapbox API URL:', apiUrl.replace(MAPBOX_TOKEN || '', 'TOKEN_HIDDEN'));
 
       const response = await fetch(apiUrl);
 
@@ -253,13 +246,7 @@ const AddressAutocomplete: React.FC<AddressAutocompleteProps> = ({
   const handleSelect = useCallback((result: AddressResult) => {
     const parsed = parseAddress(result);
     const addressText = parsed.fullAddress || result.place_name;
-    
-    console.log('AddressAutocomplete: handleSelect called', {
-      addressText,
-      parsed,
-      result: result.place_name
-    });
-    
+
     // Mark as internal update to prevent useEffect from overriding
     isInternalUpdateRef.current = true;
     

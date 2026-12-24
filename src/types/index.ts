@@ -327,7 +327,6 @@ export interface SearchFilters {
   specialties: string[];
   services: string[];
   rating: number;
-  availableToday: boolean;
   openNow: boolean;
 }
 

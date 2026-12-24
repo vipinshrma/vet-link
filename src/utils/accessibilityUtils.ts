@@ -10,7 +10,7 @@ import { Clinic, OpeningHours, Review, Veterinarian } from '../types';
  */
 export const getVetAccessibilityLabel = (vet: Veterinarian & { distance?: number }): string => {
   const parts = [
-    `Dr. ${vet.name}`,
+    `${vet.name}`,
     `${vet.experience} years experience`,
     `Rating ${vet.rating} out of 5 stars`,
     `${vet.reviewCount} reviews`,

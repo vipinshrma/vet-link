@@ -37,7 +37,6 @@ export const storeAuthData = async (user: User, token?: string): Promise<void> =
       await AsyncStorage.setItem(AUTH_TOKEN_KEY, token);
     }
     
-    console.log('Auth data stored successfully');
   } catch (error) {
     console.error('Failed to store auth data:', error);
     throw new Error('Failed to save login session');
@@ -82,7 +81,6 @@ export const getStoredAuthData = async (): Promise<StoredAuthData | null> => {
     const isExpired = Date.now() - authData.timestamp > thirtyDaysInMs;
     
     if (isExpired) {
-      console.log('Stored auth data has expired');
       await clearAuthData();
       return null;
     }
@@ -113,7 +111,6 @@ export const getStoredToken = async (): Promise<string | null> => {
 export const clearAuthData = async (): Promise<void> => {
   try {
     await AsyncStorage.multiRemove([AUTH_USER_KEY, AUTH_TOKEN_KEY]);
-    console.log('Auth data cleared successfully');
   } catch (error) {
     console.error('Failed to clear auth data:', error);
     throw new Error('Failed to clear login session');
@@ -135,7 +132,6 @@ export const updateStoredUser = async (user: User): Promise<void> => {
       };
       
       await AsyncStorage.setItem(AUTH_USER_KEY, JSON.stringify(updatedData));
-      console.log('User data updated successfully');
     }
   } catch (error) {
     console.error('Failed to update user data:', error);
@@ -169,7 +165,6 @@ export const hasValidSession = async (): Promise<boolean> => {
 export const setOnboardingCompleted = async (): Promise<void> => {
   try {
     await AsyncStorage.setItem(ONBOARDING_KEY, 'true');
-    console.log('Onboarding completion status stored');
   } catch (error) {
     console.error('Failed to store onboarding status:', error);
   }
@@ -194,7 +189,6 @@ export const hasCompletedOnboarding = async (): Promise<boolean> => {
 export const clearOnboardingStatus = async (): Promise<void> => {
   try {
     await AsyncStorage.removeItem(ONBOARDING_KEY);
-    console.log('Onboarding status cleared');
   } catch (error) {
     console.error('Failed to clear onboarding status:', error);
   }

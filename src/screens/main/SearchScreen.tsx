@@ -73,7 +73,6 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
       setUserLocation(location);
     } catch (error) {
       // Distance stays hidden when there is no fix; it is never invented.
-      console.log('Location unavailable, distances hidden');
     }
   };
 
@@ -114,23 +113,19 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
   const loadTopRatedVets = async () => {
     setTopRatedLoading(true);
     try {
-      console.log('Loading top-rated veterinarians from Supabase...');
       // Load top 3 vets with minimum 4.0 rating and at least 3 reviews for quality
       let vets = await supabaseVetService.getTopRatedVeterinarians(3, 4.0, 3);
       
       // If no results with strict filters, try with less strict filters
       if (vets.length === 0) {
-        console.log('No vets found with strict filters, trying with relaxed filters...');
         vets = await supabaseVetService.getTopRatedVeterinarians(3, 3.5, 1);
       }
       
       // If still no results, try without any filters (just top rated)
       if (vets.length === 0) {
-        console.log('No vets found with relaxed filters, trying without filters...');
         vets = await supabaseVetService.getTopRatedVeterinarians(3);
       }
       
-      console.log(`Loaded ${vets.length} top-rated veterinarians from Supabase database`);
       setTopRatedVets(vets);
     } catch (error) {
       console.error('Error loading top-rated veterinarians from Supabase:', error);
@@ -191,12 +186,9 @@ const SearchScreen: React.FC<SearchScreenProps> = () => {
 
     setLoading(true);
     try {
-      console.log('Searching veterinarians for query:', searchQuery);
       
       // Use Supabase search (uses client-side filtering for case-insensitive matching)
       const results = await supabaseVetService.searchVeterinarians(searchQuery);
-      
-      console.log(`Found ${results.length} veterinarians from Supabase database`);
 
       setSearchResults(results);
       setShowResults(true);

@@ -162,12 +162,6 @@ class VetService {
       finalVets = locationService.filterOpenVets(finalVets);
     }
 
-    if (filters.availableToday) {
-      finalVets = finalVets.filter(vet => 
-        vet.availableSlots.some(slot => slot.isAvailable)
-      );
-    }
-
     // Pagination
     const startIndex = (page - 1) * limit;
     const endIndex = startIndex + limit;

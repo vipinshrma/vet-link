@@ -43,12 +43,6 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
   const pet = petId ? pets.find(p => p.id === petId) || null : null;
   
   // Debug current pet state
-  console.log('🔧 [DEBUG] Current pet state:', {
-    petId,
-    hasPet: !!pet,
-    photoURL: pet?.photoURL,
-    petName: pet?.name
-  });
   
   // Form state
   const [formData, setFormData] = useState<PetForm>({
@@ -155,30 +149,22 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
     }
 
     try {
-      console.log('🔧 [DEBUG] Opening photo picker for pet:', petId);
       
       // Call the service method which will handle selection and upload
       // The loading state will be managed by a custom version
       const photoUrl = await petService.selectAndUploadPhotoWithCallback(petId, {
         onImageSelected: () => {
-          console.log('🔧 [DEBUG] Image selected, starting upload...');
           setIsUploadingPhoto(true);
         }
       });
-      
-      console.log('🔧 [DEBUG] Photo upload result:', photoUrl);
-      
+
       if (photoUrl) {
         // Refresh pet data from Redux store to get updated photo URL
         if (user?.id) {
-          console.log('🔧 [DEBUG] Refreshing user pets');
           await dispatch(fetchUserPets(user.id)).unwrap();
         }
         
-        console.log('🔧 [DEBUG] Photo upload completed successfully');
         Alert.alert('Success', 'Photo updated successfully!');
-      } else {
-        console.log('🔧 [DEBUG] No photo selected or upload cancelled');
       }
     } catch (error) {
       console.error('Error uploading photo:', error);

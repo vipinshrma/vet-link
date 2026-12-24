@@ -107,7 +107,6 @@ const LocationSearch: React.FC<LocationSearchProps> = ({ onSelect, value, onFocu
             }
 
             const apiUrl = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(text)}.json?${params.toString()}`;
-            console.log('🔍 [DEBUG] LocationSearch API URL:', apiUrl.replace(MAPBOX_TOKEN, 'TOKEN_HIDDEN'));
 
             const response = await fetch(apiUrl);
             
@@ -127,7 +126,6 @@ const LocationSearch: React.FC<LocationSearchProps> = ({ onSelect, value, onFocu
                 return 0;
             });
 
-            console.log('📍 [DEBUG] LocationSearch results:', sortedFeatures.length, 'found');
             setResults(sortedFeatures);
             
             // Scroll input into view when results appear

@@ -2,7 +2,7 @@ import Constants from 'expo-constants';
 import * as ImagePicker from 'expo-image-picker';
 import { supabase } from '../config/supabase';
 import { removePhoto, uploadPhoto } from './photoUpload';
-import { TimeSlot, Veterinarian } from '../types';
+import { Veterinarian } from '../types';
 import { getSpecialtyNamesForQuickFilter, specialtyMatchesQuickFilter } from '../utils/specialtyMapping';
 import { Database } from './supabaseTypes';
 import { PROFILE_COLUMNS } from './profileColumns';
@@ -23,61 +23,10 @@ type VeterinarianWithProfile = VeterinarianRow & {
 };
 
 export class SupabaseVetService {
-  // Generate mock time slots (in real app, this would come from the vet's schedule)
-  private generateTimeSlots(): TimeSlot[] {
-    const slots: TimeSlot[] = [];
-    let slotId = 1;
-
-    // Morning slots: 8:00 AM - 12:00 PM
-    for (let hour = 8; hour < 12; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        const startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        const endMinute = minute + 30;
-        const endHour = endMinute >= 60 ? hour + 1 : hour;
-        const adjustedEndMinute = endMinute >= 60 ? 0 : endMinute;
-        const endTime = `${endHour.toString().padStart(2, '0')}:${adjustedEndMinute.toString().padStart(2, '0')}`;
-        
-        slots.push({
-          id: `slot-${slotId++}`,
-          startTime,
-          endTime,
-          isAvailable: Math.random() > 0.3, // 70% chance of being available
-        });
-      }
-    }
-
-    // Afternoon slots: 1:00 PM - 6:00 PM
-    for (let hour = 13; hour < 18; hour++) {
-      for (let minute = 0; minute < 60; minute += 30) {
-        const startTime = `${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}`;
-        const endMinute = minute + 30;
-        const endHour = endMinute >= 60 ? hour + 1 : hour;
-        const adjustedEndMinute = endMinute >= 60 ? 0 : endMinute;
-        const endTime = `${endHour.toString().padStart(2, '0')}:${adjustedEndMinute.toString().padStart(2, '0')}`;
-        
-        slots.push({
-          id: `slot-${slotId++}`,
-          startTime,
-          endTime,
-          isAvailable: Math.random() > 0.3,
-        });
-      }
-    }
-
-    return slots;
-  }
-
   // Convert database row to app Veterinarian type
   private mapToVeterinarian(row: VeterinarianWithProfile): Veterinarian {
     // Ensure specialties is always an array
     const specialties = Array.isArray(row.specialties) ? row.specialties : (row.specialties ? [row.specialties] : []);
-    
-    console.log('🔄 [DEBUG] Mapping veterinarian:', {
-      id: row.id,
-      rawSpecialties: row.specialties,
-      processedSpecialties: specialties,
-      experience: row.experience,
-    });
 
     return {
       id: row.id,
@@ -90,7 +39,7 @@ export class SupabaseVetService {
       rating: row.rating ?? 0,
       reviewCount: row.review_count ?? 0,
       clinic_id: row.clinic_id || '',
-      availableSlots: this.generateTimeSlots(), // In real app, fetch from schedule table
+      availableSlots: [], // vets do not publish time slots; farm visits are on demand
       createdAt: row.created_at ?? '',
       updatedAt: row.updated_at ?? '',
     };
@@ -125,7 +74,6 @@ export class SupabaseVetService {
   // Get veterinarian by ID
   async getVeterinarianById(vetId: string): Promise<Veterinarian | null> {
     try {
-      console.log('🔍 [DEBUG] Fetching veterinarian by ID:', vetId);
       
       const { data, error } = await supabase
         .from('veterinarians')
@@ -146,7 +94,6 @@ export class SupabaseVetService {
 
       if (error) {
         if (error.code === 'PGRST116') {
-          console.log('⚠️ [WARN] Veterinarian not found:', vetId);
           return null; // Not found
         }
         console.error('❌ [ERROR] Error fetching veterinarian:', error);
@@ -154,21 +101,8 @@ export class SupabaseVetService {
       }
 
       const dbData = data as any;
-      console.log('📦 [DEBUG] Raw veterinarian data from DB:', {
-        id: dbData?.id,
-        specialties: dbData?.specialties,
-        experience: dbData?.experience,
-        clinic_id: dbData?.clinic_id,
-      });
 
       const mappedVet = this.mapToVeterinarian(data as any);
-      
-      console.log('✅ [DEBUG] Mapped veterinarian data:', {
-        id: mappedVet?.id,
-        name: mappedVet?.name,
-        specialties: mappedVet?.specialties,
-        experience: mappedVet?.experience,
-      });
 
       return mappedVet;
     } catch (error) {
@@ -236,12 +170,10 @@ export class SupabaseVetService {
         
         // If we got results, return them
         if (results.length > 0) {
-          console.log(`Found ${results.length} veterinarians for specialty "${specialty}" from Supabase`);
           return results;
         }
         
         // If no results from database query, try client-side filtering
-        console.log(`No results from database query for "${specialty}", trying client-side filtering`);
         return this.getVeterinariansBySpecialtyClientSide(specialty);
       }
       
@@ -265,7 +197,6 @@ export class SupabaseVetService {
       
       // If we got results, return them
       if (results.length > 0) {
-        console.log(`Found ${results.length} veterinarians for specialty "${specialty}" from Supabase`);
         return results;
       }
       
@@ -291,7 +222,6 @@ export class SupabaseVetService {
         )
       );
       
-      console.log(`Found ${filtered.length} veterinarians for "${quickFilterKey}" using client-side filtering`);
       return filtered;
     } catch (error) {
       console.error('Error in getVeterinariansBySpecialtyClientSide:', error);
@@ -343,12 +273,10 @@ export class SupabaseVetService {
       // Apply quality filters if provided
       if (minRating !== undefined && minRating > 0) {
         query = query.gte('rating', minRating);
-        console.log(`Filtering top-rated vets with minimum rating: ${minRating}`);
       }
 
       if (minReviews !== undefined && minReviews > 0) {
         query = query.gte('review_count', minReviews);
-        console.log(`Filtering top-rated vets with minimum reviews: ${minReviews}`);
       }
 
       // Order by rating (descending) and limit results
@@ -362,7 +290,6 @@ export class SupabaseVetService {
       }
 
       const results = (data || []).map(row => this.mapToVeterinarian(row));
-      console.log(`Found ${results.length} top-rated veterinarians from Supabase (rating >= ${minRating || 0}, reviews >= ${minReviews || 0})`);
       
       return results;
     } catch (error) {
@@ -584,10 +511,6 @@ export class SupabaseVetService {
     }
   ): Promise<void> {
     try {
-      console.log('🔧 [DEBUG] updateVeterinarianProfile called:', {
-        vetId,
-        vetData,
-      });
 
       const updateData: Partial<VeterinarianInsert> = {};
       
@@ -601,8 +524,6 @@ export class SupabaseVetService {
         updateData.clinic_id = vetData.clinic_id || null;
       }
 
-      console.log('🔧 [DEBUG] Update data prepared:', updateData);
-
       const { data, error } = await supabase
         .from('veterinarians')
         .update(updateData)
@@ -614,7 +535,6 @@ export class SupabaseVetService {
         throw new Error(`Failed to update veterinarian profile: ${error.message}`);
       }
 
-      console.log('✅ [SUCCESS] Veterinarian profile updated:', data);
     } catch (error) {
       console.error('❌ [ERROR] Error in updateVeterinarianProfile:', error);
       throw error;

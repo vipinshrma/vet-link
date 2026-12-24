@@ -77,7 +77,6 @@ const ProfileScreen: React.FC = () => {
               }
             }
           } catch (vetError) {
-            console.log('No vet profile found');
             setHasVetProfile(false);
             setHasClinicProfile(false);
             setHasSchedule(false);
@@ -100,6 +99,16 @@ const ProfileScreen: React.FC = () => {
       Alert.alert('Logout Failed', error.message || 'An error occurred during logout');
     }
   };
+
+  const confirmLogout = () =>
+    Alert.alert(
+      'Log out?',
+      isVeterinarian ? 'You go offline, and farmers cannot reach you until you sign in again.' : 'You can sign in again any time.',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Log out', style: 'destructive', onPress: handleLogout },
+      ]
+    );
 
   const handleVetProfileSetup = () => {
     if (user?.id) {
@@ -262,7 +271,6 @@ const ProfileScreen: React.FC = () => {
         </View>
       )}
 
-
       {/* My Practice Section - Only for veterinarians. Farm-visit vets edit their
           base area in Edit Professional Profile, so without booking rows the
           section would only repeat that link. */}
@@ -383,16 +391,18 @@ const ProfileScreen: React.FC = () => {
             </TouchableOpacity>
           )}
 
-          <TouchableOpacity
-            onPress={() => navigation.navigate('Notifications')}
-            className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
-          >
-            <View className="flex-row items-center">
-              <Ionicons name="notifications" size={18} color="#6b7280" />
-              <Text className="text-gray-800 ml-3 font-medium">Notifications</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color="#6b7280" />
-          </TouchableOpacity>
+          {FEATURES.notificationSettings && (
+            <TouchableOpacity
+              onPress={() => navigation.navigate('Notifications')}
+              className="flex-row items-center justify-between p-4 bg-gray-50 rounded-lg"
+            >
+              <View className="flex-row items-center">
+                <Ionicons name="notifications" size={18} color="#6b7280" />
+                <Text className="text-gray-800 ml-3 font-medium">Notifications</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={18} color="#6b7280" />
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity
             onPress={() => navigation.navigate('Privacy')}
@@ -443,7 +453,7 @@ const ProfileScreen: React.FC = () => {
       <View className="mx-4 mt-6 mb-8">
         <TouchableOpacity
           className="bg-red-500 py-4 rounded-lg flex-row items-center justify-center"
-          onPress={handleLogout}
+          onPress={confirmLogout}
         >
           <Ionicons name="log-out" size={20} color="white" />
           <Text className="text-white font-semibold ml-2">Logout</Text>

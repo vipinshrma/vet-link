@@ -22,10 +22,8 @@ const PrivacyScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [profileVisibility, setProfileVisibility] = useState(true);
-  const [dataSharing, setDataSharing] = useState(false);
   const [locationSharing, setLocationSharing] = useState(true);
-  const [searchVisible, setSearchVisible] = useState(true);
+  const [isVet, setIsVet] = useState(false);
   const [userId, setUserId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -47,7 +45,7 @@ const PrivacyScreen: React.FC = () => {
 
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('privacy_profile_visible, privacy_data_sharing, privacy_location_sharing, privacy_search_visible')
+        .select('privacy_location_sharing, user_type')
         .eq('id', user.id)
         .single();
 
@@ -57,10 +55,8 @@ const PrivacyScreen: React.FC = () => {
         return;
       }
 
-      setProfileVisibility(profile.privacy_profile_visible ?? true);
-      setDataSharing(profile.privacy_data_sharing ?? false);
+      setIsVet(profile.user_type === 'veterinarian');
       setLocationSharing(profile.privacy_location_sharing ?? true);
-      setSearchVisible(profile.privacy_search_visible ?? true);
     } catch (error) {
       console.error('Error loading privacy settings:', error);
     } finally {
@@ -142,80 +138,32 @@ const PrivacyScreen: React.FC = () => {
       </View>
 
       <ScrollView className="flex-1">
-        {/* Privacy Settings */}
-        <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
-          <Text className="text-lg font-semibold text-gray-900 mb-4">Privacy Settings</Text>
+        {/* The map only shows vets, so farmers have nothing to set here. */}
+        {isVet && (
+          <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
+            <Text className="text-lg font-semibold text-gray-900 mb-4">Privacy Settings</Text>
 
-          <View className="gap-4">
-            <View className="flex-row items-center justify-between py-3 border-b border-gray-100">
-              <View className="flex-1">
-                <Text className="text-base font-medium text-gray-900">Profile Visibility</Text>
-                <Text className="text-sm text-gray-600 mt-1">Make your profile visible to other users</Text>
+            <View className="gap-4">
+              <View className="flex-row items-center justify-between py-3">
+                <View className="flex-1">
+                  <Text className="text-base font-medium text-gray-900">Show me on the map</Text>
+                  <Text className="text-sm text-gray-600 mt-1">Farmers see your clinic, or the rough area you work in</Text>
+                </View>
+                <Switch
+                  value={locationSharing}
+                  onValueChange={(value) => {
+                    setLocationSharing(value);
+                    handlePrivacySettingChange('privacy_location_sharing', value);
+                  }}
+                  disabled={saving}
+                  trackColor={{ false: '#d1d5db', true: '#3b82f6' }}
+                  thumbColor="#ffffff"
+                />
               </View>
-              <Switch
-                value={profileVisibility}
-                onValueChange={(value) => {
-                  setProfileVisibility(value);
-                  handlePrivacySettingChange('privacy_profile_visible', value);
-                }}
-                disabled={saving}
-                trackColor={{ false: '#d1d5db', true: '#3b82f6' }}
-                thumbColor="#ffffff"
-              />
-            </View>
 
-            <View className="flex-row items-center justify-between py-3 border-b border-gray-100">
-              <View className="flex-1">
-                <Text className="text-base font-medium text-gray-900">Data Sharing</Text>
-                <Text className="text-sm text-gray-600 mt-1">Allow data sharing for analytics</Text>
-              </View>
-              <Switch
-                value={dataSharing}
-                onValueChange={(value) => {
-                  setDataSharing(value);
-                  handlePrivacySettingChange('privacy_data_sharing', value);
-                }}
-                disabled={saving}
-                trackColor={{ false: '#d1d5db', true: '#3b82f6' }}
-                thumbColor="#ffffff"
-              />
-            </View>
-
-            <View className="flex-row items-center justify-between py-3 border-b border-gray-100">
-              <View className="flex-1">
-                <Text className="text-base font-medium text-gray-900">Location Sharing</Text>
-                <Text className="text-sm text-gray-600 mt-1">Allow location sharing for nearby services</Text>
-              </View>
-              <Switch
-                value={locationSharing}
-                onValueChange={(value) => {
-                  setLocationSharing(value);
-                  handlePrivacySettingChange('privacy_location_sharing', value);
-                }}
-                disabled={saving}
-                trackColor={{ false: '#d1d5db', true: '#3b82f6' }}
-                thumbColor="#ffffff"
-              />
-            </View>
-
-            <View className="flex-row items-center justify-between py-3">
-              <View className="flex-1">
-                <Text className="text-base font-medium text-gray-900">Search Visibility</Text>
-                <Text className="text-sm text-gray-600 mt-1">Make your profile searchable by other users</Text>
-              </View>
-              <Switch
-                value={searchVisible}
-                onValueChange={(value) => {
-                  setSearchVisible(value);
-                  handlePrivacySettingChange('privacy_search_visible', value);
-                }}
-                disabled={saving}
-                trackColor={{ false: '#d1d5db', true: '#3b82f6' }}
-                thumbColor="#ffffff"
-              />
             </View>
           </View>
-        </View>
+        )}
 
         {/* Security Settings */}
         <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
@@ -223,22 +171,11 @@ const PrivacyScreen: React.FC = () => {
 
           <TouchableOpacity
             onPress={handleChangePassword}
-            className="flex-row items-center justify-between py-3 border-b border-gray-100"
+            className="flex-row items-center justify-between py-3"
           >
             <View className="flex-row items-center">
               <Ionicons name="lock-closed" size={20} color="#6b7280" />
               <Text className="text-base font-medium text-gray-900 ml-3">Change Password</Text>
-            </View>
-            <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            onPress={() => Alert.alert('Two-Factor Authentication', 'Feature coming soon')}
-            className="flex-row items-center justify-between py-3"
-          >
-            <View className="flex-row items-center">
-              <Ionicons name="shield-checkmark" size={20} color="#6b7280" />
-              <Text className="text-base font-medium text-gray-900 ml-3">Two-Factor Authentication</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9ca3af" />
           </TouchableOpacity>

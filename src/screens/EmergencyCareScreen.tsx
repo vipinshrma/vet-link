@@ -49,7 +49,6 @@ const EmergencyCareScreen: React.FC = () => {
         const location = await locationService.getCurrentLocation();
         userLocationCoords = location.coordinates;
         setUserLocation(location);
-        console.log('User location obtained:', userLocationCoords);
       } catch (locationError: any) {
         console.warn('Location not available, showing all emergency clinics:', locationError);
         // Continue without location - will show all clinics
@@ -67,7 +66,6 @@ const EmergencyCareScreen: React.FC = () => {
           
           // If no results, try expanding radius
           if (clinics.length === 0) {
-            console.log('No clinics found within 25km, trying 50km radius...');
             clinics = await supabaseClinicService.getNearestEmergencyClinics(
               userLocationCoords.latitude,
               userLocationCoords.longitude,
@@ -76,7 +74,6 @@ const EmergencyCareScreen: React.FC = () => {
           }
           
           setEmergencyClinics(clinics);
-          console.log(`Loaded ${clinics.length} emergency clinics from Supabase`);
         } catch (clinicError) {
           console.error('Error loading emergency clinics:', clinicError);
           // Fallback to all emergency clinics
@@ -97,7 +94,6 @@ const EmergencyCareScreen: React.FC = () => {
           isOpen24Hours: false,
           isCurrentlyOpen: locationService.isClinicOpen(c)
         })));
-        console.log('Loaded all emergency clinics (no location available)');
       }
 
       // Step 3: Get emergency veterinarians from Supabase
@@ -128,7 +124,6 @@ const EmergencyCareScreen: React.FC = () => {
           setEmergencyVets(vets);
         }
         
-        console.log(`Loaded ${vets.length} emergency veterinarians from Supabase`);
       } catch (vetError) {
         console.error('Error loading emergency veterinarians:', vetError);
         setEmergencyVets([]);

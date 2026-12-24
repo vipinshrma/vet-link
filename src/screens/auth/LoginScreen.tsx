@@ -61,7 +61,6 @@ const LoginScreen: React.FC = () => {
     try {
       await dispatch(loginUser(formData)).unwrap();
     } catch (error: any) {
-      console.log("error",error)
       Alert.alert('Login Failed', error || 'An error occurred during login');
     } finally {
       setLoading(false);

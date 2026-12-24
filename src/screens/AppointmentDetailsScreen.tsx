@@ -38,7 +38,7 @@ const VetAvatar: React.FC<{ photoURL?: string | null; name?: string }> = ({ phot
           style={{ position: 'absolute', top: 0, left: 0, width: 40, height: 40 }}
           resizeMode="cover"
           onError={() => setFailed(true)}
-          accessibilityLabel={name ? `Dr. ${name} photo` : 'Veterinarian photo'}
+          accessibilityLabel={name ? `${name} photo` : 'Veterinarian photo'}
         />
       ) : null}
     </View>
@@ -431,7 +431,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
               <VetAvatar photoURL={appointment.veterinarian?.photoURL} name={appointment.veterinarian?.name} />
               <View className="flex-1">
                 <Text className="text-gray-900 font-semibold">
-                  {appointment.veterinarian ? `Dr. ${appointment.veterinarian.name}` : 'Veterinarian'}
+                  {appointment.veterinarian ? `${appointment.veterinarian.name}` : 'Veterinarian'}
                 </Text>
                 <Text className="text-gray-600 text-sm leading-6">
                   {appointment.veterinarian?.specialties?.[0] || 'General Practice'}
@@ -651,7 +651,7 @@ const AppointmentDetailsScreen: React.FC<Props> = ({ route }) => {
           <View className="flex-1">
             {appointment.veterinarian ? (
               <>
-                <Text className="text-gray-900 font-medium">Dr. {appointment.veterinarian.name}</Text>
+                <Text className="text-gray-900 font-medium">{appointment.veterinarian.name}</Text>
                 <Text className="text-gray-600 leading-7">{appointment.veterinarian.specialties?.[0] || 'General Practice'}</Text>
               </>
             ) : (

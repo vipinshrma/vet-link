@@ -16,9 +16,7 @@ const createUserProfile = async (userId: string, email: string, name: string, ph
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
   };
-  
-  console.log("🔧 [DEBUG] Creating profile with data:", profileData);
-  
+
   const { error, data } = await supabase
     .from('profiles')
     .insert(profileData)
@@ -30,7 +28,6 @@ const createUserProfile = async (userId: string, email: string, name: string, ph
     throw new Error(`Profile creation failed: ${error.message}`);
   }
   
-  console.log("🔧 [DEBUG] Profile created successfully:", data);
   return data;
 };
 
@@ -44,9 +41,7 @@ export const createVeterinarianProfile = async (userId: string) => {
     review_count: 0, // Will be updated as reviews come in
     clinic_id: null, // No clinic initially, can be assigned later
   };
-  
-  console.log("🔧 [DEBUG] Creating veterinarian profile with data:", veterinarianData);
-  
+
   const { error, data } = await supabase
     .from('veterinarians')
     .insert(veterinarianData)
@@ -58,7 +53,6 @@ export const createVeterinarianProfile = async (userId: string) => {
     throw new Error(`Veterinarian profile creation failed: ${error.message}`);
   }
   
-  console.log("🔧 [DEBUG] Veterinarian profile created successfully:", data);
   return data;
 };
 
@@ -78,7 +72,6 @@ export const ensureUserProfile = async (userId: string, email: string, name: str
     }
 
     if (existingProfile) {
-      console.log("🔧 [DEBUG] Profile already exists for user:", userId);
       
       // If user is a veterinarian, also ensure veterinarian profile exists
       if (userType === 'veterinarian') {
@@ -90,7 +83,6 @@ export const ensureUserProfile = async (userId: string, email: string, name: str
 
         if (vetCheckError && vetCheckError.code === 'PGRST116') {
           // Veterinarian profile doesn't exist, create it
-          console.log("🔧 [DEBUG] Veterinarian profile doesn't exist, creating it");
           try {
             await createVeterinarianProfile(userId);
           } catch (vetError) {
@@ -103,7 +95,6 @@ export const ensureUserProfile = async (userId: string, email: string, name: str
     }
 
     // Profile doesn't exist, create it
-    console.log("🔧 [DEBUG] Profile doesn't exist, creating new profile for user:", userId);
     const profile = await createUserProfile(userId, email, name, phone, userType);
     
     // If user is a veterinarian, also create veterinarian profile

@@ -45,7 +45,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     specialties: [],
     services: [],
     rating: 0,
-    availableToday: false,
     openNow: false,
   });
 
@@ -135,12 +134,10 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
 
   const requestLocationPermission = async () => {
     try {
-      // console.log('🗺️ Starting location permission request...');
       setLoading(true);
       
       // Check if permission already granted
       const hasPermission = await locationService.hasLocationPermission();
-      // console.log('📍 Has location permission:', hasPermission);
       
       if (hasPermission) {
         // Permission is already granted, so a failure here is a bad fix (the
@@ -151,7 +148,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
           setUserLocation(location);
           setLocationPermissionGranted(true);
         } catch (locationError) {
-          console.log('Location fix failed with permission granted; distances hidden');
           setLocationPermissionGranted(false);
         }
         return;
@@ -163,7 +159,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
         const location = await locationService.getCurrentLocation();
         setUserLocation(location);
         setLocationPermissionGranted(true);
-        // console.log('Location permission granted and location obtained:', location);
       } else {
         setLocationPermissionGranted(false);
         Alert.alert(
@@ -173,7 +168,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
             { text: 'Cancel', style: 'cancel' },
             { text: 'Settings', onPress: () => {
               // In a real app, you might want to open device settings
-              console.log('Open device settings for location permission');
             }}
           ]
         );
@@ -236,13 +230,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     // Rating filter
     if (filters.rating > 0) {
       filtered = filtered.filter(vet => vet.rating >= filters.rating);
-    }
-
-    // Available today filter
-    if (filters.availableToday) {
-      filtered = filtered.filter(vet =>
-        vet.availableSlots.some(slot => slot.isAvailable)
-      );
     }
 
     // Apply proximity filtering if location is available and radius filter is set
@@ -313,8 +300,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
       specialties: [],
       services: [],
       rating: 0,
-      availableToday: false,
-      openNow: false,
+        openNow: false,
     });
   };
 
@@ -322,7 +308,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     let count = 0;
     if (filters.specialties.length > 0) count++;
     if (filters.rating > 0) count++;
-    if (filters.availableToday) count++;
     if (filters.openNow) count++;
     if (userLocation && filters.radius < 25) count++; // Count radius as active filter if changed from default
     return count;
@@ -517,7 +502,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
         </View>
 
         {/* Active Filters */}
-        {(filters.specialties.length > 0 || filters.rating > 0 || filters.availableToday || (userLocation && filters.radius < 25)) && (
+        {(filters.specialties.length > 0 || filters.rating > 0 || (userLocation && filters.radius < 25)) && (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-3">
             <View className="flex-row">
               {userLocation && filters.radius < 25 && (
@@ -533,11 +518,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
               {filters.rating > 0 && (
                 <View className="bg-yellow-100 px-3 py-1 rounded-full mr-2">
                   <Text className="text-yellow-800 text-sm">{filters.rating}+ stars</Text>
-                </View>
-              )}
-              {filters.availableToday && (
-                <View className="bg-green-100 px-3 py-1 rounded-full mr-2">
-                  <Text className="text-green-800 text-sm">Available Today</Text>
                 </View>
               )}
             </View>
@@ -685,32 +665,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
               </View>
             )}
 
-            {/* Availability */}
-            <View className="mb-6">
-              <Text className="text-lg font-semibold text-gray-900 mb-3">Availability</Text>
-              <TouchableOpacity
-                onPress={() => setFilters(prev => ({ 
-                  ...prev, 
-                  availableToday: !prev.availableToday 
-                }))}
-                className={`p-4 rounded-lg border flex-row items-center justify-between ${
-                  filters.availableToday
-                    ? 'bg-green-50 border-green-300'
-                    : 'bg-white border-gray-300'
-                }`}
-              >
-                <Text className="text-gray-700">Available Today</Text>
-                <View className={`w-6 h-6 rounded-full border-2 ${
-                  filters.availableToday
-                    ? 'bg-green-600 border-green-600'
-                    : 'border-gray-300'
-                }`}>
-                  {filters.availableToday && (
-                    <Ionicons name="checkmark" size={14} color="white" />
-                  )}
-                </View>
-              </TouchableOpacity>
-            </View>
           </ScrollView>
 
           {/* Apply Button */}

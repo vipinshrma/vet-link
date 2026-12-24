@@ -11,7 +11,6 @@ export interface SearchFilters {
   minRating?: number;
   maxDistance?: number;
   minExperience?: number;
-  availableToday?: boolean;
   emergencyOnly?: boolean;
   location?: {
     latitude: number;
@@ -34,7 +33,6 @@ export class SupabaseSearchService {
     offset: number = 0
   ): Promise<SearchResult> {
     try {
-      console.log('Executing advanced search with filters:', filters);
 
       let query = supabase
         .from('veterinarians')

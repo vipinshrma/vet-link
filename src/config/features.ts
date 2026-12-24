@@ -8,13 +8,17 @@
  * - clinicBooking: clinic appointment booking. Needs vets to publish time
  *   slots; none exist yet, so booking always dead-ends. Farmers use service
  *   requests instead.
+ * - notificationSettings: the Notifications screen. Needs push or email
+ *   notifications; until something sends them, its switches do nothing.
  */
 export const FEATURES: {
   readonly petHealthRecords: boolean;
   readonly clinicManagers: boolean;
   readonly clinicBooking: boolean;
+  readonly notificationSettings: boolean;
 } = {
   petHealthRecords: false,
   clinicManagers: false,
   clinicBooking: false,
+  notificationSettings: false,
 };

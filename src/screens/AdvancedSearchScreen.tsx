@@ -36,7 +36,6 @@ const AdvancedSearchScreen: React.FC = () => {
     maxDistance: 25,
     minExperience: 0,
     emergencyOnly: false,
-    availableToday: false,
   });
 
   // UI state
@@ -75,7 +74,6 @@ const AdvancedSearchScreen: React.FC = () => {
       setUserLocation(await locationService.getCurrentLocation());
     } catch {
       // Distance stays hidden when there is no fix; it is never invented.
-      console.log('Location unavailable, distances hidden');
     }
   };
 
@@ -118,10 +116,8 @@ const AdvancedSearchScreen: React.FC = () => {
     setShowSuggestions(false);
     
     try {
-      console.log('Executing advanced search with filters:', filters);
       const result = await supabaseSearchService.searchVeterinarians(filters, 50, 0);
       
-      console.log(`Found ${result.veterinarians.length} veterinarians`);
       setSearchResults(result.veterinarians);
       setShowResults(true);
     } catch (error) {
@@ -140,7 +136,6 @@ const AdvancedSearchScreen: React.FC = () => {
       maxDistance: 25,
       minExperience: 0,
       emergencyOnly: false,
-      availableToday: false,
     });
     setSearchResults([]);
     setShowResults(false);
@@ -369,19 +364,6 @@ const AdvancedSearchScreen: React.FC = () => {
               onValueChange={(value) => setFilters(prev => ({ ...prev, emergencyOnly: value }))}
               trackColor={{ false: '#e5e7eb', true: '#3b82f6' }}
               thumbColor={filters.emergencyOnly ? '#ffffff' : '#f3f4f6'}
-            />
-          </View>
-
-          <View className="flex-row items-center justify-between py-4">
-            <View className="flex-1 mr-4">
-              <Text className="text-gray-900 font-semibold mb-1">Available Today</Text>
-              <Text className="text-sm text-gray-500">Show only vets available today</Text>
-            </View>
-            <Switch
-              value={filters.availableToday}
-              onValueChange={(value) => setFilters(prev => ({ ...prev, availableToday: value }))}
-              trackColor={{ false: '#e5e7eb', true: '#3b82f6' }}
-              thumbColor={filters.availableToday ? '#ffffff' : '#f3f4f6'}
             />
           </View>
         </View>

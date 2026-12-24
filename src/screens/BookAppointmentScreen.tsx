@@ -57,8 +57,6 @@ const BookAppointmentScreen: React.FC<Props> = ({ route }) => {
   const [availableTimeSlots, setAvailableTimeSlots] = useState<TimeSlot[]>([]);
   const [loadingSlots, setLoadingSlots] = useState(false);
 
-  console.log("veterinarian",veterinarian)
-
   useEffect(() => {
     loadData();
   }, []);
@@ -79,8 +77,6 @@ const BookAppointmentScreen: React.FC<Props> = ({ route }) => {
         supabaseClinicService.getClinicById(clinicId),
         supabasePetService.getUserPets(user.id), // Use Supabase pet service
       ]);
-
-
 
       setVeterinarian(vetData);
       setClinic(clinicData);
@@ -292,8 +288,6 @@ const BookAppointmentScreen: React.FC<Props> = ({ route }) => {
         return;
       }
 
-      
-
       // Create the appointment
       const appointmentData = {
         pet_id: selectedPet.id,
@@ -306,13 +300,12 @@ const BookAppointmentScreen: React.FC<Props> = ({ route }) => {
         start_time: selectedTimeSlot.startTime,
         end_time: selectedTimeSlot.endTime,
       };
-      console.log("appointmentData",appointmentData)
 
       const newAppointment = await supabaseAppointmentService.createAppointment(appointmentData);
       
       Alert.alert(
         'Appointment Booked!',
-        `Your appointment has been confirmed for ${selectedDate.toLocaleDateString()} at ${selectedTimeSlot.startTime} with Dr. ${veterinarian.name}.\n\nAppointment ID: ${newAppointment.id}`,
+        `Your appointment has been confirmed for ${selectedDate.toLocaleDateString()} at ${selectedTimeSlot.startTime} with ${veterinarian.name}.\n\nAppointment ID: ${newAppointment.id}`,
         [
           {
             text: 'View Appointments',
@@ -619,7 +612,7 @@ const BookAppointmentScreen: React.FC<Props> = ({ route }) => {
 
         <View style={styles.confirmSection}>
           <Text style={styles.confirmLabel}>Veterinarian</Text>
-          <Text style={styles.confirmValue}>Dr. {veterinarian?.name}</Text>
+          <Text style={styles.confirmValue}>{veterinarian?.name}</Text>
         </View>
 
         <View style={styles.confirmSection}>

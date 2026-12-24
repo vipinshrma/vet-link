@@ -63,8 +63,6 @@ interface ClinicFormData {
   longitude: string | number
 }
 
-
-
 const MyClinicProfileScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const user = useSelector((state: RootState) => state.auth.user);
@@ -105,7 +103,6 @@ const MyClinicProfileScreen: React.FC = () => {
     longitude: '',
   });
 
-
   const [phoneError, setPhoneError] = useState<string | null>(null);
 
   const [activeTab, setActiveTab] = useState<'info' | 'hours' | 'services'>('info');
@@ -133,7 +130,6 @@ const MyClinicProfileScreen: React.FC = () => {
     'Ultrasound'
   ];
 
-
   // Ways people pay in Nepal. Older rows may hold US keys (credit-card,
   // check, care-credit); those are simply not shown.
   const paymentOptions = [
@@ -154,13 +150,10 @@ const MyClinicProfileScreen: React.FC = () => {
     if (!user?.id) return;
 
     try {
-      console.log('Starting to load clinic data for user:', user.id);
       setLoading(true);
 
       // Get veterinarian's clinic
       const vetClinic = await supabaseClinicService.getVeterinarianClinic(user.id);
-    
-
 
       if (vetClinic) {
         setClinic(vetClinic);
@@ -198,12 +191,9 @@ const MyClinicProfileScreen: React.FC = () => {
       // Don't show alert for every error, just log it
       // Alert.alert('Error', 'Failed to load clinic information');
     } finally {
-      console.log('Finished loading clinic data, setting loading to false');
       setLoading(false);
     }
   };
-
-  console.log("forms",formData)
 
   const handleCreateClinic = async () => {
     // Validation
@@ -369,8 +359,6 @@ const MyClinicProfileScreen: React.FC = () => {
         : [...prev.services, service]
     }));
   };
-
-
 
   const togglePaymentMethod = (method: string) => {
     setFormData(prev => ({
@@ -575,7 +563,6 @@ const MyClinicProfileScreen: React.FC = () => {
                   editable={true}
                   onChangeText={(text) => setFormData(prev => ({ ...prev, longitude: text }))}
 
-                  
                 />
               </View>
             </View>
@@ -692,7 +679,6 @@ const MyClinicProfileScreen: React.FC = () => {
         const capitalizedDay = day.charAt(0).toUpperCase() + day.slice(1);
 
         // Debug: Log the day data to see what's missing
-        // console.log(`${capitalizedDay} data:`, JSON.stringify(dayData, null, 2));
 
         return (
           <View key={day} className="flex-row items-center justify-between py-3 border-b border-gray-100">

@@ -25,7 +25,6 @@ const initialState: AuthState = {
   isResettingPassword: false,
 };
 
-
 // Async thunks
 export const loginUser = createAsyncThunk(
   'auth/login',
@@ -118,7 +117,6 @@ export const initializeAuth = createAsyncThunk(
       const currentUser = await getCurrentUser();
       
       if (currentUser) {
-        console.log('Restored user session from Supabase:', currentUser.email);
         // Store/update user data in AsyncStorage
         await storeAuthData(currentUser);
         return currentUser;
@@ -128,11 +126,9 @@ export const initializeAuth = createAsyncThunk(
       const storedAuthData = await getStoredAuthData();
       
       if (storedAuthData && storedAuthData.user) {
-        console.log('Restored user session from storage:', storedAuthData.user.email);
         return storedAuthData.user;
       }
       
-      console.log('No auth session found');
       return null;
     } catch (error: any) {
       console.error('Failed to initialize auth:', error);
