@@ -16,7 +16,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import { supabase } from '../config/supabase';
-import { securityActivityService } from '../services/securityActivityService';
+import { removeAllMyPhotos } from '../services/photoUpload';
 import { AppDispatch } from '../store';
 import { logoutUser } from '../store/slices/authSlice';
 import { RootStackParamList } from '../types';
@@ -27,171 +27,71 @@ const DeleteAccountScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
   const dispatch = useDispatch<AppDispatch>();
   const [password, setPassword] = useState('');
-  const [reason, setReason] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [step, setStep] = useState<'confirm' | 'password' | 'reason'>('confirm');
+  const [step, setStep] = useState<'confirm' | 'password'>('confirm');
 
-  const handleDeactivateAccount = async () => {
-    if (step === 'confirm') {
-      setStep('password');
-      return;
-    }
-
-    if (step === 'password' && !password.trim()) {
-      Alert.alert('Error', 'Please enter your password to confirm');
-      return;
-    }
-
+  /** Runs one account action after checking the password, then signs out. */
+  const closeAccount = async (action: () => Promise<void>, title: string, message: string) => {
+    setLoading(true);
     try {
-      setLoading(true);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user?.email) throw new Error('Please sign in again.');
 
-      // Get current user
-      const { data: { user }, error: userError } = await supabase.auth.getUser();
-      
-      if (userError || !user || !user.email) {
-        Alert.alert('Error', 'Failed to get user information');
-        return;
-      }
+      const { error: passwordError } = await supabase.auth.signInWithPassword({ email: user.email, password });
+      if (passwordError) throw new Error('Password is incorrect.');
 
-      // Verify password
-      const { error: verifyError } = await supabase.auth.signInWithPassword({
-        email: user.email,
-        password: password,
-      });
-
-      if (verifyError) {
-        Alert.alert('Error', 'Password is incorrect');
-        return;
-      }
-
-      // Soft delete: Deactivate account
-      const { error: deactivateError } = await supabase
-        .from('profiles')
-        .update({
-          account_deactivated: true,
-          account_deactivated_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', user.id);
-
-      if (deactivateError) {
-        Alert.alert('Error', 'Failed to deactivate account');
-        return;
-      }
-
-      // Log security activity
-      await securityActivityService.logActivity(user.id, 'account_deactivated', {
-        reason: reason || 'No reason provided',
-      });
-
-      // Sign out
-      await supabase.auth.signOut();
+      await action();
       await dispatch(logoutUser()).unwrap();
-
-      Alert.alert(
-        'Account Deactivated',
-        'Your account has been deactivated. You can reactivate it within 30 days by logging in again.',
-        [
-          {
-            text: 'OK',
-            onPress: () => {
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'Auth' }],
-              });
-            },
-          },
-        ]
-      );
+      Alert.alert(title, message);
     } catch (error: any) {
-      console.error('Error deactivating account:', error);
-      Alert.alert('Error', error.message || 'Failed to deactivate account');
+      const text = typeof error === 'string' ? error : error?.message ?? '';
+      Alert.alert(
+        'Not finished',
+        text.includes('open_visit')
+          ? 'You have an open request or visit. Finish or cancel it first.'
+          : text || 'Please try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
-  const handleHardDelete = async () => {
+  const run = async (name: 'deactivate_my_account' | 'delete_my_account') => {
+    const { error } = await (supabase.rpc as any)(name);
+    if (error) throw error;
+  };
+
+  const handleDeactivateAccount = () =>
+    closeAccount(
+      () => run('deactivate_my_account'),
+      'Account deactivated',
+      'Other people can no longer see you. Sign in again any time to come back.'
+    );
+
+  const handleHardDelete = () =>
     Alert.alert(
-      'Permanent Deletion',
-      'This will permanently delete your account and all associated data. This action CANNOT be undone. Are you absolutely sure?',
+      'Delete for good?',
+      'Your account, animals and photos will be deleted. This cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete Permanently',
+          text: 'Delete for good',
           style: 'destructive',
-          onPress: async () => {
-            try {
-              setLoading(true);
-              const { data: { user }, error: userError } = await supabase.auth.getUser();
-              
-              if (userError || !user) {
-                Alert.alert('Error', 'Failed to get user information');
-                return;
-              }
-
-              // Verify password
-              const { error: verifyError } = await supabase.auth.signInWithPassword({
-                email: user.email!,
-                password: password,
-              });
-
-              if (verifyError) {
-                Alert.alert('Error', 'Password is incorrect');
-                return;
-              }
-
-              // Log security activity before deletion
-              await securityActivityService.logActivity(user.id, 'account_deleted', {
-                reason: reason || 'No reason provided',
-              });
-
-              // Note: Client SDK doesn't have admin.deleteUser
-              // For now, we'll deactivate the account and sign out
-              // Actual deletion should be done via backend/admin function
-              // or user can request deletion through support
-              
-              // Mark account as deleted in profiles table
-              await supabase
-                .from('profiles')
-                .update({
-                  account_deactivated: true,
-                  account_deactivated_at: new Date().toISOString(),
-                  updated_at: new Date().toISOString(),
-                })
-                .eq('id', user.id);
-
-              // Sign out
-              await supabase.auth.signOut();
-              await dispatch(logoutUser()).unwrap();
-
-              Alert.alert(
-                'Account Deleted',
-                'Your account has been permanently deleted.',
-                [
-                  {
-                    text: 'OK',
-                    onPress: () => {
-                      navigation.reset({
-                        index: 0,
-                        routes: [{ name: 'Auth' }],
-                      });
-                    },
-                  },
-                ]
-              );
-            } catch (error: any) {
-              console.error('Error deleting account:', error);
-              Alert.alert('Error', error.message || 'Failed to delete account');
-            } finally {
-              setLoading(false);
-            }
-          },
+          onPress: () =>
+            closeAccount(
+              async () => {
+                // Hides the account and refuses if a visit is open, before any photo goes.
+                await run('deactivate_my_account');
+                await removeAllMyPhotos();
+                await run('delete_my_account');
+              },
+              'Account deleted',
+              'Your account has been deleted.'
+            ),
         },
       ]
     );
-  };
 
   if (step === 'confirm') {
     return (
@@ -222,7 +122,7 @@ const DeleteAccountScreen: React.FC = () => {
                 Delete Your Account?
               </Text>
               <Text className="text-sm text-gray-600 text-center">
-                This action will affect your account and data
+                You can also hide your account and come back later
               </Text>
             </View>
 
@@ -232,19 +132,19 @@ const DeleteAccountScreen: React.FC = () => {
                 <View className="flex-row items-start">
                   <Ionicons name="close-circle" size={16} color="#ef4444" className="mt-1" />
                   <Text className="text-sm text-red-800 ml-2 flex-1">
-                    Your profile and all personal information will be removed
+                    Your name, phone, photos and sign-in are deleted
                   </Text>
                 </View>
                 <View className="flex-row items-start">
                   <Ionicons name="close-circle" size={16} color="#ef4444" className="mt-1" />
                   <Text className="text-sm text-red-800 ml-2 flex-1">
-                    All your pets' records will be deleted
+                    Your animals are deleted
                   </Text>
                 </View>
                 <View className="flex-row items-start">
                   <Ionicons name="close-circle" size={16} color="#ef4444" className="mt-1" />
                   <Text className="text-sm text-red-800 ml-2 flex-1">
-                    Your appointment history will be removed
+                    Past visits stay for the other person, without your name
                   </Text>
                 </View>
                 <View className="flex-row items-start">
@@ -258,7 +158,7 @@ const DeleteAccountScreen: React.FC = () => {
 
             <View className="gap-3">
               <TouchableOpacity
-                onPress={handleDeactivateAccount}
+                onPress={() => setStep('password')}
                 disabled={loading}
                 className="bg-red-500 py-4 rounded-lg flex-row items-center justify-center"
               >
@@ -273,7 +173,7 @@ const DeleteAccountScreen: React.FC = () => {
               </TouchableOpacity>
 
               <Text className="text-xs text-gray-500 text-center">
-                Deactivation allows you to reactivate within 30 days
+                Deactivating hides you. Sign in again any time to come back.
               </Text>
 
               <TouchableOpacity
@@ -298,7 +198,7 @@ const DeleteAccountScreen: React.FC = () => {
         <TouchableOpacity onPress={() => setStep('confirm')} className="mr-4">
           <Ionicons name="arrow-back" size={24} color="#374151" />
         </TouchableOpacity>
-        <Text className="text-lg font-semibold text-gray-900">Confirm Deletion</Text>
+        <Text className="text-lg font-semibold text-gray-900">Confirm it is you</Text>
       </View>
 
       <KeyboardAvoidingView
@@ -313,7 +213,7 @@ const DeleteAccountScreen: React.FC = () => {
         >
           <View className="bg-white mx-4 mt-4 rounded-xl p-4 border border-gray-100">
           <Text className="text-sm text-gray-600 mb-4">
-            For security, please enter your password to confirm account deletion.
+            For security, please enter your password, then choose.
           </Text>
 
           {/* Password */}
@@ -340,21 +240,6 @@ const DeleteAccountScreen: React.FC = () => {
                 />
               </TouchableOpacity>
             </View>
-          </View>
-
-          {/* Reason (Optional) */}
-          <View className="mb-4">
-            <Text className="text-sm font-medium text-gray-700 mb-2">Reason (Optional)</Text>
-            <TextInput
-              value={reason}
-              onChangeText={setReason}
-              placeholder="Tell us why you're deleting your account"
-              multiline
-              numberOfLines={4}
-              className="bg-gray-50 border border-gray-200 rounded-lg px-4 py-3 text-gray-900"
-              placeholderTextColor="#9ca3af"
-              textAlignVertical="top"
-            />
           </View>
         </View>
 

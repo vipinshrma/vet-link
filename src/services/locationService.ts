@@ -1,5 +1,5 @@
 import * as Location from 'expo-location';
-import { Clinic, LocationCoordinates, UserLocation, Veterinarian } from '../types';
+import { OpeningHours,  Clinic, LocationCoordinates, UserLocation, Veterinarian } from '../types';
 
 export enum LocationError {
   PERMISSION_DENIED = 'PERMISSION_DENIED',
@@ -346,7 +346,7 @@ class LocationService {
    */
   isClinicOpen(clinic: Clinic): boolean {
     const now = new Date();
-    const dayOfWeek = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase() as keyof typeof clinic.hours;
+    const dayOfWeek = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase() as keyof OpeningHours;
     const currentTime = now.toTimeString().slice(0, 5); // HH:mm format
     
     const daySchedule = clinic.hours?.[dayOfWeek];

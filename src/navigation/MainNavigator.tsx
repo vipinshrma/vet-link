@@ -16,12 +16,14 @@ import PetsScreen from '../screens/main/PetsScreen';
 import ProfileScreen from '../screens/main/ProfileScreen';
 import TechnicianJobsScreen from '../screens/technician/TechnicianJobsScreen';
 import LoadingScreen from '../components/LoadingScreen';
+import { useOpenRequestCount } from '../components/serviceRequest/VetRequests';
 
 const Tab = createBottomTabNavigator<TabParamList>();
 
 const MainNavigator: React.FC = () => {
   const [userType, setUserType] = useState<UserType | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const openRequests = useOpenRequestCount();
   // Guessing the role on failure would show a vet the farmer tabs (or the
   // reverse), so a failed lookup shows a retry screen instead.
   const [loadFailed, setLoadFailed] = useState(false);
@@ -169,7 +171,12 @@ const MainNavigator: React.FC = () => {
           <Tab.Screen
             name="Jobs"
             component={TechnicianJobsScreen}
-            options={{ title: 'Jobs', tabBarLabel: 'Jobs' }}
+            options={{
+              title: 'Jobs',
+              tabBarLabel: 'Jobs',
+              tabBarBadge: openRequests,
+              tabBarAccessibilityLabel: openRequests ? `Jobs. Open requests near you: ${openRequests}` : 'Jobs',
+            }}
           />
           {/* Clinic appointments only exist with booking on. Farm visits live in Jobs.
               The Patients tab was a "coming soon" page, so it is not shown. */}

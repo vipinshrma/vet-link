@@ -41,12 +41,13 @@ import TechnicianEarningsScreen from '../screens/technician/TechnicianEarningsSc
 import LoadingScreen from '../components/LoadingScreen';
 import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
 import { useAuthLinks } from '../hooks/useAuthLinks';
+import { VetRequestsProvider } from '../components/serviceRequest/VetRequests';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 const AppNavigator: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { isAuthenticated, isLoading, hasSeenOnboarding, isResettingPassword } = useSelector((state: RootState) => state.auth);
+  const { user, isAuthenticated, isLoading, hasSeenOnboarding, isResettingPassword } = useSelector((state: RootState) => state.auth);
 
   useAuthLinks();
 
@@ -64,7 +65,19 @@ const AppNavigator: React.FC = () => {
   }
 
   return (
-    <Stack.Navigator screenOptions={{ headerShown: false }}>
+    <Stack.Navigator
+      screenOptions={{ headerShown: false }}
+      // Around every screen, so a vet hears about new requests wherever they are.
+      layout={({ children, navigation }) =>
+        isAuthenticated && user?.userType === 'veterinarian' ? (
+          <VetRequestsProvider key={user.id} onView={() => navigation.navigate('Main', { screen: 'Jobs' })}>
+            {children}
+          </VetRequestsProvider>
+        ) : (
+          <>{children}</>
+        )
+      }
+    >
       {!isAuthenticated ? (
         <>
           {!hasSeenOnboarding && (

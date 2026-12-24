@@ -9,31 +9,85 @@ import {
   TouchableOpacity,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSelector } from 'react-redux';
+import { RootState } from '../store';
 import { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
+// Names in quotes must match the buttons in the app.
+const SUPPORT_FAQ = {
+  question: 'How do I contact support?',
+  answer: 'Tap "Contact Support" below.',
+};
+
+const FARMER_FAQS = [
+  {
+    question: 'How do I get a vet to my farm?',
+    answer:
+      'On Home, tap "Request a technician" and pick what your animal needs. Check the location, then send. Vets nearby see it and one accepts.',
+  },
+  {
+    question: 'What if it is an emergency?',
+    answer: 'Tap the red "Emergency" button. Vets within 15 km see it first in their list.',
+  },
+  {
+    question: 'Can I ask for one vet?',
+    answer:
+      'Yes. Open the vet from the Search tab and tap "Request this vet". It works when that vet is online and within 15 km. If they do not answer in 5 minutes, other vets nearby see the request.',
+  },
+  {
+    question: 'What does it cost?',
+    answer:
+      'You see the visit fee before you send. Medicine is extra, and the vet adds it when the visit ends. You pay the vet in cash.',
+  },
+  {
+    question: 'How do I cancel a request?',
+    answer: 'Open it in the Requests tab and tap "Cancel request". You can cancel until the vet starts treating the animal.',
+  },
+  {
+    question: 'Something went wrong with a visit',
+    answer: 'Open the visit in the Requests tab and tap "Report a problem", within 7 days.',
+  },
+  {
+    question: 'How do I change my animal\'s details?',
+    answer: 'Open the Animals tab and tap the pencil next to the animal.',
+  },
+  SUPPORT_FAQ,
+];
+
+const VET_FAQS = [
+  {
+    question: 'How do I get requests?',
+    answer:
+      'Fill in your practice in the Practice tab. After our team verifies you, open the Jobs tab and turn on the switch to go online. Requests near you show there.',
+  },
+  {
+    question: 'Will I be told about a new request?',
+    answer:
+      'Yes, on every screen while VetLink is open. When the app is closed or the phone is locked you get no alert, so keep the app open while you are online.',
+  },
+  {
+    question: 'How does a visit work?',
+    answer:
+      'Tap "Accept", then "Start trip", "I have arrived, start treatment" and "Finish visit". Add your notes and the medicine cost, then collect the cash.',
+  },
+  {
+    question: 'What if I cannot go after accepting?',
+    answer: 'Open the job and tap "I can\'t make it" before you arrive. Other vets nearby then see the request.',
+  },
+  {
+    question: 'Where are my earnings?',
+    answer: 'Open the Jobs tab and tap "Earnings".',
+  },
+  SUPPORT_FAQ,
+];
+
 const HelpCenterScreen: React.FC = () => {
   const navigation = useNavigation<NavigationProp>();
 
-  const faqs = [
-    {
-      question: 'How do I book an appointment?',
-      answer: 'Navigate to the Search tab, find a veterinarian, and tap "Book Appointment".',
-    },
-    {
-      question: 'How do I update my pet profile?',
-      answer: 'Go to the Pets tab, select a pet, and tap "Edit" to update their information.',
-    },
-    {
-      question: 'How do I cancel an appointment?',
-      answer: 'Go to Appointments, select the appointment, and tap "Cancel Appointment".',
-    },
-    {
-      question: 'How do I contact support?',
-      answer: 'You can contact support through the Contact Support option in your Profile.',
-    },
-  ];
+  const isVet = useSelector((state: RootState) => state.auth.user?.userType === 'veterinarian');
+  const faqs = isVet ? VET_FAQS : FARMER_FAQS;
 
   return (
     <SafeAreaView className="flex-1 bg-gray-50">

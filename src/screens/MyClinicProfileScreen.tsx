@@ -187,7 +187,8 @@ const MyClinicProfileScreen: React.FC = () => {
           services: vetClinic.services || [],
           insuranceAccepted: vetClinic.insuranceAccepted || [],
           paymentMethods: vetClinic.paymentMethods || ['cash'],
-          hours: vetClinic.hours,
+          // Not saved yet: keep the usual hours the form starts with.
+          hours: vetClinic.hours ?? formData.hours,
           latitude: vetClinic?.latitude,
           longitude: vetClinic?.longitude
         });

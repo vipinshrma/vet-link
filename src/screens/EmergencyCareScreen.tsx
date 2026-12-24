@@ -85,7 +85,7 @@ const EmergencyCareScreen: React.FC = () => {
             ...c,
             distance: 0,
             isOpen24Hours: false,
-            isCurrentlyOpen: true
+            isCurrentlyOpen: locationService.isClinicOpen(c)
           })));
         }
       } else {
@@ -95,7 +95,7 @@ const EmergencyCareScreen: React.FC = () => {
           ...c,
           distance: 0,
           isOpen24Hours: false,
-          isCurrentlyOpen: true
+          isCurrentlyOpen: locationService.isClinicOpen(c)
         })));
         console.log('Loaded all emergency clinics (no location available)');
       }

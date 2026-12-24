@@ -13,6 +13,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSelector } from 'react-redux';
+import { locationService } from '../services/locationService';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
 import { Clinic, RequestedVet, Review, RootStackParamList, Veterinarian } from '../types';
@@ -183,16 +184,7 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
     return timeStr;
   };
 
-  const isOpenNow = () => {
-    if (!clinic) return false;
-    
-    const now = new Date();
-    const currentDay = now.toLocaleDateString('en', { weekday: 'long' }).toLowerCase();
-    const currentTime = now.toTimeString().substring(0, 5);
-    
-    // Simplified check - in real app, would properly parse times
-    return true; // Mock: assume open
-  };
+  const openNow = clinic?.hours ? locationService.isClinicOpen(clinic) : undefined;
 
   const renderPhotoGallery = () => {
     const photos = clinic?.photos || [veterinarian?.photoURL].filter(Boolean);
@@ -587,15 +579,13 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
           <View className="flex-row items-center mb-3">
             <Ionicons name="business" size={18} color="#6b7280" />
             <Text className="text-gray-700 ml-3 flex-1">{clinic?.name || 'Unknown Clinic'}</Text>
-            <View className={`px-3 py-1 rounded-full ${
-              isOpenNow() ? 'bg-green-100' : 'bg-red-100'
-            }`}>
-              <Text className={`text-sm font-medium ${
-                isOpenNow() ? 'text-green-800' : 'text-red-800'
-              }`}>
-                {isOpenNow() ? 'Open' : 'Closed'}
-              </Text>
-            </View>
+            {openNow !== undefined && (
+              <View className={`px-3 py-1 rounded-full ${openNow ? 'bg-green-100' : 'bg-red-100'}`}>
+                <Text className={`text-sm font-medium ${openNow ? 'text-green-800' : 'text-red-800'}`}>
+                  {openNow ? 'Open' : 'Closed'}
+                </Text>
+              </View>
+            )}
           </View>
 
           <View className="flex-row items-center mb-3">
@@ -685,6 +675,9 @@ const VetProfileScreen: React.FC<VetProfileScreenProps> = ({ route, navigation }
             </TouchableOpacity>
           </View>
           
+          {!clinic?.hours && (
+            <Text className="text-gray-600">Hours not listed. Call before you go.</Text>
+          )}
           {Object.entries(clinic?.hours || {}).map(([day, schedule]) => (
             <View key={day} className="flex-row justify-between py-2">
               <Text className="text-gray-900 font-medium capitalize">{day}</Text>

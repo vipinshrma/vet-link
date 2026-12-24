@@ -19,6 +19,7 @@ import { Image } from 'expo-image';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
+import { formatAge } from '../../utils/formatAge';
 import {
   serviceRequestService,
   ServiceRequest,
@@ -67,7 +68,7 @@ const animalDetails = (a: RequestAnimal) =>
   [
     capitalize(a.species),
     a.breed,
-    a.age != null ? `${a.age} ${a.age === 1 ? 'year' : 'years'}` : null,
+    a.age != null ? formatAge(a.age) : null,
     a.gender ? capitalize(a.gender) : null,
   ]
     .filter(Boolean)

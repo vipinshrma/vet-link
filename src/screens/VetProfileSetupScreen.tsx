@@ -25,27 +25,10 @@ import {
   savePractice,
 } from '../services/vetPracticeService';
 import PracticeSection from '../components/vetProfile/PracticeSection';
+import { SPECIALTIES } from '../constants/specialties';
 
 type VetProfileSetupScreenProps = NativeStackScreenProps<RootStackParamList, 'VetProfileSetup'>;
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
-
-const specialtyOptions = [
-  'General Practice',
-  'Surgery',
-  'Internal Medicine',
-  'Emergency Medicine',
-  'Cardiology',
-  'Dermatology',
-  'Neurology',
-  'Oncology',
-  'Orthopedics',
-  'Ophthalmology',
-  'Dentistry',
-  'Exotic Animals',
-  'Large Animals',
-  'Equine Medicine',
-  'Wildlife Medicine',
-];
 
 const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) => {
   const { userId } = route.params;
@@ -324,7 +307,7 @@ const VetProfileSetupScreen: React.FC<VetProfileSetupScreenProps> = ({ route }) 
               flexWrap: 'wrap',
               marginHorizontal: -4
             }}>
-              {specialtyOptions.map((specialty) => {
+              {SPECIALTIES.map((specialty) => {
                 const isSelected = selectedSpecialties.includes(specialty);
                 return (
                   <TouchableOpacity

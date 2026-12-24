@@ -1,3 +1,4 @@
+import { formatAge } from '../utils/formatAge';
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Image } from 'expo-image';
@@ -33,14 +34,6 @@ const PetCard: React.FC<PetCardProps> = ({ pet, onPress, onEdit }) => {
       default:
         return 'heart-outline';
     }
-  };
-
-  const getAgeText = (age: number) => {
-    if (age < 1) {
-      const months = Math.round(age * 12);
-      return `${months} ${months === 1 ? 'month' : 'months'}`;
-    }
-    return `${age} ${age === 1 ? 'year' : 'years'}`;
   };
 
   const capitalizeFirst = (str: string) => {
@@ -92,7 +85,7 @@ const PetCard: React.FC<PetCardProps> = ({ pet, onPress, onEdit }) => {
 
             <View className="flex-row items-center mb-2">
               <Text className="text-sm text-gray-600">
-                {getAgeText(pet.age)}
+                {formatAge(pet.age)}
               </Text>
               <Text className="text-sm text-gray-400 mx-1">•</Text>
               <Text className="text-sm text-gray-600">

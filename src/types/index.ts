@@ -151,7 +151,8 @@ export interface Clinic {
   services: string[];
   insuranceAccepted: string[];
   paymentMethods: string[];
-  hours: OpeningHours;
+  /** Missing when the clinic never entered its hours. */
+  hours?: OpeningHours;
   photos?: string[];
   rating: number;
   reviewCount: number;
@@ -349,7 +350,7 @@ export interface RequestedVet {
 export type RootStackParamList = {
   Onboarding: undefined;
   Auth: undefined;
-  Main: undefined;
+  Main: { screen: keyof TabParamList } | undefined;
   VetDetails: { veterinarianId: string };
   VetProfile: { veterinarianId: string };
   VetProfileSetup: { userId: string };

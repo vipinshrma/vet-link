@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import VetCard from '../components/VetCard';
-import { mockVeterinarians } from '../data';
+import { SPECIALTIES } from '../constants/specialties';
 import { locationService } from '../services/locationService';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { supabaseVetService } from '../services/supabaseVetService';
@@ -29,6 +29,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [locationPermissionGranted, setLocationPermissionGranted] = useState(false);
   const [userLocation, setUserLocation] = useState<UserLocation | null>(null);
@@ -47,19 +48,6 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     availableToday: false,
     openNow: false,
   });
-
-  const specialties = [
-    'General Practice',
-    'Emergency Medicine',
-    'Surgery',
-    'Cardiology',
-    'Dermatology',
-    'Orthopedics',
-    'Oncology',
-    'Ophthalmology',
-    'Behavioral Medicine',
-    'Exotic Animals',
-  ];
 
   const services = [
     'Vaccinations',
@@ -118,17 +106,13 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
 
       const allVets = await supabaseVetService.getAllVeterinarians(locationParams);
       
-      // If database is empty, use mock data as fallback
-      if (allVets.length === 0) {
-        console.log('Database is empty, using mock data as fallback');
-        setVeterinarians([]);
-      } else {
-        console.log(`Loaded ${allVets.length} veterinarians from Supabase database`);
-        setVeterinarians(allVets);
-      }
+      setVeterinarians(allVets);
+      // Filtering waits for a location; without one, show the plain list.
+      if (!userLocation?.address) setFilteredVets(allVets);
+      setLoadFailed(false);
     } catch (error) {
       console.error('Error loading veterinarians from Supabase:', error);
-      setVeterinarians(mockVeterinarians);
+      setLoadFailed(true);
     } finally {
       setLoading(false);
     }
@@ -396,6 +380,22 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
     );
   };
 
+  const renderLoadError = () => (
+    <View className="flex-1 justify-center items-center py-20">
+      <Ionicons name="cloud-offline-outline" size={64} color="#94a3b8" />
+      <Text className="text-xl font-semibold text-gray-900 mt-4">Could not load vets</Text>
+      <Text className="text-gray-600 mt-2 text-center px-8">Check your internet connection and try again.</Text>
+      <TouchableOpacity
+        onPress={handleRefresh}
+        className="bg-blue-600 px-6 rounded-lg mt-4 items-center justify-center"
+        style={{ minHeight: 48 }}
+        accessibilityRole="button"
+      >
+        <Text className="text-white font-medium">Try again</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   const renderEmptyState = () => (
     <View className="flex-1 justify-center items-center py-20">
       <Ionicons name="search" size={64} color="#d1d5db" />
@@ -561,7 +561,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
         }
         onEndReached={undefined}
         onEndReachedThreshold={0.5}
-        ListEmptyComponent={!loading ? renderEmptyState : null}
+        ListEmptyComponent={loading ? null : loadFailed ? renderLoadError : renderEmptyState}
         ListHeaderComponent={
           showingOutsideRadius && filteredVets.length > 0 ? (
             <View className="mx-4 mt-2 mb-1 flex-row items-start rounded-xl bg-primary-50 px-4 py-3">
@@ -598,7 +598,7 @@ const VetListScreen: React.FC<VetListScreenProps> = ({ navigation }) => {
             <View className="mb-6">
               <Text className="text-lg font-semibold text-gray-900 mb-3">Specialties</Text>
               <View className="flex-row flex-wrap">
-                {specialties.map(specialty => (
+                {SPECIALTIES.map(specialty => (
                   <TouchableOpacity
                     key={specialty}
                     onPress={() => toggleSpecialty(specialty)}

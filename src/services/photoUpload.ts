@@ -49,3 +49,17 @@ export async function uploadPhoto(
 export async function removePhoto(path: string): Promise<void> {
   await supabase.storage.from(bucket()).remove([path]);
 }
+
+/** Delete every photo the signed-in person uploaded. Row security limits the list to their own files. */
+export async function removeAllMyPhotos(): Promise<void> {
+  const files = supabase.storage.from(bucket());
+  for (;;) {
+    const { data, error } = await files.list('', { limit: 100 });
+    if (error) throw new Error(`Failed to list photos: ${error.message}`);
+    if (!data?.length) return;
+    const { data: removed, error: removeError } = await files.remove(data.map((file) => file.name));
+    if (removeError) throw new Error(`Failed to delete photos: ${removeError.message}`);
+    // Nothing deleted would mean looping on the same files forever.
+    if (!removed?.length) throw new Error('Failed to delete photos');
+  }
+}

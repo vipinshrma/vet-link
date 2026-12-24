@@ -61,11 +61,19 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
     medicalHistory: '',
   });
 
+  // Typed as text so "1.5" and an empty box work; turned into years on save.
+  const [ageText, setAgeText] = useState('');
+  const [ageUnit, setAgeUnit] = useState<'years' | 'months'>('years');
+
   const isEditing = Boolean(petId);
 
   const loadPetData = async () => {
     if (!petId || !pet) return;
     
+    const young = pet.age < 1;
+    setAgeUnit(young ? 'months' : 'years');
+    setAgeText(String(young ? Math.round(pet.age * 12) : pet.age));
+
     // Use pet data from Redux store
     setFormData({
       name: pet.name,
@@ -87,19 +95,22 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
       return;
     }
     
-    if (!formData.age || formData.age <= 0) {
-      Alert.alert('Error', 'Please enter a valid age.');
+    const typedAge = Number(ageText.trim().replace(',', '.'));
+    const age = Math.round((ageUnit === 'months' ? typedAge / 12 : typedAge) * 100) / 100;
+    if (!ageText.trim() || !Number.isFinite(age) || age < 0 || age > 100) {
+      Alert.alert('Check the age', 'Enter the age as a number, in years or months.');
       return;
     }
+    const animal = { ...formData, age };
 
     try {
       setIsSaving(true);
       
       if (isEditing && petId) {
-        await dispatch(updatePet({ petId, updates: formData })).unwrap();
+        await dispatch(updatePet({ petId, updates: animal })).unwrap();
         Alert.alert('Success', 'Pet profile updated successfully!');
       } else {
-        await dispatch(addPet({ ...formData, ownerId: user.id })).unwrap();
+        await dispatch(addPet({ ...animal, ownerId: user.id })).unwrap();
         Alert.alert('Success', 'Pet added successfully!');
       }
       
@@ -270,7 +281,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
               onChangeText={(text) => setFormData({ ...formData, name: text })}
               placeholder="e.g. Gauri, or ear tag 104"
               placeholderTextColor="#9CA3AF"
-              className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-base"
+              className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-[16px]"
             />
           </View>
 
@@ -309,22 +320,41 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
               onChangeText={(text) => setFormData({ ...formData, breed: text })}
               placeholder="Enter breed (optional)"
               placeholderTextColor="#9CA3AF"
-              className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-base"
+              className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-[16px]"
             />
           </View>
 
           {/* Age and Weight Row */}
           <View className="flex-row mb-6" style={{ gap: 12 }}>
             <View className="flex-1">
-              <Text className="text-gray-700 font-semibold mb-3 text-base">Age (years) *</Text>
+              <Text className="text-gray-700 font-semibold mb-3 text-base">Age *</Text>
               <TextInput
-                value={formData.age.toString()}
-                onChangeText={(text) => setFormData({ ...formData, age: parseFloat(text) || 0 })}
-                placeholder="0"
+                value={ageText}
+                onChangeText={setAgeText}
+                accessibilityLabel={`Age in ${ageUnit}`}
+                placeholder={ageUnit === 'months' ? 'e.g. 6' : 'e.g. 3'}
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
-                className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-base"
+                className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-[16px]"
               />
+              <View className="flex-row mt-2" style={{ gap: 8 }}>
+                {(['years', 'months'] as const).map((unit) => (
+                  <TouchableOpacity
+                    key={unit}
+                    onPress={() => setAgeUnit(unit)}
+                    className={`flex-1 rounded-xl border items-center justify-center ${
+                      ageUnit === unit ? 'bg-blue-600 border-blue-600' : 'bg-white border-gray-200'
+                    }`}
+                    style={{ minHeight: 44 }}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: ageUnit === unit }}
+                  >
+                    <Text className={ageUnit === unit ? 'text-white font-semibold' : 'text-gray-700'}>
+                      {unit === 'years' ? 'Years' : 'Months'}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
             </View>
             <View className="flex-1">
               <Text className="text-gray-700 font-semibold mb-3 text-base">Weight (kg)</Text>
@@ -334,7 +364,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
                 placeholder="Optional"
                 placeholderTextColor="#9CA3AF"
                 keyboardType="numeric"
-                className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-base"
+                className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-[16px]"
               />
             </View>
           </View>
@@ -376,7 +406,7 @@ const PetProfileScreen: React.FC<Props> = ({ route }) => {
               multiline
               numberOfLines={4}
               textAlignVertical="top"
-              className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-base"
+              className="bg-white px-4 py-3 rounded-xl border border-gray-200 text-[16px]"
               style={{ minHeight: 100 }}
             />
           </View>

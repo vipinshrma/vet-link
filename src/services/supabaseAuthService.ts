@@ -293,6 +293,18 @@ export const signInWithEmail = async (data: SignInData): Promise<AuthResult> => 
       .eq('id', authData.user.id)
       .single();
 
+    // Signing in brings a deactivated account back (scripts/db/audit-fixes.sql hides it).
+    if (profileData?.account_deactivated) {
+      const { error: reactivateError } = await supabase
+        .from('profiles')
+        .update({ account_deactivated: false, account_deactivated_at: null })
+        .eq('id', authData.user.id);
+      if (reactivateError) {
+        await supabase.auth.signOut();
+        return { success: false, error: 'Could not reactivate your account. Please try again.' };
+      }
+    }
+
     let userMetadata = {
       name: authData.user.user_metadata?.name || '',
       phone: authData.user.user_metadata?.phone || '',

@@ -1,3 +1,4 @@
+import { locationService } from './locationService';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { Clinic, DatabaseHours, OpeningHours } from '../types';
@@ -47,34 +48,20 @@ type ClinicManagersDatabase = {
 const clinicManagersClient = supabase as unknown as SupabaseClient<ClinicManagersDatabase>;
 
 export class SupabaseClinicService {
-  // Convert database hours to app format
-  private convertDatabaseToAppHours(dbHours: any): OpeningHours {
-    const defaultHours: OpeningHours = {
-      monday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
-      tuesday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
-      wednesday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
-      thursday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
-      friday: { isOpen: true, openTime: '08:00', closeTime: '18:00' },
-      saturday: { isOpen: true, openTime: '09:00', closeTime: '16:00' },
-      sunday: { isOpen: false, openTime: '09:00', closeTime: '16:00' },
-    };
-
-    if (!dbHours) return defaultHours;
+  // Convert database hours to app format. Never guess: a farmer may travel on this.
+  private convertDatabaseToAppHours(dbHours: any): OpeningHours | undefined {
+    if (!dbHours) return undefined;
 
     const convertedHours: OpeningHours = {} as OpeningHours;
     const days: (keyof OpeningHours)[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
     days.forEach(day => {
       const dayData = dbHours[day];
-      if (dayData && typeof dayData === 'object' && dayData.hasOwnProperty('is_open')) {
-        convertedHours[day] = {
-          isOpen: Boolean(dayData.is_open),
-          openTime: dayData.open_time || defaultHours[day].openTime,
-          closeTime: dayData.close_time || defaultHours[day].closeTime,
-        };
-      } else {
-        convertedHours[day] = defaultHours[day];
-      }
+      convertedHours[day] = {
+        isOpen: Boolean(dayData?.is_open && dayData.open_time && dayData.close_time),
+        openTime: dayData?.open_time,
+        closeTime: dayData?.close_time,
+      };
     });
 
     return convertedHours;
@@ -289,16 +276,9 @@ export class SupabaseClinicService {
     );
   }
 
-  // Check if clinic is currently open (simplified - would need hours data)
+  // False when the hours are not known, so nobody is told a clinic is open by mistake.
   private isClinicCurrentlyOpen(clinic: Clinic): boolean {
-    // If 24/7, always open
-    if (this.isClinic24Hours(clinic)) {
-      return true;
-    }
-
-    // TODO: Implement proper hours checking when hours data is available
-    // For now, return true as fallback
-    return true;
+    return this.isClinic24Hours(clinic) || locationService.isClinicOpen(clinic);
   }
 
   // Get nearest emergency clinics with distance calculation and sorting

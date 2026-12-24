@@ -111,11 +111,11 @@ const PrivacyScreen: React.FC = () => {
   const handleDeleteAccount = () => {
     Alert.alert(
       'Delete Account',
-      'Are you sure you want to delete your account? This action cannot be undone. All your data will be permanently deleted.',
+      'Next you can hide your account for a while, or delete it for good.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
-          text: 'Delete',
+          text: 'Continue',
           style: 'destructive',
           onPress: () => navigation.navigate('DeleteAccount'),
         },

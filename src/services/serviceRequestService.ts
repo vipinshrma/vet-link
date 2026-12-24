@@ -142,6 +142,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   reason_required: 'Please give a reason.',
   bad_rating: 'Pick between 1 and 5 stars.',
   not_found: 'This request could not be found.',
+  bad_location: 'We could not find your location. Update it and try again.',
+  duplicate_request: 'You already have an open request for this. You can see it in My requests.',
   vet_unavailable: 'This vet is not available right now.',
   vet_wrong_service: 'This vet does not offer this service.',
   vet_too_far: 'This vet is more than 15 km away.',

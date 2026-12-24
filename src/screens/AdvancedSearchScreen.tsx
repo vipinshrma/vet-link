@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 // import Slider from '@react-native-community/slider';
 
 import VetCard from '../components/VetCard';
+import { SPECIALTIES } from '../constants/specialties';
 import { supabaseClinicService } from '../services/supabaseClinicService';
 import { locationService } from '../services/locationService';
 import { SearchFilters, supabaseSearchService } from '../services/supabaseSearchService';
@@ -87,25 +88,6 @@ const AdvancedSearchScreen: React.FC = () => {
       return undefined;
     }
   };
-
-  // Available specialties for selection
-  const availableSpecialties = [
-    'General Practice',
-    'Emergency Medicine',
-    'Surgery',
-    'Cardiology',
-    'Dermatology',
-    'Dental Care',
-    'Orthopedics',
-    'Ophthalmology',
-    'Neurology',
-    'Oncology',
-    'Critical Care',
-    'Trauma Surgery',
-    'Exotic Animals',
-    'Behavioral Medicine',
-    'Internal Medicine',
-  ];
 
   // Search suggestions when typing
   useEffect(() => {
@@ -299,7 +281,7 @@ const AdvancedSearchScreen: React.FC = () => {
             Specialties ({filters.specialties?.length || 0} selected)
           </Text>
           <View className="flex-row flex-wrap">
-            {availableSpecialties.map((specialty) => (
+            {SPECIALTIES.map((specialty) => (
               <TouchableOpacity
                 key={specialty}
                 onPress={() => toggleSpecialty(specialty)}

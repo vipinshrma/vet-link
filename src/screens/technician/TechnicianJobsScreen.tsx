@@ -1,18 +1,18 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, Switch, ActivityIndicator, Alert, Platform, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
+import { useIsFocused, useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
 import {
   serviceRequestService,
   AvailableRequest,
-  ProviderStatus,
   ServiceRequest,
 } from '../../services/serviceRequestService';
 import { locationService } from '../../services/locationService';
 import { formatNpr, serviceIcon, STATUS_DISPLAY, isOpenStatus } from '../../components/serviceRequest/requestUi';
+import { useVetRequests } from '../../components/serviceRequest/VetRequests';
 import { cashSince, paidVisits, periodStarts, visitCash } from '../../components/serviceRequest/earnings';
 
 // iOS 26 draws a 63pt wide switch, but React Native 0.79 reserves only 51pt.
@@ -20,12 +20,6 @@ const WIDE_SWITCH_STYLE =
   Platform.OS === 'ios' && parseInt(String(Platform.Version), 10) >= 26 ? { width: 63 } : undefined;
 
 type Nav = NativeStackNavigationProp<RootStackParamList>;
-
-// Open requests are hidden from technicians by row security, so live updates
-// cannot announce new ones: the list re-reads while the screen is open.
-const LIST_POLL_MS = 15_000;
-// The server matches on last_latitude/longitude, so an online technician keeps it fresh.
-const LOCATION_PING_MS = 2 * 60_000;
 
 const ago = (iso: string) => {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
@@ -44,73 +38,43 @@ const JOB_STATUS_LABEL: Partial<Record<ServiceRequest['status'], string>> = {
 const TechnicianJobsScreen: React.FC = () => {
   const navigation = useNavigation<Nav>();
 
-  const [status, setStatus] = useState<ProviderStatus | null>(null);
-  const [statusLoaded, setStatusLoaded] = useState(false);
+  const { status, loaded, open, error: listError, checks, refresh, setListVisible } = useVetRequests();
   const [switching, setSwitching] = useState(false);
   const [jobs, setJobs] = useState<ServiceRequest[]>([]);
-  const [open, setOpen] = useState<AvailableRequest[]>([]);
+  const [jobsError, setJobsError] = useState(false);
   const [monthCash, setMonthCash] = useState(0);
-  const [listError, setListError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [acceptingId, setAcceptingId] = useState<string | null>(null);
-  const focused = useRef(false);
+  const focused = useIsFocused();
 
   const online = !!status?.isOnline;
+  const myId = status?.userId;
 
-  const load = useCallback(async () => {
+  const loadJobs = useCallback(async () => {
+    if (!myId) return;
     try {
-      const me = await serviceRequestService.getMyProviderStatus();
-      setStatus(me);
-      if (!me) return;
-      const [mine, available] = await Promise.all([
-        serviceRequestService.listMine(),
-        me.isOnline && me.isVerified ? serviceRequestService.listAvailable() : Promise.resolve([]),
-      ]);
+      const mine = await serviceRequestService.listMine();
       // Finished visits stay listed until the technician confirms the cash.
       const needsCash = (r: ServiceRequest) =>
         ['completed', 'paid', 'rated', 'disputed'].includes(r.status) && !r.technician_paid_at;
-      setJobs(mine.filter((r) => r.technician_id === me.userId && (isOpenStatus(r.status) || needsCash(r))));
-      setOpen(available);
-      setMonthCash(cashSince(paidVisits(mine, me.userId), periodStarts().month));
-      setListError(null);
-    } catch (e: any) {
-      setListError(e?.message ?? 'Could not load requests');
-    } finally {
-      setStatusLoaded(true);
+      setJobs(mine.filter((r) => r.technician_id === myId && (isOpenStatus(r.status) || needsCash(r))));
+      setMonthCash(cashSince(paidVisits(mine, myId), periodStarts().month));
+      setJobsError(false);
+    } catch {
+      setJobsError(true);
     }
-  }, []);
-
-  useFocusEffect(
-    useCallback(() => {
-      focused.current = true;
-      load();
-      return () => {
-        focused.current = false;
-      };
-    }, [load])
-  );
+  }, [myId]);
 
   useEffect(() => {
-    if (!online) return;
-    const timer = setInterval(() => focused.current && load(), LIST_POLL_MS);
-    return () => clearInterval(timer);
-  }, [online, load]);
+    setListVisible(focused);
+    if (focused) refresh();
+    return () => setListVisible(false);
+  }, [focused, refresh, setListVisible]);
 
+  // Own jobs follow the shared check of open requests, every 15 seconds while online.
   useEffect(() => {
-    if (!online) return;
-    const ping = async () => {
-      try {
-        // Without a GPS fix the server keeps the last known spot, but still
-        // needs to hear from this phone: farmers can only pick active vets.
-        const position = await locationService.quickCoordinates().catch(() => undefined);
-        await serviceRequestService.setOnline(true, position);
-      } catch {
-        // The next ping tries again.
-      }
-    };
-    const timer = setInterval(ping, LOCATION_PING_MS);
-    return () => clearInterval(timer);
-  }, [online]);
+    if (focused) loadJobs();
+  }, [focused, checks, loadJobs]);
 
   const toggleOnline = async (next: boolean) => {
     setSwitching(true);
@@ -126,7 +90,7 @@ const TechnicianJobsScreen: React.FC = () => {
       } else {
         await serviceRequestService.setOnline(false);
       }
-      await load();
+      await refresh();
     } catch (e: any) {
       Alert.alert(next ? 'Could not go online' : 'Could not go offline', e?.message ?? 'Please try again.');
     } finally {
@@ -139,10 +103,10 @@ const TechnicianJobsScreen: React.FC = () => {
     try {
       await serviceRequestService.accept(request.id);
       navigation.navigate('TechnicianJob', { requestId: request.id });
-      load();
+      refresh();
     } catch (e: any) {
       Alert.alert('Could not accept', e?.message ?? 'Please try again.');
-      load();
+      refresh();
     } finally {
       setAcceptingId(null);
     }
@@ -160,18 +124,18 @@ const TechnicianJobsScreen: React.FC = () => {
           } catch (e: any) {
             Alert.alert('Could not decline', e?.message ?? 'Please try again.');
           }
-          load();
+          refresh();
         },
       },
     ]);
 
   const onRefresh = async () => {
     setRefreshing(true);
-    await load();
+    await refresh();
     setRefreshing(false);
   };
 
-  if (!statusLoaded) {
+  if (!loaded) {
     return (
       <SafeAreaView className="flex-1 bg-secondary-50 items-center justify-center" edges={['top']}>
         <ActivityIndicator size="large" color="#059669" />
@@ -191,7 +155,10 @@ const TechnicianJobsScreen: React.FC = () => {
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#059669" />}
       >
-        {!status ? (
+        {jobsError && <Notice icon="cloud-offline" text="Could not load your current jobs. Pull down to try again." />}
+        {!status && listError ? (
+          <Notice icon="cloud-offline" text="Could not load your account. Pull down to try again." />
+        ) : !status ? (
           <Notice icon="information-circle" text="Finish your vet profile to start receiving requests." />
         ) : !status.isVerified ? (
           <Notice
