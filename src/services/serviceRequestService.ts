@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { RequestedVet } from '../types';
@@ -159,6 +160,8 @@ function fail(error: { message: string }): never {
   const code = Object.keys(ERROR_MESSAGES).find((key) => error.message.includes(key));
   throw new ServiceRequestError(code ?? 'unknown', code ? ERROR_MESSAGES[code] : error.message);
 }
+
+const WATCH_BACKUP_MS = 30_000;
 
 export const serviceRequestService = {
   async listServiceTypes(): Promise<ServiceType[]> {
@@ -361,18 +364,45 @@ export const serviceRequestService = {
 
   /**
    * Live updates for one request (farmer watching status, technician on a job).
-   * Returns an unsubscribe function.
+   * Live updates sent while the phone is locked or offline are lost, so this
+   * also re-reads the request on (re)connect, when the app comes back, and
+   * every 30 seconds. Returns an unsubscribe function.
    */
   watch(requestId: string, onChange: (request: ServiceRequest) => void): () => void {
+    let stopped = false;
+    let newest = 0;
+    // A slow read must not put back an older version.
+    const show = (request: ServiceRequest) => {
+      const version = new Date(request.updated_at).getTime();
+      if (stopped || version < newest) return;
+      newest = version;
+      onChange(request);
+    };
+    const catchUp = () => {
+      serviceRequestService.get(requestId).then(show).catch(() => {
+        // The next check tries again.
+      });
+    };
+
     const channel: RealtimeChannel = supabase
       .channel(`service_request:${requestId}`)
       .on(
         'postgres_changes',
         { event: 'UPDATE', schema: 'public', table: 'service_requests', filter: `id=eq.${requestId}` },
-        (payload) => onChange(payload.new as ServiceRequest)
+        (payload) => show(payload.new as ServiceRequest)
       )
-      .subscribe();
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') catchUp();
+      });
+    const appState = AppState.addEventListener('change', (state) => {
+      if (state === 'active') catchUp();
+    });
+    const timer = setInterval(catchUp, WATCH_BACKUP_MS);
+
     return () => {
+      stopped = true;
+      clearInterval(timer);
+      appState.remove();
       supabase.removeChannel(channel);
     };
   },
