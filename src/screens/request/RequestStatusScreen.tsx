@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
-import { serviceRequestService, ServiceRequest, ServiceType, RequestContacts } from '../../services/serviceRequestService';
+import { newerRequest, serviceRequestService, ServiceRequest, ServiceType, RequestContacts } from '../../services/serviceRequestService';
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr, STATUS_DISPLAY, TONE_CLASSES, isOpenStatus } from '../../components/serviceRequest/requestUi';
 import VisitCloseout from '../../components/serviceRequest/VisitCloseout';
@@ -61,7 +61,7 @@ const RequestStatusScreen: React.FC = () => {
     try {
       const mine = await serviceRequestService.listMine();
       const found = mine.find((r) => r.id === requestId);
-      if (found) setRequest(found);
+      if (found) setRequest(newerRequest(found));
     } catch {
       // The next poll tries again.
     }
@@ -69,7 +69,7 @@ const RequestStatusScreen: React.FC = () => {
 
   useEffect(() => {
     refresh();
-    return serviceRequestService.watch(requestId, setRequest);
+    return serviceRequestService.watch(requestId, (r) => setRequest(newerRequest(r)));
   }, [requestId, refresh]);
 
   useEffect(() => {

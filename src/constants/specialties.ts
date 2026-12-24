@@ -22,3 +22,12 @@ export const SPECIALTIES = [
   'Ophthalmology',
   'Exotic Animals',
 ];
+
+/** What counts as an emergency vet in searches. The older names stay for vets saved with them. */
+export const EMERGENCY_SPECIALTIES = [
+  'Emergency Care',
+  'Emergency Medicine',
+  'Critical Care',
+  'Trauma Surgery',
+  'Urgent Care',
+];

@@ -15,6 +15,7 @@ import { useDispatch } from 'react-redux';
 import FormField from '../../components/forms/FormField';
 import { supabase } from '../../config/supabase';
 import { AppDispatch } from '../../store';
+import { reactivateAccount } from '../../services/supabaseAuthService';
 import { finishPasswordReset, initializeAuth, logoutUser } from '../../store/slices/authSlice';
 
 const MIN_LENGTH = 8;
@@ -42,10 +43,17 @@ const ResetPasswordScreen: React.FC = () => {
     if (next.password || next.confirm) return;
 
     setSaving(true);
-    const { error } = await supabase.auth.updateUser({ password });
+    const { data, error } = await supabase.auth.updateUser({ password });
+    // This link is a sign-in too, so it also brings a deactivated account back.
+    const reactivated = !error && (await reactivateAccount(data.user.id));
     setSaving(false);
     if (error) {
       Alert.alert('Password not changed', error.message);
+      return;
+    }
+    if (!reactivated) {
+      await cancel();
+      Alert.alert('Password changed', 'Please sign in with your new password.');
       return;
     }
     await dispatch(initializeAuth());

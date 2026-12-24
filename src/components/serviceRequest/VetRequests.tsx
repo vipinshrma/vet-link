@@ -50,20 +50,24 @@ export const VetRequestsProvider: React.FC<{ onView: () => void; children: React
   const [checks, setChecks] = useState(0);
   const [listVisible, setListVisible] = useState(false);
   const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const latest = useRef(0);
+  const started = useRef(0);
+  const shown = useRef(0);
 
   const refresh = useCallback(async () => {
     // A slow answer must not overwrite a newer one, e.g. right after going offline.
-    const turn = ++latest.current;
+    // It still counts when nothing newer has arrived, so slow networks keep working.
+    const turn = ++started.current;
     try {
       const me = await serviceRequestService.getMyProviderStatus();
       const available = me?.isOnline && me.isVerified ? await serviceRequestService.listAvailable() : [];
-      if (turn !== latest.current) return;
+      if (turn < shown.current) return;
+      shown.current = turn;
       setStatus(me);
       setOpen(available);
       setError(null);
     } catch (e: any) {
-      if (turn !== latest.current) return;
+      if (turn < shown.current) return;
+      shown.current = turn;
       setError(e?.message ?? 'Could not load requests');
     }
     setLoaded(true);
@@ -71,6 +75,8 @@ export const VetRequestsProvider: React.FC<{ onView: () => void; children: React
   }, []);
 
   const online = !!status?.isOnline;
+  // Opened without internet: keep trying until we know whether they are online.
+  const statusUnknown = !status && !!error;
 
   useEffect(() => {
     refresh();
@@ -80,10 +86,10 @@ export const VetRequestsProvider: React.FC<{ onView: () => void; children: React
   }, [refresh]);
 
   useEffect(() => {
-    if (!online) return;
+    if (!online && !statusUnknown) return;
     const timer = setInterval(refresh, LIST_POLL_MS);
     return () => clearInterval(timer);
-  }, [online, refresh]);
+  }, [online, statusUnknown, refresh]);
 
   useEffect(() => {
     if (!online) return;

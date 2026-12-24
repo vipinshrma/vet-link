@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
 import { User, UserType } from '../types';
@@ -249,6 +250,24 @@ export const signUpWithEmail = async (data: SignUpData): Promise<AuthResult> => 
   }
 };
 
+/** Brings a deactivated account back. Does nothing for an active one. False when it could not be saved. */
+export const reactivateAccount = async (userId: string): Promise<boolean> => {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ account_deactivated: false, account_deactivated_at: null })
+    .eq('id', userId)
+    .eq('account_deactivated', true);
+  return !error;
+};
+
+/**
+ * Forgets the session on this phone only. auth.signOut keeps it when the server
+ * cannot be reached, which must not happen once the account is gone.
+ */
+export const forgetSession = async (): Promise<void> => {
+  await AsyncStorage.removeItem((supabase.auth as unknown as { storageKey: string }).storageKey);
+};
+
 // Sign in with email and password
 export const signInWithEmail = async (data: SignInData): Promise<AuthResult> => {
   try {
@@ -295,11 +314,7 @@ export const signInWithEmail = async (data: SignInData): Promise<AuthResult> => 
 
     // Signing in brings a deactivated account back (scripts/db/audit-fixes.sql hides it).
     if (profileData?.account_deactivated) {
-      const { error: reactivateError } = await supabase
-        .from('profiles')
-        .update({ account_deactivated: false, account_deactivated_at: null })
-        .eq('id', authData.user.id);
-      if (reactivateError) {
+      if (!(await reactivateAccount(authData.user.id))) {
         await supabase.auth.signOut();
         return { success: false, error: 'Could not reactivate your account. Please try again.' };
       }

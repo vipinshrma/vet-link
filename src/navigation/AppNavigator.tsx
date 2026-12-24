@@ -70,7 +70,7 @@ const AppNavigator: React.FC = () => {
       // Around every screen, so a vet hears about new requests wherever they are.
       layout={({ children, navigation }) =>
         isAuthenticated && user?.userType === 'veterinarian' ? (
-          <VetRequestsProvider key={user.id} onView={() => navigation.navigate('Main', { screen: 'Jobs' })}>
+          <VetRequestsProvider key={user.id} onView={() => navigation.navigate('Main', { screen: 'Jobs' }, { pop: true })}>
             {children}
           </VetRequestsProvider>
         ) : (

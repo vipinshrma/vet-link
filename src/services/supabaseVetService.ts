@@ -7,6 +7,7 @@ import { getSpecialtyNamesForQuickFilter, specialtyMatchesQuickFilter } from '..
 import { Database } from './supabaseTypes';
 import { PROFILE_COLUMNS } from './profileColumns';
 import { VET_COLUMNS } from './vetColumns';
+import { EMERGENCY_SPECIALTIES } from '../constants/specialties';
 
 // The location columns are not readable: see vetColumns.ts.
 type VeterinarianRow = Omit<
@@ -308,7 +309,8 @@ export class SupabaseVetService {
           profiles!inner(${PROFILE_COLUMNS})
         `)
         .eq('is_verified', true)
-        .or('specialties.cs.{"Emergency Medicine"}, specialties.cs.{"Critical Care"}, specialties.cs.{"Trauma Surgery"}, specialties.cs.{"Urgent Care"}')
+        // "ov" = has at least one of these
+        .overlaps('specialties', EMERGENCY_SPECIALTIES)
         .order('rating', { ascending: false });
 
       if (error) {

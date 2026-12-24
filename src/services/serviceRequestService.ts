@@ -163,6 +163,12 @@ function fail(error: { message: string }): never {
 
 const WATCH_BACKUP_MS = 30_000;
 
+/** State updater: takes the incoming request unless the one on screen is newer. */
+export const newerRequest =
+  (incoming: ServiceRequest) =>
+  (current: ServiceRequest | null): ServiceRequest =>
+    current && new Date(current.updated_at).getTime() > new Date(incoming.updated_at).getTime() ? current : incoming;
+
 export const serviceRequestService = {
   async listServiceTypes(): Promise<ServiceType[]> {
     const { data, error } = await supabase
@@ -366,17 +372,13 @@ export const serviceRequestService = {
    * Live updates for one request (farmer watching status, technician on a job).
    * Live updates sent while the phone is locked or offline are lost, so this
    * also re-reads the request on (re)connect, when the app comes back, and
-   * every 30 seconds. Returns an unsubscribe function.
+   * every 30 seconds. A slow read can arrive late: pass each request through
+   * newerRequest. Returns an unsubscribe function.
    */
   watch(requestId: string, onChange: (request: ServiceRequest) => void): () => void {
     let stopped = false;
-    let newest = 0;
-    // A slow read must not put back an older version.
     const show = (request: ServiceRequest) => {
-      const version = new Date(request.updated_at).getTime();
-      if (stopped || version < newest) return;
-      newest = version;
-      onChange(request);
+      if (!stopped) onChange(request);
     };
     const catchUp = () => {
       serviceRequestService.get(requestId).then(show).catch(() => {

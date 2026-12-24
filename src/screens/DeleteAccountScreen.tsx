@@ -17,8 +17,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useDispatch } from 'react-redux';
 import { supabase } from '../config/supabase';
 import { removeAllMyPhotos } from '../services/photoUpload';
+import { forgetSession } from '../services/supabaseAuthService';
 import { AppDispatch } from '../store';
-import { logoutUser } from '../store/slices/authSlice';
+import { clearUser, logoutUser } from '../store/slices/authSlice';
+import { clearAuthData } from '../utils/authStorage';
 import { RootStackParamList } from '../types';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
@@ -42,7 +44,14 @@ const DeleteAccountScreen: React.FC = () => {
       if (passwordError) throw new Error('Password is incorrect.');
 
       await action();
-      await dispatch(logoutUser()).unwrap();
+      // The account is closed from here on, so a failed sign-out must not look like a failed deletion.
+      try {
+        await dispatch(logoutUser()).unwrap();
+      } catch {
+        await forgetSession();
+        await clearAuthData();
+        dispatch(clearUser());
+      }
       Alert.alert(title, message);
     } catch (error: any) {
       const text = typeof error === 'string' ? error : error?.message ?? '';
@@ -50,6 +59,8 @@ const DeleteAccountScreen: React.FC = () => {
         'Not finished',
         text.includes('open_visit')
           ? 'You have an open request or visit. Finish or cancel it first.'
+          : text.includes('unpaid_visit')
+          ? 'A recent visit still needs its cash confirmed by the vet or technician. Try again after that, or 7 days after the visit.'
           : text || 'Please try again.'
       );
     } finally {
@@ -57,7 +68,7 @@ const DeleteAccountScreen: React.FC = () => {
     }
   };
 
-  const run = async (name: 'deactivate_my_account' | 'delete_my_account') => {
+  const run = async (name: 'deactivate_my_account' | 'check_account_deletable' | 'delete_my_account') => {
     const { error } = await (supabase.rpc as any)(name);
     if (error) throw error;
   };
@@ -81,8 +92,8 @@ const DeleteAccountScreen: React.FC = () => {
           onPress: () =>
             closeAccount(
               async () => {
-                // Hides the account and refuses if a visit is open, before any photo goes.
-                await run('deactivate_my_account');
+                // Refuses while a visit is open or unpaid, before any photo goes.
+                await run('check_account_deletable');
                 await removeAllMyPhotos();
                 await run('delete_my_account');
               },

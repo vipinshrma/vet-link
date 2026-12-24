@@ -3,6 +3,7 @@ import { Veterinarian } from '../types';
 import { supabaseVetService } from './supabaseVetService';
 import { PROFILE_COLUMNS } from './profileColumns';
 import { VET_COLUMNS } from './vetColumns';
+import { EMERGENCY_SPECIALTIES } from '../constants/specialties';
 
 export interface SearchFilters {
   query?: string;
@@ -108,9 +109,8 @@ export class SupabaseSearchService {
 
       // Emergency specialties filter
       if (filters.emergencyOnly) {
-        const emergencySpecialties = ['Emergency Medicine', 'Critical Care', 'Trauma Surgery', 'Urgent Care'];
         veterinarians = veterinarians.filter(vet =>
-          vet.specialties.some(specialty => emergencySpecialties.includes(specialty))
+          vet.specialties.some(specialty => EMERGENCY_SPECIALTIES.includes(specialty))
         );
       }
       

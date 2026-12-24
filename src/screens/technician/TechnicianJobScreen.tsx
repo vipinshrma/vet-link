@@ -21,6 +21,7 @@ import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
 import { formatAge } from '../../utils/formatAge';
 import {
+  newerRequest,
   serviceRequestService,
   ServiceRequest,
   ServiceType,
@@ -105,7 +106,7 @@ const TechnicianJobScreen: React.FC = () => {
     refresh();
     serviceRequestService.getContacts(requestId).then(setContacts).catch(() => setContacts(null));
     serviceRequestService.getAnimal(requestId).then(setAnimal).catch(() => setAnimal(null));
-    return serviceRequestService.watch(requestId, setJob);
+    return serviceRequestService.watch(requestId, (r) => setJob(newerRequest(r)));
   }, [requestId, refresh]);
 
   useEffect(() => {
