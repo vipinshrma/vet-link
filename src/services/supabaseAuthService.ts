@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 import { supabase } from '../config/supabase';
+import { disablePush } from './pushService';
 import { User, UserType } from '../types';
 import { validateEmailWithMessage } from '../utils/emailValidation';
 import { PROFILE_COLUMNS } from './profileColumns';
@@ -351,6 +352,12 @@ export const signOut = async (): Promise<{ success: boolean; error?: string }> =
       await (supabase.rpc as any)('set_technician_status', { p_online: false, p_latitude: null, p_longitude: null });
     } catch {
       // Best effort: never block sign-out on this.
+    }
+
+    try {
+      await disablePush();
+    } catch {
+      // Best effort as well: saving another account on this phone moves the address anyway.
     }
 
     const { error } = await supabase.auth.signOut();

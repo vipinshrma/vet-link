@@ -65,7 +65,12 @@ const VET_FAQS = [
   {
     question: 'Will I be told about a new request?',
     answer:
-      'Yes, on every screen while VetLink is open. When the app is closed or the phone is locked you get no alert, so keep the app open while you are online.',
+      'Yes, while you are online, even when your phone is locked. Alerts need internet and must be allowed in your phone settings.',
+  },
+  {
+    question: 'My alerts come late or not at all',
+    answer:
+      'Many Android phones stop alerts to save battery. In your phone settings open Apps, VetLink, Battery and choose "Unrestricted" or "No restrictions". On Xiaomi, Oppo, Vivo and Realme, also turn on "Autostart".',
   },
   {
     question: 'How does a visit work?',

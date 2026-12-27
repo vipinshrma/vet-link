@@ -13,6 +13,7 @@ import {
 import { locationService } from '../../services/locationService';
 import { formatNpr, serviceIcon, STATUS_DISPLAY, isOpenStatus } from '../../components/serviceRequest/requestUi';
 import { useVetRequests } from '../../components/serviceRequest/VetRequests';
+import AlertsCheck from '../../components/serviceRequest/AlertsCheck';
 import { cashSince, paidVisits, periodStarts, visitCash } from '../../components/serviceRequest/earnings';
 
 // iOS 26 draws a 63pt wide switch, but React Native 0.79 reserves only 51pt.
@@ -191,6 +192,8 @@ const TechnicianJobsScreen: React.FC = () => {
             )}
           </View>
         )}
+
+        {status?.isVerified && online && <AlertsCheck />}
 
         {status && (
           <TouchableOpacity

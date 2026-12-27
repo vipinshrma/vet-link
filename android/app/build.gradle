@@ -95,9 +95,9 @@ packagingOptions {
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
-    namespace 'com.anonymous.VetLink'
+    namespace 'com.vetlink.nepal'
     defaultConfig {
-        applicationId 'com.anonymous.VetLink'
+        applicationId 'com.vetlink.nepal'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

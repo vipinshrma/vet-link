@@ -1,4 +1,4 @@
-package com.anonymous.VetLink
+package com.vetlink.nepal
 import expo.modules.splashscreen.SplashScreenManager
 
 import android.os.Build

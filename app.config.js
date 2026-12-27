@@ -1,12 +1,14 @@
 // Dynamic Expo config to load environment variables for runtime usage
 // Use .env with EXPO_PUBLIC_* vars or regular vars accessed via process.env here
 import 'dotenv/config';
+import { existsSync } from 'fs';
 module.exports = ({ config }) => ({
   ...config,
   expo: {
     ...(config.expo || {}),
     name: 'VetLink',
     slug: 'VetLink',
+    owner: 'vipansharma12',
     version: '1.0.0',
     orientation: 'portrait',
     icon: './assets/images/icon.png',
@@ -15,7 +17,7 @@ module.exports = ({ config }) => ({
     newArchEnabled: true,
     ios: {
       supportsTablet: true,
-      bundleIdentifier: 'com.anonymous.VetLink',
+      bundleIdentifier: 'com.vetlink.nepal',
     },
     android: {
       adaptiveIcon: {
@@ -29,7 +31,9 @@ module.exports = ({ config }) => ({
         'android.permission.ACCESS_COARSE_LOCATION',
         'android.permission.ACCESS_FINE_LOCATION',
       ],
-      package: 'com.anonymous.VetLink',
+      package: 'com.vetlink.nepal',
+      // From the Firebase console. Android alerts need it; builds work without.
+      ...(existsSync('./google-services.json') && { googleServicesFile: './google-services.json' }),
       kotlinVersion: "1.8.22",
     },
     web: {
@@ -63,6 +67,7 @@ module.exports = ({ config }) => ({
             'VetLink uses your location to match farmers with nearby vets and technicians, and to find the farm.',
         },
       ],
+      ['expo-notifications', { color: '#059669' }],
       './plugins/android-manifest.js',
       [
         'expo-image-picker',
@@ -92,8 +97,7 @@ module.exports = ({ config }) => ({
       MAPBOX_ACCESS_TOKEN:
         process.env.MAPBOX_ACCESS_TOKEN || process.env.EXPO_PUBLIC_MAPBOX_ACCESS_TOKEN,
       eas: {
-        owner: 'vipansharma12',
-        projectId: process.env.EXPO_PUBLIC_PROJECT_ID
+        projectId: '2ad44ad5-3aab-4a6e-97d0-17bb67a16222', // public, not a secret
       },
     },
   },

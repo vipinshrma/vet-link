@@ -41,6 +41,8 @@ import TechnicianEarningsScreen from '../screens/technician/TechnicianEarningsSc
 import LoadingScreen from '../components/LoadingScreen';
 import ResetPasswordScreen from '../screens/auth/ResetPasswordScreen';
 import { useAuthLinks } from '../hooks/useAuthLinks';
+import PushAlerts from '../components/serviceRequest/PushAlerts';
+import { PushData } from '../services/pushService';
 import { VetRequestsProvider } from '../components/serviceRequest/VetRequests';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -68,15 +70,27 @@ const AppNavigator: React.FC = () => {
     <Stack.Navigator
       screenOptions={{ headerShown: false }}
       // Around every screen, so a vet hears about new requests wherever they are.
-      layout={({ children, navigation }) =>
-        isAuthenticated && user?.userType === 'veterinarian' ? (
-          <VetRequestsProvider key={user.id} onView={() => navigation.navigate('Main', { screen: 'Jobs' }, { pop: true })}>
-            {children}
-          </VetRequestsProvider>
-        ) : (
-          <>{children}</>
-        )
-      }
+      layout={({ children, navigation }) => {
+        if (!isAuthenticated || !user) return <>{children}</>;
+        const isVet = user.userType === 'veterinarian';
+        const openJobs = () => navigation.navigate('Main', { screen: 'Jobs' }, { pop: true });
+        const openAlert = ({ type, requestId }: PushData) => {
+          if (type === 'new_request') openJobs();
+          else navigation.navigate(isVet ? 'TechnicianJob' : 'RequestStatus', { requestId });
+        };
+        return (
+          <>
+            {isVet ? (
+              <VetRequestsProvider key={user.id} onView={openJobs}>
+                {children}
+              </VetRequestsProvider>
+            ) : (
+              children
+            )}
+            <PushAlerts key={`push-${user.id}`} onOpen={openAlert} />
+          </>
+        );
+      }}
     >
       {!isAuthenticated ? (
         <>

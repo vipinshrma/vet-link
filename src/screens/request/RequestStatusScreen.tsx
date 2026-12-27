@@ -6,6 +6,7 @@ import { Image } from 'expo-image';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../../types';
+import { enablePush } from '../../services/pushService';
 import { newerRequest, serviceRequestService, ServiceRequest, ServiceType, RequestContacts } from '../../services/serviceRequestService';
 import ScreenHeader from '../../components/serviceRequest/ScreenHeader';
 import { formatNpr, STATUS_DISPLAY, TONE_CLASSES, isOpenStatus } from '../../components/serviceRequest/requestUi';
@@ -93,6 +94,12 @@ const RequestStatusScreen: React.FC = () => {
     }
     serviceRequestService.getContacts(requestId).then(setContacts).catch(() => setContacts(null));
   }, [requestId, request?.technician_id]);
+
+  // The best moment to ask: they just sent a request and want to hear the answer.
+  const waiting = request?.status === 'matching';
+  useEffect(() => {
+    if (waiting) enablePush(true);
+  }, [waiting]);
 
   const preferredId = request?.preferred_technician_id;
   useEffect(() => {

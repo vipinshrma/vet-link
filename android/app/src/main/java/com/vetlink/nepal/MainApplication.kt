@@ -1,4 +1,4 @@
-package com.anonymous.VetLink
+package com.vetlink.nepal
 
 import android.app.Application
 import android.content.res.Configuration
